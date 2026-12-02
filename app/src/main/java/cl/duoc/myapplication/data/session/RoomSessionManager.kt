@@ -1,5 +1,6 @@
 package cl.duoc.myapplication.data.session
 
+import cl.duoc.myapplication.data.local.ProcedureDao
 import cl.duoc.myapplication.data.local.UsuarioDao
 import cl.duoc.myapplication.data.local.UsuarioEntity
 import kotlinx.coroutines.Dispatchers
@@ -14,7 +15,9 @@ import kotlinx.coroutines.withContext
  * interceptor no consulte la base de datos en cada petición.
  */
 class RoomSessionManager(
-    private val usuarioDao: UsuarioDao
+    private val usuarioDao: UsuarioDao,
+    // Al cerrar sesión se borra la caché de trámites para que no la vea otro usuario
+    private val procedureDao: ProcedureDao
 ) : SessionManager {
 
     private val _sesionExpirada = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
@@ -43,6 +46,8 @@ class RoomSessionManager(
 
     override suspend fun cerrarSesion() {
         usuarioDao.cerrarSesion()
+        procedureDao.borrarTodosLosTramites()
+        procedureDao.borrarTodosLosDocumentos()
         token = null
         cargado = true
     }

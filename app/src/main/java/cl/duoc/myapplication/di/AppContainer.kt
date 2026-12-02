@@ -34,7 +34,7 @@ class DefaultAppContainer(context: Context) : AppContainer {
     private val database: AppDatabase by lazy { AppDatabase.crear(appContext) }
 
     // Sesión única: la usan el interceptor de red y los repositorios
-    override val sessionManager: SessionManager by lazy { RoomSessionManager(database.usuarioDao()) }
+    override val sessionManager: SessionManager by lazy { RoomSessionManager(database.usuarioDao(), database.procedureDao()) }
 
     // El log HTTP solo se activa en builds debug
     private val esDebug = (appContext.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
@@ -46,6 +46,6 @@ class DefaultAppContainer(context: Context) : AppContainer {
     }
 
     override val procedureRepository: ProcedureRepository by lazy {
-        ProcedureRepositoryImpl(api, sessionManager)
+        ProcedureRepositoryImpl(api, sessionManager, database.procedureDao())
     }
 }

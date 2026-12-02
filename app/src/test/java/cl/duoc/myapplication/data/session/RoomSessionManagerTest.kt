@@ -1,7 +1,10 @@
 package cl.duoc.myapplication.data.session
 
 import app.cash.turbine.test
+import cl.duoc.myapplication.data.local.DocumentoEntity
+import cl.duoc.myapplication.data.local.FakeProcedureDao
 import cl.duoc.myapplication.data.local.FakeUsuarioDao
+import cl.duoc.myapplication.data.local.ProcedureEntity
 import cl.duoc.myapplication.data.local.UsuarioEntity
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -13,7 +16,8 @@ import org.junit.Test
 class RoomSessionManagerTest {
 
     private val dao = FakeUsuarioDao()
-    private val sesion = RoomSessionManager(dao)
+    private val procedureDao = FakeProcedureDao()
+    private val sesion = RoomSessionManager(dao, procedureDao)
 
     @Test
     fun tokenActual_leeElTokenGuardadoEnRoom() {
@@ -46,6 +50,19 @@ class RoomSessionManagerTest {
         assertNull(sesion.tokenActual())
         assertFalse(sesion.haySesion())
         assertEquals("", dao.usuarios["a@a.cl"]?.token)
+    }
+
+    @Test
+    fun cerrarSesion_borraLaCacheDeTramites() = runTest {
+        procedureDao.insertarTramites(
+            listOf(ProcedureEntity(1, "1-9", "Demo", "Persona natural", "Simple", "PENDIENTE", null, "", "", "", true))
+        )
+        procedureDao.insertarDocumentos(listOf(DocumentoEntity(procedureId = 1, nombre = "a.pdf", uri = "u")))
+
+        sesion.cerrarSesion()
+
+        assertTrue(procedureDao.tramites.isEmpty())
+        assertTrue(procedureDao.documentos.isEmpty())
     }
 
     @Test

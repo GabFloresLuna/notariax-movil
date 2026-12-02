@@ -69,7 +69,11 @@ fun ProcedureCard(
             }
 
             Text(
-                text = "Documentos: ${procedure.documentos.size} · Creado: ${procedure.fechaCreacion}",
+                text = if (procedure.documentosCargados) {
+                    "Documentos: ${procedure.documentos.size} · Creado: ${procedure.fechaCreacion}"
+                } else {
+                    "Creado: ${procedure.fechaCreacion}"
+                },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

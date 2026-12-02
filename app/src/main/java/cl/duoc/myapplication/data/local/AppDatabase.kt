@@ -5,10 +5,15 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 
-@Database(entities = [UsuarioEntity::class], version = 2)
+@Database(
+    entities = [UsuarioEntity::class, ProcedureEntity::class, DocumentoEntity::class],
+    version = 3
+)
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun usuarioDao(): UsuarioDao
+
+    abstract fun procedureDao(): ProcedureDao
 
     companion object {
         const val NOMBRE = "notariax_db"
@@ -20,7 +25,7 @@ abstract class AppDatabase : RoomDatabase() {
                 AppDatabase::class.java,
                 NOMBRE
             )
-                // La tabla solo guarda la sesión, así que al subir de versión se recrea
+                // Las tablas son sesión y caché (todo se puede volver a bajar), así que al subir de versión se recrean
                 .fallbackToDestructiveMigration()
                 .build()
     }

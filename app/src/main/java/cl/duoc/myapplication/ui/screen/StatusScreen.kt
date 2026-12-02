@@ -86,6 +86,16 @@ fun StatusScreen(
                         contentPadding = PaddingValues(16.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
+                        // Aviso cuando se muestra la lista guardada (ej: sin conexión)
+                        state.aviso?.let { aviso ->
+                            item(key = "aviso") {
+                                Text(
+                                    text = aviso,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
                         items(state.procedures, key = { it.id }) { procedure ->
                             ProcedureCard(procedure = procedure)
                         }

@@ -24,25 +24,8 @@ class OldStatusViewModel(
     }
 
     fun loadHistory() {
-        uiState = uiState.copy(isLoading = true)
-
         viewModelScope.launch {
-            val result = repository.getProcedures()
-
-            if (result.isSuccess) {
-                val tramites = result.getOrNull() ?: emptyList()
-
-                uiState = uiState.copy(
-                    isLoading = false,
-                    errorMessage = null,
-                    procedures = tramites.filter { it.estado in estadosFinalizados }
-                )
-            } else {
-                uiState = uiState.copy(
-                    isLoading = false,
-                    errorMessage = result.exceptionOrNull()?.message ?: "Error al cargar"
-                )
-            }
+            cargarConCache(repository, incluir = { it.estado in estadosFinalizados }) { uiState = it }
         }
     }
 }

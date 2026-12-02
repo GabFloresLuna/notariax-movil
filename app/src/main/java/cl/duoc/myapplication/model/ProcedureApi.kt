@@ -24,7 +24,9 @@ data class ProcedureResponse(
     val estado: String?,
     val direccion: String?,
     val representante: String?,
-    @SerializedName("mecanismo_firma") val mecanismoFirma: String?
+    @SerializedName("mecanismo_firma") val mecanismoFirma: String?,
+    // Solo viene si el endpoint GET procedure incluye los documentos anidados (ver docs/xano-endpoints.md)
+    val documentos: List<DocumentoResponse>? = null
 )
 
 // Cuerpo que se envía a POST /documento

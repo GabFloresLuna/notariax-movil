@@ -27,24 +27,8 @@ class StatusViewModel(
     }
 
     fun loadProcedures() {
-        uiState = uiState.copy(isLoading = true, errorMessage = null)
-
         viewModelScope.launch {
-            val result = repository.getProcedures()
-
-            if (result.isSuccess) {
-                val tramites = result.getOrNull() ?: emptyList()
-
-                uiState = uiState.copy(
-                    isLoading = false,
-                    procedures = tramites.filter { it.estado in estadosEnCurso }
-                )
-            } else {
-                uiState = uiState.copy(
-                    isLoading = false,
-                    errorMessage = result.exceptionOrNull()?.message ?: "Error al cargar"
-                )
-            }
+            cargarConCache(repository, incluir = { it.estado in estadosEnCurso }) { uiState = it }
         }
     }
 }
