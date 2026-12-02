@@ -47,16 +47,21 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     testImplementation(libs.junit)
     // MockK: simula la API y el DAO en las pruebas unitarias
-    testImplementation("io.mockk:mockk:1.14.12")
+    testImplementation(libs.mockk)
+    // Pruebas de corrutinas y de Flow (ViewModels con StateFlow)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.turbine)
+    // MockWebServer: prueba el interceptor de token y el manejo de 401 (F0-T3)
+    testImplementation(libs.okhttp.mockwebserver)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
-    implementation("androidx.compose.material:material-icons-extended")
-    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
-    implementation("androidx.navigation:navigation-compose:2.9.8")
+    implementation(libs.androidx.compose.material.icons.extended)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.navigation.compose)
 
     // Room: persistencia local
     implementation(libs.androidx.room.runtime)
@@ -64,6 +69,10 @@ dependencies {
     ksp(libs.androidx.room.compiler)
 
     // Retrofit: conexión con la API (Xano)
-    implementation("com.squareup.retrofit2:retrofit:2.9.0")
-    implementation("com.squareup.retrofit2:converter-gson:2.9.0")
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.converter.gson)
+
+    // OkHttp: cliente HTTP base (interceptor de token, timeouts y logging solo en debug)
+    implementation(libs.okhttp)
+    implementation(libs.okhttp.logging.interceptor)
 }
