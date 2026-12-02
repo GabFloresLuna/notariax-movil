@@ -24,6 +24,7 @@ import cl.duoc.myapplication.ui.components.ButtonType
 import cl.duoc.myapplication.ui.components.CustomButton
 import cl.duoc.myapplication.ui.components.ProcedureCard
 import cl.duoc.myapplication.viewmodel.StatusViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
 fun StatusScreen(
@@ -31,7 +32,7 @@ fun StatusScreen(
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val state = viewModel.uiState
+    val state = viewModel.uiState.collectAsStateWithLifecycle().value
 
     Scaffold(
         topBar = {

@@ -1,8 +1,5 @@
 package cl.duoc.myapplication.viewmodel
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cl.duoc.myapplication.data.repository.ProcedureRepository
@@ -11,87 +8,100 @@ import cl.duoc.myapplication.model.ProcedureUiState
 import cl.duoc.myapplication.model.TipoPersona
 import cl.duoc.myapplication.validation.Validators
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.receiveAsFlow
+
+sealed interface NuevoTramiteEvento {
+    /** El formulario es válido: hay que pasar a la pantalla de firma. */
+    data class IrAFirmar(val tipoFirma: String) : NuevoTramiteEvento
+}
 
 class NewProcedureViewModel(
     private val repository: ProcedureRepository
 ) : ViewModel() {
 
-    var uiState by mutableStateOf(ProcedureUiState())
-        private set
+    private val _uiState = MutableStateFlow(ProcedureUiState())
+    val uiState: StateFlow<ProcedureUiState> = _uiState.asStateFlow()
+
+    private val _eventos = Channel<NuevoTramiteEvento>(Channel.BUFFERED)
+    val eventos = _eventos.receiveAsFlow()
 
     fun onTipoPersonaChange(tipo: String) {
-        if (tipo == uiState.tipoPersona) return
+        if (tipo == _uiState.value.tipoPersona) return
 
-        uiState = ProcedureUiState(
+        _uiState.value = ProcedureUiState(
             tipoPersona = tipo,
-            tipoFirma = uiState.tipoFirma,
-            documentos = uiState.documentos
+            tipoFirma = _uiState.value.tipoFirma,
+            documentos = _uiState.value.documentos
         )
     }
 
     fun onRutChange(rut: String) {
-        uiState = uiState.copy(rut = rut, rutError = null)
+        _uiState.value = _uiState.value.copy(rut = rut, rutError = null)
     }
 
     fun onNombreChange(nombre: String) {
-        uiState = uiState.copy(nombre = nombre, nombreError = null)
+        _uiState.value = _uiState.value.copy(nombre = nombre, nombreError = null)
     }
 
     fun onApellidoChange(apellido: String) {
-        uiState = uiState.copy(apellido = apellido, apellidoError = null)
+        _uiState.value = _uiState.value.copy(apellido = apellido, apellidoError = null)
     }
 
     fun onRazonSocialChange(razonSocial: String) {
-        uiState = uiState.copy(razonSocial = razonSocial, razonSocialError = null)
+        _uiState.value = _uiState.value.copy(razonSocial = razonSocial, razonSocialError = null)
     }
 
     fun onDireccionChange(direccion: String) {
-        uiState = uiState.copy(direccion = direccion, direccionError = null)
+        _uiState.value = _uiState.value.copy(direccion = direccion, direccionError = null)
     }
 
     fun onRepresentanteChange(representante: String) {
-        uiState = uiState.copy(representante = representante, representanteError = null)
+        _uiState.value = _uiState.value.copy(representante = representante, representanteError = null)
     }
 
     fun onTipoFirmaChange(firma: String) {
-        uiState = uiState.copy(tipoFirma = firma)
+        _uiState.value = _uiState.value.copy(tipoFirma = firma)
     }
 
     fun onDocumentosSeleccionados(nuevosDocumentos: List<Documento>) {
-        val documentosActuales = uiState.documentos
+        val documentosActuales = _uiState.value.documentos
         val documentosAgregados = nuevosDocumentos.filter { nuevo ->
             documentosActuales.none { it.uri == nuevo.uri }
         }
 
-        uiState = uiState.copy(
+        _uiState.value = _uiState.value.copy(
             documentos = documentosActuales + documentosAgregados,
             documentosError = null
         )
     }
 
     fun onDocumentoQuitado(documento: Documento) {
-        uiState = uiState.copy(documentos = uiState.documentos - documento)
+        _uiState.value = _uiState.value.copy(documentos = _uiState.value.documentos - documento)
     }
 
     fun onIniciarClick() {
-        val esEmpresa = uiState.tipoPersona == TipoPersona.EMPRESA
+        val esEmpresa = _uiState.value.tipoPersona == TipoPersona.EMPRESA
 
-        val estadoConDocumentos = uiState.copy(
-            documentosError = Validators.validarDocumentos(uiState.documentos.size)
+        val estadoConDocumentos = _uiState.value.copy(
+            documentosError = Validators.validarDocumentos(_uiState.value.documentos.size)
         )
 
         val newState = if (esEmpresa) {
             estadoConDocumentos.copy(
-                rutError = Validators.validarRut(uiState.rut),
-                razonSocialError = Validators.validarRazonSocial(uiState.razonSocial),
-                direccionError = Validators.validarDireccion(uiState.direccion),
-                representanteError = Validators.validarNombre(uiState.representante)
+                rutError = Validators.validarRut(_uiState.value.rut),
+                razonSocialError = Validators.validarRazonSocial(_uiState.value.razonSocial),
+                direccionError = Validators.validarDireccion(_uiState.value.direccion),
+                representanteError = Validators.validarNombre(_uiState.value.representante)
             )
         } else {
             estadoConDocumentos.copy(
-                rutError = Validators.validarRut(uiState.rut),
-                nombreError = Validators.validarNombre(uiState.nombre),
-                apellidoError = Validators.validarNombre(uiState.apellido)
+                rutError = Validators.validarRut(_uiState.value.rut),
+                nombreError = Validators.validarNombre(_uiState.value.nombre),
+                apellidoError = Validators.validarNombre(_uiState.value.apellido)
             )
         }
 
@@ -106,44 +116,41 @@ class NewProcedureViewModel(
         ).any { it != null }
 
         if (hasError) {
-            uiState = newState
+            _uiState.value = newState
             return
         }
 
-        uiState = newState.copy(listoParaFirmar = true)
-    }
-
-    fun onFirmaIniciada() {
-        uiState = uiState.copy(listoParaFirmar = false)
+        _uiState.value = newState
+        _eventos.trySend(NuevoTramiteEvento.IrAFirmar(newState.tipoFirma))
     }
 
     fun onFirmaCompletada(mecanismoFirma: String) {
-        val esEmpresa = uiState.tipoPersona == TipoPersona.EMPRESA
+        val esEmpresa = _uiState.value.tipoPersona == TipoPersona.EMPRESA
 
-        uiState = uiState.copy(isLoading = true, errorMessage = null)
+        _uiState.value = _uiState.value.copy(isLoading = true, errorMessage = null)
 
         viewModelScope.launch {
             val nombreCompleto = if (esEmpresa) {
-                uiState.razonSocial
+                _uiState.value.razonSocial
             } else {
-                "${uiState.nombre} ${uiState.apellido}"
+                "${_uiState.value.nombre} ${_uiState.value.apellido}"
             }
 
             val result = repository.createProcedure(
-                rut = uiState.rut,
+                rut = _uiState.value.rut,
                 nombreCompleto = nombreCompleto,
-                tipoPersona = uiState.tipoPersona,
-                tipoFirma = uiState.tipoFirma,
-                direccion = uiState.direccion,
-                representante = uiState.representante,
-                documentos = uiState.documentos,
+                tipoPersona = _uiState.value.tipoPersona,
+                tipoFirma = _uiState.value.tipoFirma,
+                direccion = _uiState.value.direccion,
+                representante = _uiState.value.representante,
+                documentos = _uiState.value.documentos,
                 mecanismoFirma = mecanismoFirma
             )
 
             if (result.isSuccess) {
-                uiState = uiState.copy(isLoading = false, isSuccess = true)
+                _uiState.value = _uiState.value.copy(isLoading = false, isSuccess = true)
             } else {
-                uiState = uiState.copy(
+                _uiState.value = _uiState.value.copy(
                     isLoading = false,
                     errorMessage = result.exceptionOrNull()?.message ?: "Error al crear el trámite"
                 )
@@ -152,6 +159,6 @@ class NewProcedureViewModel(
     }
 
     fun onTramiteConfirmado() {
-        uiState = ProcedureUiState()
+        _uiState.value = ProcedureUiState()
     }
 }

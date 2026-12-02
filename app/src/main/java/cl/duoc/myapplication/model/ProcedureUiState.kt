@@ -54,7 +54,6 @@ object MecanismoFirma {
  *
  * @param isLoading Indica si se está procesando el trámite (para mostrar el loader en el botón).
  * @param isSuccess Indica si el trámite se creó correctamente (para mostrar el modal de éxito).
- * @param listoParaFirmar Indica que el formulario es válido y se puede pasar a la pantalla de firma.
  */
 data class ProcedureUiState(
     // --- Datos del formulario ---
@@ -80,6 +79,5 @@ data class ProcedureUiState(
 
     // --- Estado de la UI ---
     val isLoading: Boolean = false,
-    val isSuccess: Boolean = false,
-    val listoParaFirmar: Boolean = false
+    val isSuccess: Boolean = false
 )

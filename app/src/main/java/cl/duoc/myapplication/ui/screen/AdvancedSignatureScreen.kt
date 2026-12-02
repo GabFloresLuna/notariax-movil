@@ -26,6 +26,7 @@ import cl.duoc.myapplication.ui.components.CustomButton
 import cl.duoc.myapplication.ui.components.CustomRadioGroup
 import cl.duoc.myapplication.viewmodel.AdvancedSignatureViewModel
 import cl.duoc.myapplication.viewmodel.NewProcedureViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
 fun AdvancedSignatureScreen(
@@ -35,8 +36,8 @@ fun AdvancedSignatureScreen(
     onProcedureCreated: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val state = viewModel.uiState
-    val procedureState = procedureViewModel.uiState
+    val state = viewModel.uiState.collectAsStateWithLifecycle().value
+    val procedureState = procedureViewModel.uiState.collectAsStateWithLifecycle().value
 
     if (procedureState.isSuccess) {
         AlertDialog(

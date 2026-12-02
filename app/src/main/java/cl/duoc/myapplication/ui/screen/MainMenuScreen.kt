@@ -32,6 +32,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
 fun mainMenuScreen (
@@ -41,7 +42,7 @@ fun mainMenuScreen (
     onNavigateToStatusScreen: () -> Unit = {},
     onNavigateToOldStatusScreen: () -> Unit = {}
 ) {
-    val uiState = viewModel.uiState
+    val uiState = viewModel.uiState.collectAsStateWithLifecycle().value
     var menuAbierto by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {

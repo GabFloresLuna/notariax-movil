@@ -12,13 +12,14 @@ import cl.duoc.myapplication.ui.components.AppHeader
 import cl.duoc.myapplication.ui.components.CustomButton
 import cl.duoc.myapplication.ui.components.ButtonType
 import cl.duoc.myapplication.viewmodel.ForgotPasswordViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
 fun ForgotPasswordScreen(
     viewModel: ForgotPasswordViewModel = viewModel(factory = AppViewModelProvider.Factory),
     onBackClick: () -> Unit
 ) {
-    val uiState = viewModel.uiState
+    val uiState = viewModel.uiState.collectAsStateWithLifecycle().value
 
     Scaffold(
         topBar = {

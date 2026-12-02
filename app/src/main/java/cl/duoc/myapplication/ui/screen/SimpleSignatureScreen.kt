@@ -29,6 +29,7 @@ import cl.duoc.myapplication.ui.components.ButtonType
 import cl.duoc.myapplication.ui.components.CustomButton
 import cl.duoc.myapplication.viewmodel.SimpleSignatureViewModel
 import cl.duoc.myapplication.viewmodel.NewProcedureViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
 fun SimpleSignatureScreen(
@@ -38,8 +39,8 @@ fun SimpleSignatureScreen(
     onProcedureCreated: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val state = viewModel.uiState
-    val procedureState = procedureViewModel.uiState
+    val state = viewModel.uiState.collectAsStateWithLifecycle().value
+    val procedureState = procedureViewModel.uiState.collectAsStateWithLifecycle().value
     val colorTrazo = MaterialTheme.colorScheme.onSurface
 
     if (procedureState.isSuccess) {

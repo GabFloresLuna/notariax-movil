@@ -21,12 +21,14 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.lifecycle.viewmodel.compose.viewModel
+import cl.duoc.myapplication.viewmodel.LoginEvento
 import cl.duoc.myapplication.di.AppViewModelProvider
 import cl.duoc.myapplication.ui.components.AppHeader
 import cl.duoc.myapplication.ui.components.ButtonType
 import cl.duoc.myapplication.ui.components.CustomButton
 import cl.duoc.myapplication.viewmodel.LoginViewModel
 import cl.duoc.myapplication.R
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 
 @Composable
@@ -38,10 +40,14 @@ fun LoginScreen(
     onLoginSuccess: () -> Unit = {}
 ) {
 
-    val uiState = viewModel.uiState  //conectado con el LoginUiState
+    val uiState = viewModel.uiState.collectAsStateWithLifecycle().value  //conectado con el LoginUiState
 
-    LaunchedEffect(uiState.isSuccess) {
-        if (uiState.isSuccess) onLoginSuccess()
+    LaunchedEffect(Unit) {
+        viewModel.eventos.collect { evento ->
+            when (evento) {
+                LoginEvento.Exitoso -> onLoginSuccess()
+            }
+        }
     }
 
 

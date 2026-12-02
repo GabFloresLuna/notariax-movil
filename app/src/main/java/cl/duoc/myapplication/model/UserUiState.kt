@@ -16,7 +16,6 @@ package cl.duoc.myapplication.model
  * @param passwordError Mensaje de error si la contraseña no cumple los requisitos.
  * 
  * @param isLoading Indica si se está procesando el registro (para mostrar el loader en el botón).
- * @param isSuccess Indica si el registro fue exitoso (para gatillar la navegación al Login).
  */
 data class UserUiState(
     // --- Datos del formulario ---
@@ -34,6 +33,5 @@ data class UserUiState(
     val passwordError: String? = null,
 
     // --- Estado de la UI ---
-    val isLoading: Boolean = false,
-    val isSuccess: Boolean = false // Se pone en true cuando el usuario se crea correctamente
+    val isLoading: Boolean = false
 )

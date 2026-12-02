@@ -11,6 +11,5 @@ data class LoginUiState(
     val correoError: String? = null,
     val passwordError: String? = null,
     
-    val isLoading: Boolean = false,
-    val isSuccess: Boolean = false // Para saber si podemos navegar al menú principal
+    val isLoading: Boolean = false
 )

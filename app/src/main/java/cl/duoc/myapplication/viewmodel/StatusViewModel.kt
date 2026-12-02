@@ -1,22 +1,22 @@
 package cl.duoc.myapplication.viewmodel
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cl.duoc.myapplication.data.repository.ProcedureRepository
 import cl.duoc.myapplication.model.HistoryUiState
 import cl.duoc.myapplication.model.ProcedureStatus
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 class StatusViewModel(
     private val repository: ProcedureRepository
 ) : ViewModel() {
 
     // El estado de la pantalla
-    var uiState by mutableStateOf(HistoryUiState())
-        private set
+    private val _uiState = MutableStateFlow(HistoryUiState())
+    val uiState: StateFlow<HistoryUiState> = _uiState.asStateFlow()
 
     // Tramites en curso
     private val estadosEnCurso = listOf(ProcedureStatus.PENDIENTE, ProcedureStatus.EN_REVISION)
@@ -28,7 +28,7 @@ class StatusViewModel(
 
     fun loadProcedures() {
         viewModelScope.launch {
-            cargarConCache(repository, incluir = { it.estado in estadosEnCurso }) { uiState = it }
+            cargarConCache(repository, incluir = { it.estado in estadosEnCurso }) { _uiState.value = it }
         }
     }
 }

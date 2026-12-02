@@ -1,20 +1,20 @@
 package cl.duoc.myapplication.viewmodel
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cl.duoc.myapplication.model.AdvancedSignatureUiState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 class AdvancedSignatureViewModel : ViewModel() {
-    var uiState by mutableStateOf(AdvancedSignatureUiState())
-        private set
+    private val _uiState = MutableStateFlow(AdvancedSignatureUiState())
+    val uiState: StateFlow<AdvancedSignatureUiState> = _uiState.asStateFlow()
 
     fun onMecanismoChange(mecanismo: String) {
-        uiState = uiState.copy(
+        _uiState.value = _uiState.value.copy(
             mecanismo = mecanismo,
             verificacionExitosa = false,
             errorMessage = null
@@ -22,17 +22,17 @@ class AdvancedSignatureViewModel : ViewModel() {
     }
 
     fun onVerificarClick() {
-        uiState = uiState.copy(isVerificando = true, errorMessage = null)
+        _uiState.value = _uiState.value.copy(isVerificando = true, errorMessage = null)
 
         viewModelScope.launch {
             delay(2000)
-            uiState = uiState.copy(isVerificando = false, verificacionExitosa = true)
+            _uiState.value = _uiState.value.copy(isVerificando = false, verificacionExitosa = true)
         }
     }
 
     fun validarVerificacion(): Boolean {
-        if (!uiState.verificacionExitosa) {
-            uiState = uiState.copy(errorMessage = "Primero verifica el mecanismo de firma")
+        if (!_uiState.value.verificacionExitosa) {
+            _uiState.value = _uiState.value.copy(errorMessage = "Primero verifica el mecanismo de firma")
             return false
         }
         return true

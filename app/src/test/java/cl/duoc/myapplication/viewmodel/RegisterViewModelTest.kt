@@ -22,8 +22,8 @@ class RegisterViewModelTest {
 
         viewModel.onCrearUsuarioClick()
 
-        assertEquals("El dígito verificador no corresponde", viewModel.uiState.rutError)
-        assertNull(viewModel.uiState.nombreError)
-        assertFalse(viewModel.uiState.isLoading)
+        assertEquals("El dígito verificador no corresponde", viewModel.uiState.value.rutError)
+        assertNull(viewModel.uiState.value.nombreError)
+        assertFalse(viewModel.uiState.value.isLoading)
     }
 }

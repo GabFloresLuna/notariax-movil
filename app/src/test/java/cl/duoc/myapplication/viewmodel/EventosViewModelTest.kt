@@ -1,0 +1,114 @@
+package cl.duoc.myapplication.viewmodel
+
+import app.cash.turbine.test
+import cl.duoc.myapplication.data.repository.AuthRepository
+import cl.duoc.myapplication.data.repository.FakeProcedureRepository
+import cl.duoc.myapplication.model.Documento
+import cl.duoc.myapplication.model.TipoFirma
+import io.mockk.coEvery
+import io.mockk.mockk
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+
+/** Pruebas de los eventos de una sola vez (navegar, abrir el diálogo de éxito). */
+@OptIn(ExperimentalCoroutinesApi::class)
+class EventosViewModelTest {
+
+    @Before
+    fun usarDispatcherDePrueba() {
+        Dispatchers.setMain(UnconfinedTestDispatcher())
+    }
+
+    @After
+    fun restaurarDispatcher() {
+        Dispatchers.resetMain()
+    }
+
+    @Test
+    fun login_correcto_emiteEventoExitosoYNoDejaBanderaEnElEstado() = runTest {
+        val repositorio = mockk<AuthRepository>()
+        coEvery { repositorio.login("a@notariax.test", "clave1234") } returns Result.success(Unit)
+        val viewModel = LoginViewModel(repositorio)
+        viewModel.onCorreoChange("a@notariax.test")
+        viewModel.onPasswordChange("clave1234")
+
+        viewModel.eventos.test {
+            viewModel.onLoginClick()
+
+            assertEquals(LoginEvento.Exitoso, awaitItem())
+        }
+        assertFalse(viewModel.uiState.value.isLoading)
+    }
+
+    @Test
+    fun login_conError_muestraElErrorYNoEmiteEvento() = runTest {
+        val repositorio = mockk<AuthRepository>()
+        coEvery { repositorio.login(any(), any()) } returns Result.failure(Exception("Correo o contraseña incorrectos"))
+        val viewModel = LoginViewModel(repositorio)
+        viewModel.onCorreoChange("a@notariax.test")
+        viewModel.onPasswordChange("mala")
+
+        viewModel.eventos.test {
+            viewModel.onLoginClick()
+
+            expectNoEvents()
+        }
+        assertEquals("Correo o contraseña incorrectos", viewModel.uiState.value.passwordError)
+    }
+
+    @Test
+    fun registro_correcto_emiteEventoExitoso() = runTest {
+        val repositorio = mockk<AuthRepository>()
+        coEvery { repositorio.registerUser(any(), any(), any(), any(), any()) } returns Result.success(Unit)
+        val viewModel = RegisterViewModel(repositorio)
+        viewModel.onNombreChange("Ana")
+        viewModel.onApellidosChange("Soto")
+        viewModel.onRutChange("12345678-5")
+        viewModel.onCorreoChange("ana@notariax.test")
+        viewModel.onPasswordChange("clave1234")
+
+        viewModel.eventos.test {
+            viewModel.onCrearUsuarioClick()
+
+            assertEquals(RegistroEvento.Exitoso, awaitItem())
+        }
+    }
+
+    @Test
+    fun nuevoTramite_formularioValido_emiteIrAFirmarConElTipoDeFirma() = runTest {
+        val viewModel = NewProcedureViewModel(FakeProcedureRepository())
+        viewModel.onRutChange("12345678-5")
+        viewModel.onNombreChange("Ana")
+        viewModel.onApellidoChange("Soto")
+        viewModel.onTipoFirmaChange(TipoFirma.AVANZADA)
+        viewModel.onDocumentosSeleccionados(listOf(Documento(uri = "content://doc", nombre = "doc.pdf")))
+
+        viewModel.eventos.test {
+            viewModel.onIniciarClick()
+
+            assertEquals(NuevoTramiteEvento.IrAFirmar(TipoFirma.AVANZADA), awaitItem())
+        }
+    }
+
+    @Test
+    fun nuevoTramite_formularioInvalido_muestraErroresYNoNavega() = runTest {
+        val viewModel = NewProcedureViewModel(FakeProcedureRepository())
+
+        viewModel.eventos.test {
+            viewModel.onIniciarClick()
+
+            expectNoEvents()
+        }
+        assertTrue(viewModel.uiState.value.documentosError != null)
+    }
+}

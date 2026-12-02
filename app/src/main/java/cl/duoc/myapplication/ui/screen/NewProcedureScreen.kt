@@ -41,6 +41,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
+import cl.duoc.myapplication.viewmodel.NuevoTramiteEvento
 import cl.duoc.myapplication.di.AppViewModelProvider
 import cl.duoc.myapplication.model.Documento
 import cl.duoc.myapplication.model.TipoFirma
@@ -52,6 +53,7 @@ import cl.duoc.myapplication.ui.components.CustomRadioGroup
 import cl.duoc.myapplication.ui.components.CustomTextField
 import cl.duoc.myapplication.viewmodel.NewProcedureViewModel
 import java.io.File
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
 fun NewProcedureScreen(
@@ -60,7 +62,7 @@ fun NewProcedureScreen(
     onNavigateToSignature: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val state = viewModel.uiState
+    val state = viewModel.uiState.collectAsStateWithLifecycle().value
     val context = LocalContext.current
 
     val selectorDeDocumentos = rememberLauncherForActivityResult(
@@ -93,10 +95,11 @@ fun NewProcedureScreen(
         fotoPendiente = null
     }
 
-    LaunchedEffect(state.listoParaFirmar) {
-        if (state.listoParaFirmar) {
-            viewModel.onFirmaIniciada()
-            onNavigateToSignature(state.tipoFirma)
+    LaunchedEffect(Unit) {
+        viewModel.eventos.collect { evento ->
+            when (evento) {
+                is NuevoTramiteEvento.IrAFirmar -> onNavigateToSignature(evento.tipoFirma)
+            }
         }
     }
 

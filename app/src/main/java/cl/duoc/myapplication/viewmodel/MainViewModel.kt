@@ -1,28 +1,28 @@
 package cl.duoc.myapplication.viewmodel
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cl.duoc.myapplication.data.repository.AuthRepository
 import cl.duoc.myapplication.model.MainMenuUiState
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 class MainViewModel(
     private val repository: AuthRepository
 ) : ViewModel() {
 
-    var uiState by mutableStateOf(MainMenuUiState())
-        private set
+    private val _uiState = MutableStateFlow(MainMenuUiState())
+    val uiState: StateFlow<MainMenuUiState> = _uiState.asStateFlow()
 
     fun cargarSesion() {
-        uiState = uiState.copy(isLoading = true)
+        _uiState.value = _uiState.value.copy(isLoading = true)
 
         viewModelScope.launch {
             val correo = repository.getUsuarioLogueado()
 
-            uiState = uiState.copy(
+            _uiState.value = _uiState.value.copy(
                 isLoading = false,
                 nombreUsuario = correo ?: "",
                 estaLogueado = correo != null
@@ -33,7 +33,7 @@ class MainViewModel(
     fun onLogoutClick() {
         viewModelScope.launch {
             repository.logout()
-            uiState = uiState.copy(nombreUsuario = "", estaLogueado = false)
+            _uiState.value = _uiState.value.copy(nombreUsuario = "", estaLogueado = false)
         }
     }
 }

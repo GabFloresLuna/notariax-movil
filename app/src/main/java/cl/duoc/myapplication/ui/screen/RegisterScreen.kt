@@ -16,17 +16,20 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import cl.duoc.myapplication.viewmodel.RegistroEvento
 import cl.duoc.myapplication.di.AppViewModelProvider
 import cl.duoc.myapplication.ui.components.AppHeader
 import cl.duoc.myapplication.ui.components.ButtonType
 import cl.duoc.myapplication.ui.components.CustomButton
 import cl.duoc.myapplication.ui.components.CustomTextField
 import cl.duoc.myapplication.viewmodel.RegisterViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
 public fun RegisterScreen(
@@ -35,11 +38,13 @@ public fun RegisterScreen(
     onRegisterSuccess: () -> Unit,
     modifier: Modifier = Modifier
 ){
-    val state = viewModel.uiState
-    var showSuccessDialog by remember { mutableStateOf(false)}
-    LaunchedEffect(state.isSuccess){
-        if (state.isSuccess){
-            showSuccessDialog = true
+    val state = viewModel.uiState.collectAsStateWithLifecycle().value
+    var showSuccessDialog by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        viewModel.eventos.collect { evento ->
+            when (evento) {
+                RegistroEvento.Exitoso -> showSuccessDialog = true
+            }
         }
     }
 

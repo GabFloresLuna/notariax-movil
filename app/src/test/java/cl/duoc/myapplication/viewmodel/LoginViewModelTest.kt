@@ -16,8 +16,8 @@ class LoginViewModelTest {
     fun onLoginClick_camposVacios_muestraErrores() {
         viewModel.onLoginClick()
 
-        assertEquals("El correo es obligatorio", viewModel.uiState.correoError)
-        assertEquals("La contraseña es obligatoria", viewModel.uiState.passwordError)
-        assertFalse(viewModel.uiState.isLoading)
+        assertEquals("El correo es obligatorio", viewModel.uiState.value.correoError)
+        assertEquals("La contraseña es obligatoria", viewModel.uiState.value.passwordError)
+        assertFalse(viewModel.uiState.value.isLoading)
     }
 }

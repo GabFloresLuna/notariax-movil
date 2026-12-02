@@ -44,7 +44,7 @@ class StatusViewModelTest {
             )
         )
 
-        val estado = StatusViewModel(repositorio).uiState
+        val estado = StatusViewModel(repositorio).uiState.value
 
         assertEquals(listOf("1"), estado.procedures.map { it.id })
         assertFalse(estado.isLoading)
@@ -59,7 +59,7 @@ class StatusViewModelTest {
             remoto = Result.failure(SinConexionException())
         )
 
-        val estado = StatusViewModel(repositorio).uiState
+        val estado = StatusViewModel(repositorio).uiState.value
 
         assertEquals(listOf("1"), estado.procedures.map { it.id })
         assertTrue(estado.aviso!!.startsWith("Sin conexión"))
@@ -70,7 +70,7 @@ class StatusViewModelTest {
     fun sinInternetYSinListaGuardada_muestraElError() {
         val repositorio = FakeProcedureRepository(remoto = Result.failure(SinConexionException()))
 
-        val estado = StatusViewModel(repositorio).uiState
+        val estado = StatusViewModel(repositorio).uiState.value
 
         assertTrue(estado.procedures.isEmpty())
         assertEquals("Sin conexión con el servidor", estado.errorMessage)
@@ -81,7 +81,7 @@ class StatusViewModelTest {
     fun sesionExpirada_noMuestraLaListaGuardada() {
         val repositorio = FakeProcedureRepository(remoto = Result.failure(SesionExpiradaException()))
 
-        val estado = OldStatusViewModel(repositorio).uiState
+        val estado = OldStatusViewModel(repositorio).uiState.value
 
         assertEquals("Tu sesión expiró, inicia sesión nuevamente", estado.errorMessage)
     }
@@ -94,7 +94,7 @@ class StatusViewModelTest {
             )
         )
 
-        val estado = OldStatusViewModel(repositorio).uiState
+        val estado = OldStatusViewModel(repositorio).uiState.value
 
         assertEquals(listOf("2"), estado.procedures.map { it.id })
     }
