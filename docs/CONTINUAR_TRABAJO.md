@@ -1,7 +1,7 @@
 # Guía para continuar el trabajo (para otro agente)
 
 > Lee este archivo completo antes de tocar nada. Resume las reglas del dueño del proyecto, lo que ya se hizo y desde dónde seguir.
-> Última actualización: 02-12-2026, durante la Fase 1.
+> Última actualización: 02-12-2026, al cerrar la Fase 1.
 
 ---
 
@@ -119,14 +119,14 @@ App Android **NotariaX Móvil** ("Digi Notas"): Kotlin, Jetpack Compose, Materia
 | F0-T6 | ViewModels con `StateFlow` + `collectAsStateWithLifecycle`; eventos de una sola vez por `Channel` |
 | F0-T7 | Navegación tipada (`@Serializable`) con grafos anidados `AuthGraph`, `ClienteGraph`, `NuevoTramiteGraph` |
 
-### Fase 1 — Identidad visual: EN CURSO
+### Fase 1 — Identidad visual: COMPLETA
 | Tarea | Estado |
 |---|---|
 | F1-T1 Tema de marca | ✅ hecha y verificada. Paleta "noir & gold", esquema oscuro (por defecto) y claro, formas, espaciado, colores de estado, prueba de contraste AA |
 | F1-T2 Sistema de componentes | ✅ hecha y verificada. `NxPrimaryButton`, `NxSecondaryButton`, `NxTextField`, `NxCard`, `StatusChip`, `NxTopBar`, `EmptyState`, `ErrorState`, `LoadingSkeleton`, `StepIndicator`, `Timeline`, `SimulationBanner`, `ConfirmDialog`, `HojaDeAcciones`; previews en `NxComponentesPreview.kt` |
 | F1-T3 Splash y onboarding | ✅ verificada (tests + assembleDebug OK el 02-12-2026); el commit lo hace el dueño |
 | F1-T4 Nombre e ícono | ✅ hecha y verificada: nombre "NotariaX", ícono monocromático, paquete sin cambio |
-| F1-T5 Microinteracciones | pendiente |
+| F1-T5 Microinteracciones | ✅ hecha y verificada: `PullToRefreshBox` en Estado/Historial (`refrescar()` + `refrescarLista`), `NxCheckAnimado`/`NxDialogoExito`/`NxProgresoVerificacion` en `ui/components/NxAnimaciones.kt`, vibración en éxito. Transición compartida movida a F2-T5 |
 
 Fases 2 a 8: pendientes, ver el plan.
 
@@ -156,8 +156,8 @@ Criterio de aceptación de F1-T3: el onboarding se ve una sola vez y tiene "Salt
 ## 4. Lo que sigue (en el orden del plan)
 
 1. ~~F1-T3~~ y ~~F1-T4~~ hechas.
-2. **Siguiente: F1-T5.** Al cerrar la Fase 1, aviso de push.
-3. F1-T5 (microinteracciones: transiciones compartidas, check animado, pull-to-refresh, vibración suave, respetar "quitar animaciones").
+2. ~~F1-T5~~ hecha. **Fase 1 completa.** Siguiente: Fase 2 (F2-T1).
+3. (F1-T5 hecha; la transición compartida tarjeta → detalle pasó a F2-T5.)
 4. **Fase 2 — Ciclo de vida del trámite** (máquina de estados con BORRADOR, PENDIENTE_FIRMA, ENVIADO, EN_REVISION, OBSERVADO, APROBADO/FINALIZADO, RECHAZADO, CANCELADO; historial de cambios; cambios en Xano). Los colores de chip `atencion` (observado) y `dorado` (finalizado) ya existen en `ColoresDeEstado`. Extender `StatusChip` y los datos del flavor demo cuando se agreguen estados.
 5. Fases 3 a 8 según el plan. Al terminar la Fase 1 completa corresponde un aviso de push.
 

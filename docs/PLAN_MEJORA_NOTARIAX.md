@@ -224,7 +224,7 @@ Cada uno con 3–6 campos (`CampoFormato`) y su tipo de firma permitido.
 - [x] **F1-T4 · Nombre e ícono.** _Decidido: nombre "NotariaX"; el paquete se mantiene en `cl.duoc.myapplication` por ahora._ ❓ Decidir nombre comercial visible: "NotariaX" (recomendado para vender a NotariaX) o "Digi Notas". Unificar `app_name`, splash y top bar. Cambiar `namespace`/`applicationId` a `cl.notariax.movil` (refactor de paquete completo) ❓ confirmar con el docente. Ícono adaptativo + **ícono monocromático** (Android 13+).
   *Aceptación:* no queda `myapplication` en el código; ícono se ve bien en launcher claro/oscuro/temático.
 
-- [ ] **F1-T5 · Microinteracciones.** Transiciones compartidas de tarjeta → detalle (`SharedTransitionLayout`), animación de check al firmar/enviar, `pull-to-refresh`, *haptic feedback* en acciones clave, animación de progreso en la verificación simulada.
+- [x] **F1-T5 · Microinteracciones.** _Hecho: pull-to-refresh, check animado, vibración, progreso de verificación. La transición compartida se hace en F2-T5._ Transiciones compartidas de tarjeta → detalle (`SharedTransitionLayout`), animación de check al firmar/enviar, `pull-to-refresh`, *haptic feedback* en acciones clave, animación de progreso en la verificación simulada.
   *Aceptación:* sin animaciones que bloqueen la interacción; respetan "Quitar animaciones" de accesibilidad.
 
 ### FASE 2 — Ciclo de vida del trámite (núcleo del caso)
@@ -246,7 +246,7 @@ Cada uno con 3–6 campos (`CampoFormato`) y su tipo de firma permitido.
 - [ ] **F2-T4 · Visor de documentos.** Pantalla para ver PDF (`android.graphics.pdf.PdfRenderer`, sin librerías pesadas) e imágenes con zoom. Mostrar marca de agua "DOCUMENTO FICTICIO — DEMO".
   *Aceptación:* se navega por páginas de un PDF de 5 páginas sin lag.
 
-- [ ] **F2-T5 · Detalle del trámite.** Nueva pantalla `ProcedureDetailScreen`: cabecera con código, estado y tipo de firma; secciones colapsables *Antecedentes*, *Documentos* (abrir visor), *Firma* (mecanismo y fecha), *Observaciones* (pendientes destacadas), *Historial* (componente `Timeline` con cada `EventoTramite`: fecha-hora, actor, cambio, comentario). Acciones contextuales según estado y rol (corregir, cancelar, compartir código).
+- [ ] **F2-T5 · Detalle del trámite.** Nueva pantalla `ProcedureDetailScreen`: cabecera con código, estado y tipo de firma; secciones colapsables *Antecedentes*, *Documentos* (abrir visor), *Firma* (mecanismo y fecha), *Observaciones* (pendientes destacadas), *Historial* (componente `Timeline` con cada `EventoTramite`: fecha-hora, actor, cambio, comentario). Acciones contextuales según estado y rol (corregir, cancelar, compartir código). Incluye la transición compartida tarjeta → detalle (`SharedTransitionLayout`) que quedó pendiente de F1-T5.
   *Aceptación:* desde cualquier tarjeta se llega al detalle; la línea de tiempo refleja todos los cambios.
 
 ### FASE 3 — Experiencia del cliente (persona / empresa)

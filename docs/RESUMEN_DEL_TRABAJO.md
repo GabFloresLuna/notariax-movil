@@ -34,7 +34,7 @@ Antes de agregar cosas nuevas, se ordenó el interior de la app para que no se r
 - **Pantallas más estables:** se reorganizó cómo cada pantalla guarda su información y avisa de lo que ocurre (por ejemplo, "el inicio de sesión fue exitoso, pasa al menú"). Esto evita errores raros al girar el teléfono.
 - **Navegación ordenada:** se reorganizó cómo se pasa de una pantalla a otra, agrupándolas por tema (inicio de sesión, cliente, nuevo trámite). Así será simple agregar las pantallas del notario más adelante.
 
-## Fase 1 — Darle identidad visual NotariaX (en curso)
+## Fase 1 — Darle identidad visual NotariaX (terminada)
 
 El objetivo es que la app se vea profesional y reconocible como de NotariaX: **negro y dorado**, con un estilo sobrio y elegante.
 
@@ -42,7 +42,7 @@ El objetivo es que la app se vea profesional y reconocible como de NotariaX: **n
 - **Piezas visuales reutilizables (hecho):** se construyó un "kit" de elementos con el mismo estilo: botones dorados, campos de texto, tarjetas, etiquetas de estado, barra superior, pantallas de "no hay nada aquí" y de error, animación de carga, indicador de pasos, línea de tiempo de un trámite, aviso de simulación y ventanas de confirmación. Las pantallas actuales ya se ven con este estilo sin haberlas rehecho.
 - **Pantalla de inicio y bienvenida (hecho y comprobado):** al abrir la app aparece el logo dorado sobre fondo negro. La primera vez que se usa, se muestran tres pantallas de bienvenida que explican cómo funciona: *adjunta o elige un formato → firma con el nivel que necesitas → sigue tu trámite y verifica con código*. Se puede saltar, y no vuelve a aparecer.
 - **Nombre e ícono (hecho):** la app se llama "NotariaX" en todas partes, y su ícono se adapta a los temas de color de Android 13+.
-- **Pendiente en esta fase:** agregar pequeñas animaciones agradables.
+- **Animaciones agradables (hecho):** al firmar aparece un check dorado que se dibuja solo y el teléfono vibra suave; las listas se actualizan deslizando hacia abajo; la verificación simulada de la firma avanzada muestra una barra con sus pasos. Si la persona desactivó las animaciones en su teléfono, se respetan.
 - **Detalle pendiente:** las tipografías de la marca (Playfair Display y Montserrat) aún no están; por ahora se usan letras equivalentes del sistema. Hay que agregar los archivos de las fuentes.
 
 ---
@@ -74,6 +74,6 @@ La forma más simple es instalar la versión **demo** en un celular o emulador y
 ## Estado al 02-12-2026
 
 - ✅ Fase 0 completa.
-- 🟡 Fase 1: tema y piezas visuales terminados y comprobados; inicio y bienvenida terminados y comprobados.
+- ✅ Fase 1 completa (tema, piezas visuales, inicio y bienvenida, nombre e ícono, animaciones).
 - ⏳ Fases 2 a 8: por hacer.
 - Detalle técnico y reglas de trabajo para quien continúe: ver `docs/CONTINUAR_TRABAJO.md`. El plan completo está en `docs/PLAN_MEJORA_NOTARIAX.md`.
