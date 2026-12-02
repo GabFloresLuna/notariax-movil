@@ -124,7 +124,7 @@ App Android **NotariaX Móvil** ("Digi Notas"): Kotlin, Jetpack Compose, Materia
 |---|---|
 | F1-T1 Tema de marca | ✅ hecha y verificada. Paleta "noir & gold", esquema oscuro (por defecto) y claro, formas, espaciado, colores de estado, prueba de contraste AA |
 | F1-T2 Sistema de componentes | ✅ hecha y verificada. `NxPrimaryButton`, `NxSecondaryButton`, `NxTextField`, `NxCard`, `StatusChip`, `NxTopBar`, `EmptyState`, `ErrorState`, `LoadingSkeleton`, `StepIndicator`, `Timeline`, `SimulationBanner`, `ConfirmDialog`, `HojaDeAcciones`; previews en `NxComponentesPreview.kt` |
-| F1-T3 Splash y onboarding | 🟡 **código escrito, SIN verificar y SIN commitear** (ver 3.1) |
+| F1-T3 Splash y onboarding | ✅ verificada (tests + assembleDebug OK el 02-12-2026); el commit lo hace el dueño |
 | F1-T4 Nombre e ícono | ⏸ bloqueada: necesita decisiones ❓ del dueño |
 | F1-T5 Microinteracciones | pendiente |
 
