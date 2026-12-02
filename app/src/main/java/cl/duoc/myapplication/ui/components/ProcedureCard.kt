@@ -24,9 +24,10 @@ import cl.duoc.myapplication.ui.format.formatearFechaHora
 @Composable
 fun ProcedureCard(
     procedure: Procedure,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null
 ) {
-    NxCard(modifier = modifier) {
+    NxCard(modifier = modifier, onClick = onClick) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -45,6 +46,14 @@ fun ProcedureCard(
                     modifier = Modifier.weight(1f)
                 )
                 StatusChip(estado = procedure.estado)
+            }
+
+            procedure.codigoVerificacion?.let { codigo ->
+                Text(
+                    text = "Código: $codigo",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.primary
+                )
             }
 
             Text(

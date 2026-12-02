@@ -1,6 +1,12 @@
 package cl.duoc.myapplication.navigation
 
 import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.runtime.CompositionLocalProvider
+import cl.duoc.myapplication.ui.components.DestinoAnimado
+import cl.duoc.myapplication.ui.components.LocalAlcanceCompartido
+import cl.duoc.myapplication.ui.screen.DetalleTramiteScreen
 import androidx.compose.animation.core.tween
 import android.widget.Toast
 import androidx.compose.runtime.Composable
@@ -46,6 +52,7 @@ private const val DURACION_TRANSICION = 300
  *   (formulario + firma simple/avanzada, que comparten un mismo NewProcedureViewModel).
  * El grafo del notario se agrega cuando existan sus pantallas (fases 3 y 4 del plan).
  */
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun appNavigation(inicio: DestinoInicial) {
     val navController = rememberNavController()
@@ -60,137 +67,158 @@ fun appNavigation(inicio: DestinoInicial) {
         }
     }
 
-    NavHost(
-        navController = navController,
-        startDestination = when (inicio) {
-            DestinoInicial.MOSTRAR_ONBOARDING -> Onboarding
-            DestinoInicial.IR_AL_MENU -> MainMenu
-        },
-        enterTransition = {
-            slideIntoContainer(
-                AnimatedContentTransitionScope.SlideDirection.Start,
-                tween(DURACION_TRANSICION)
-            )
-        },
-        exitTransition = {
-            slideOutOfContainer(
-                AnimatedContentTransitionScope.SlideDirection.Start,
-                tween(DURACION_TRANSICION)
-            )
-        },
-        popEnterTransition = {
-            slideIntoContainer(
-                AnimatedContentTransitionScope.SlideDirection.End,
-                tween(DURACION_TRANSICION)
-            )
-        },
-        popExitTransition = {
-            slideOutOfContainer(
-                AnimatedContentTransitionScope.SlideDirection.End,
-                tween(DURACION_TRANSICION)
-            )
-        }
-    ) {
-        composable<Onboarding> {
-            OnboardingScreen(
-                onTerminar = {
-                    // Se saca el onboarding del historial para no volver a él con "atrás"
-                    navController.navigate(MainMenu) {
-                        popUpTo<Onboarding> { inclusive = true }
-                    }
+    // La transición compartida tarjeta → detalle necesita envolver toda la navegación
+    SharedTransitionLayout {
+        CompositionLocalProvider(LocalAlcanceCompartido provides this) {
+            NavHost(
+                navController = navController,
+                startDestination = when (inicio) {
+                    DestinoInicial.MOSTRAR_ONBOARDING -> Onboarding
+                    DestinoInicial.IR_AL_MENU -> MainMenu
+                },
+                enterTransition = {
+                    slideIntoContainer(
+                        AnimatedContentTransitionScope.SlideDirection.Start,
+                        tween(DURACION_TRANSICION)
+                    )
+                },
+                exitTransition = {
+                    slideOutOfContainer(
+                        AnimatedContentTransitionScope.SlideDirection.Start,
+                        tween(DURACION_TRANSICION)
+                    )
+                },
+                popEnterTransition = {
+                    slideIntoContainer(
+                        AnimatedContentTransitionScope.SlideDirection.End,
+                        tween(DURACION_TRANSICION)
+                    )
+                },
+                popExitTransition = {
+                    slideOutOfContainer(
+                        AnimatedContentTransitionScope.SlideDirection.End,
+                        tween(DURACION_TRANSICION)
+                    )
                 }
-            )
-        }
-
-        composable<MainMenu> {
-            mainMenuScreen(
-                onNavigateToLoginScreen = { navController.navigate(AuthGraph) },
-                onNavigateToNewProcedureScreen = { navController.navigate(NuevoTramiteGraph) },
-                onNavigateToStatusScreen = { navController.navigate(Status) },
-                onNavigateToOldStatusScreen = { navController.navigate(OldStatus) }
-            )
-        }
-
-        // Visor de documentos (PDF e imágenes), se abre desde el formulario y desde el detalle
-        composable<VisorDocumento> { entrada ->
-            val ruta = entrada.toRoute<VisorDocumento>()
-            VisorDocumentoScreen(
-                documento = Documento(uri = ruta.uri, nombre = ruta.nombre, mimeType = ruta.mimeType),
-                onNavigateBack = { navController.popBackStack() }
-            )
-        }
-
-        // Inicio de sesión, registro y recuperación de contraseña
-        navigation<AuthGraph>(startDestination = Login) {
-            composable<Login> {
-                LoginScreen(
-                    onBackClick = { navController.popBackStack() },
-                    onNavigateToRegisterScreen = { navController.navigate(Register) },
-                    onNavigateToForgotPassword = { navController.navigate(ForgotPassword) },
-                    onLoginSuccess = { navController.volverAlMenu() }
-                )
-            }
-
-            composable<ForgotPassword> {
-                ForgotPasswordScreen(
-                    onBackClick = { navController.popBackStack() }
-                )
-            }
-
-            composable<Register> {
-                RegisterScreen(
-                    onNavigateBack = { navController.popBackStack() },
-                    onRegisterSuccess = { navController.popBackStack() }
-                )
-            }
-        }
-
-        // Pantallas del cliente
-        navigation<ClienteGraph>(startDestination = Status) {
-            composable<Status> {
-                StatusScreen(
-                    onNavigateBack = { navController.popBackStack() }
-                )
-            }
-
-            composable<OldStatus> {
-                OldStatusScreen(
-                    onNavigateBack = { navController.popBackStack() }
-                )
-            }
-
-            // Formulario de trámite y firma: comparten el ViewModel del sub-grafo,
-            // que se destruye al salir de él (al terminar o cancelar el trámite)
-            navigation<NuevoTramiteGraph>(startDestination = NuevoTramite) {
-                composable<NuevoTramite> { backStackEntry ->
-                    NewProcedureScreen(
-                        viewModel = viewModelDelTramite(navController, backStackEntry),
-                        onNavigateBack = { navController.popBackStack() },
-                        onVerDocumento = { navController.abrirVisor(it) },
-                        onNavigateToSignature = { tipoFirma ->
-                            if (tipoFirma == TipoFirma.AVANZADA) {
-                                navController.navigate(FirmaAvanzada)
-                            } else {
-                                navController.navigate(FirmaSimple)
+            ) {
+                composable<Onboarding> {
+                    OnboardingScreen(
+                        onTerminar = {
+                            // Se saca el onboarding del historial para no volver a él con "atrás"
+                            navController.navigate(MainMenu) {
+                                popUpTo<Onboarding> { inclusive = true }
                             }
                         }
                     )
                 }
 
-                composable<FirmaSimple> { backStackEntry ->
-                    SimpleSignatureScreen(
-                        procedureViewModel = viewModelDelTramite(navController, backStackEntry),
-                        onNavigateBack = { navController.popBackStack() },
-                        onProcedureCreated = { navController.volverAlMenu() }
+                composable<MainMenu> {
+                    mainMenuScreen(
+                        onNavigateToLoginScreen = { navController.navigate(AuthGraph) },
+                        onNavigateToNewProcedureScreen = { navController.navigate(NuevoTramiteGraph) },
+                        onNavigateToStatusScreen = { navController.navigate(Status) },
+                        onNavigateToOldStatusScreen = { navController.navigate(OldStatus) }
                     )
                 }
 
-                composable<FirmaAvanzada> { backStackEntry ->
-                    AdvancedSignatureScreen(
-                        procedureViewModel = viewModelDelTramite(navController, backStackEntry),
-                        onNavigateBack = { navController.popBackStack() },
-                        onProcedureCreated = { navController.volverAlMenu() }
+                // Visor de documentos (PDF e imágenes), se abre desde el formulario y desde el detalle
+                composable<VisorDocumento> { entrada ->
+                    val ruta = entrada.toRoute<VisorDocumento>()
+                    VisorDocumentoScreen(
+                        documento = Documento(uri = ruta.uri, nombre = ruta.nombre, mimeType = ruta.mimeType),
+                        onNavigateBack = { navController.popBackStack() }
                     )
+                }
+
+                // Inicio de sesión, registro y recuperación de contraseña
+                navigation<AuthGraph>(startDestination = Login) {
+                    composable<Login> {
+                        LoginScreen(
+                            onBackClick = { navController.popBackStack() },
+                            onNavigateToRegisterScreen = { navController.navigate(Register) },
+                            onNavigateToForgotPassword = { navController.navigate(ForgotPassword) },
+                            onLoginSuccess = { navController.volverAlMenu() }
+                        )
+                    }
+
+                    composable<ForgotPassword> {
+                        ForgotPasswordScreen(
+                            onBackClick = { navController.popBackStack() }
+                        )
+                    }
+
+                    composable<Register> {
+                        RegisterScreen(
+                            onNavigateBack = { navController.popBackStack() },
+                            onRegisterSuccess = { navController.popBackStack() }
+                        )
+                    }
+                }
+
+                // Pantallas del cliente
+                navigation<ClienteGraph>(startDestination = Status) {
+                    composable<Status> {
+                        DestinoAnimado {
+                            StatusScreen(
+                                onNavigateBack = { navController.popBackStack() },
+                                onAbrirTramite = { navController.navigate(DetalleTramite(it)) }
+                            )
+                        }
+                    }
+
+                    composable<OldStatus> {
+                        DestinoAnimado {
+                            OldStatusScreen(
+                                onNavigateBack = { navController.popBackStack() },
+                                onAbrirTramite = { navController.navigate(DetalleTramite(it)) }
+                            )
+                        }
+                    }
+
+                    composable<DetalleTramite> { entrada ->
+                        DestinoAnimado {
+                            DetalleTramiteScreen(
+                                procedureId = entrada.toRoute<DetalleTramite>().id,
+                                onNavigateBack = { navController.popBackStack() },
+                                onVerDocumento = { navController.abrirVisor(it) }
+                            )
+                        }
+                    }
+
+                    // Formulario de trámite y firma: comparten el ViewModel del sub-grafo,
+                    // que se destruye al salir de él (al terminar o cancelar el trámite)
+                    navigation<NuevoTramiteGraph>(startDestination = NuevoTramite) {
+                        composable<NuevoTramite> { backStackEntry ->
+                            NewProcedureScreen(
+                                viewModel = viewModelDelTramite(navController, backStackEntry),
+                                onNavigateBack = { navController.popBackStack() },
+                                onVerDocumento = { navController.abrirVisor(it) },
+                                onNavigateToSignature = { tipoFirma ->
+                                    if (tipoFirma == TipoFirma.AVANZADA) {
+                                        navController.navigate(FirmaAvanzada)
+                                    } else {
+                                        navController.navigate(FirmaSimple)
+                                    }
+                                }
+                            )
+                        }
+
+                        composable<FirmaSimple> { backStackEntry ->
+                            SimpleSignatureScreen(
+                                procedureViewModel = viewModelDelTramite(navController, backStackEntry),
+                                onNavigateBack = { navController.popBackStack() },
+                                onProcedureCreated = { navController.volverAlMenu() }
+                            )
+                        }
+
+                        composable<FirmaAvanzada> { backStackEntry ->
+                            AdvancedSignatureScreen(
+                                procedureViewModel = viewModelDelTramite(navController, backStackEntry),
+                                onNavigateBack = { navController.popBackStack() },
+                                onProcedureCreated = { navController.volverAlMenu() }
+                            )
+                        }
+                    }
                 }
             }
         }

@@ -26,6 +26,7 @@ import cl.duoc.myapplication.ui.components.AppHeader
 import cl.duoc.myapplication.ui.components.ButtonType
 import cl.duoc.myapplication.ui.components.CustomButton
 import cl.duoc.myapplication.ui.components.ProcedureCard
+import cl.duoc.myapplication.ui.components.elementoCompartido
 import cl.duoc.myapplication.viewmodel.StatusViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
@@ -34,6 +35,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 fun StatusScreen(
     viewModel: StatusViewModel = viewModel(factory = AppViewModelProvider.Factory),
     onNavigateBack: () -> Unit,
+    onAbrirTramite: (String) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val state = viewModel.uiState.collectAsStateWithLifecycle().value
@@ -109,7 +111,11 @@ fun StatusScreen(
                             }
                         }
                         items(state.procedures, key = { it.id }) { procedure ->
-                            ProcedureCard(procedure = procedure)
+                            ProcedureCard(
+                                procedure = procedure,
+                                onClick = { onAbrirTramite(procedure.id) },
+                                modifier = Modifier.elementoCompartido("tramite-${procedure.id}")
+                            )
                         }
                     }
                 }

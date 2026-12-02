@@ -5,6 +5,7 @@ import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import cl.duoc.myapplication.NotariaXApp
+import cl.duoc.myapplication.viewmodel.DetalleTramiteViewModel
 import cl.duoc.myapplication.viewmodel.ForgotPasswordViewModel
 import cl.duoc.myapplication.viewmodel.InicioViewModel
 import cl.duoc.myapplication.viewmodel.LoginViewModel
@@ -34,6 +35,7 @@ object AppViewModelProvider {
         initializer { OldStatusViewModel(contenedor().procedureRepository) }
         initializer { NewProcedureViewModel(contenedor().procedureRepository, contenedor().archivos) }
         initializer { VisorDocumentoViewModel(contenedor().archivos) }
+        initializer { DetalleTramiteViewModel(contenedor().procedureRepository, contenedor().sessionManager) }
     }
 }
 

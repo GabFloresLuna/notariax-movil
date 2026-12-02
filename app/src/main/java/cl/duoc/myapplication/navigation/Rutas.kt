@@ -19,6 +19,7 @@ import kotlinx.serialization.Serializable
 @Serializable data object ClienteGraph
 @Serializable data object Status
 @Serializable data object OldStatus
+@Serializable data class DetalleTramite(val id: String)
 
 // --- Nuevo trámite (sub-grafo del cliente) ---
 @Serializable data object NuevoTramiteGraph
