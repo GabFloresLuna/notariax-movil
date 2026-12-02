@@ -41,7 +41,8 @@ El objetivo es que la app se vea profesional y reconocible como de NotariaX: **n
 - **Colores y estilo (hecho):** se creó la paleta de la marca (fondo negro, dorado, crema), con una versión oscura (la principal) y una clara. Se comprobó que los textos se lean bien sobre cada color, para que sea accesible a más personas. Los estados de un trámite (pendiente, en revisión, aprobado, rechazado...) tienen cada uno su color.
 - **Piezas visuales reutilizables (hecho):** se construyó un "kit" de elementos con el mismo estilo: botones dorados, campos de texto, tarjetas, etiquetas de estado, barra superior, pantallas de "no hay nada aquí" y de error, animación de carga, indicador de pasos, línea de tiempo de un trámite, aviso de simulación y ventanas de confirmación. Las pantallas actuales ya se ven con este estilo sin haberlas rehecho.
 - **Pantalla de inicio y bienvenida (hecho y comprobado):** al abrir la app aparece el logo dorado sobre fondo negro. La primera vez que se usa, se muestran tres pantallas de bienvenida que explican cómo funciona: *adjunta o elige un formato → firma con el nivel que necesitas → sigue tu trámite y verifica con código*. Se puede saltar, y no vuelve a aparecer.
-- **Pendiente en esta fase:** definir el nombre visible de la app e el ícono (requiere una decisión del dueño del proyecto) y agregar pequeñas animaciones agradables.
+- **Nombre e ícono (hecho):** la app se llama "NotariaX" en todas partes, y su ícono se adapta a los temas de color de Android 13+.
+- **Pendiente en esta fase:** agregar pequeñas animaciones agradables.
 - **Detalle pendiente:** las tipografías de la marca (Playfair Display y Montserrat) aún no están; por ahora se usan letras equivalentes del sistema. Hay que agregar los archivos de las fuentes.
 
 ---

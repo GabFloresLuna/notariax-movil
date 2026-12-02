@@ -221,7 +221,7 @@ Cada uno con 3–6 campos (`CampoFormato`) y su tipo de firma permitido.
 - [x] **F1-T3 · Splash y onboarding.** Splash con `androidx.core:core-splashscreen` (API oficial, sin pantalla Compose con delay fijo) y logo dorado sobre `#0A0A0A`. Onboarding de 3 páginas (solo primera vez, guardado en DataStore) basado en "Cómo funciona": *Adjunta o elige un formato* → *Firma con el nivel que necesitas* → *Sigue tu trámite y verifica con código*.
   *Aceptación:* onboarding se ve una sola vez; botón "Saltar".
 
-- [ ] **F1-T4 · Nombre e ícono.** ❓ Decidir nombre comercial visible: "NotariaX" (recomendado para vender a NotariaX) o "Digi Notas". Unificar `app_name`, splash y top bar. Cambiar `namespace`/`applicationId` a `cl.notariax.movil` (refactor de paquete completo) ❓ confirmar con el docente. Ícono adaptativo + **ícono monocromático** (Android 13+).
+- [x] **F1-T4 · Nombre e ícono.** _Decidido: nombre "NotariaX"; el paquete se mantiene en `cl.duoc.myapplication` por ahora._ ❓ Decidir nombre comercial visible: "NotariaX" (recomendado para vender a NotariaX) o "Digi Notas". Unificar `app_name`, splash y top bar. Cambiar `namespace`/`applicationId` a `cl.notariax.movil` (refactor de paquete completo) ❓ confirmar con el docente. Ícono adaptativo + **ícono monocromático** (Android 13+).
   *Aceptación:* no queda `myapplication` en el código; ícono se ve bien en launcher claro/oscuro/temático.
 
 - [ ] **F1-T5 · Microinteracciones.** Transiciones compartidas de tarjeta → detalle (`SharedTransitionLayout`), animación de check al firmar/enviar, `pull-to-refresh`, *haptic feedback* en acciones clave, animación de progreso en la verificación simulada.
@@ -411,8 +411,8 @@ Instalación típica en el proyecto: copiar la carpeta de la skill a `.claude/sk
 ---
 
 ## 9. Decisiones pendientes del equipo (❓)
-1. Nombre visible: "NotariaX" vs "Digi Notas" (F1-T4).
-2. Cambio de `applicationId`/paquete (F1-T4).
+1. ~~Nombre visible~~ → **NotariaX** (decidido 02-12-2026).
+2. ~~Cambio de paquete~~ → **no por ahora**; se mantiene `cl.duoc.myapplication` (decidido 02-12-2026).
 3. Hilt vs contenedor manual según lo permitido en DSY1105 (F0-T2).
 4. `BiometricPrompt` real como candado o solo simulación (F6-T3).
 5. Límites del plan gratuito de Xano para archivos y peticiones (F2-T3, F0-T4).

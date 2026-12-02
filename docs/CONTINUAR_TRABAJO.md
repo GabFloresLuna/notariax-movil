@@ -125,7 +125,7 @@ App Android **NotariaX Móvil** ("Digi Notas"): Kotlin, Jetpack Compose, Materia
 | F1-T1 Tema de marca | ✅ hecha y verificada. Paleta "noir & gold", esquema oscuro (por defecto) y claro, formas, espaciado, colores de estado, prueba de contraste AA |
 | F1-T2 Sistema de componentes | ✅ hecha y verificada. `NxPrimaryButton`, `NxSecondaryButton`, `NxTextField`, `NxCard`, `StatusChip`, `NxTopBar`, `EmptyState`, `ErrorState`, `LoadingSkeleton`, `StepIndicator`, `Timeline`, `SimulationBanner`, `ConfirmDialog`, `HojaDeAcciones`; previews en `NxComponentesPreview.kt` |
 | F1-T3 Splash y onboarding | ✅ verificada (tests + assembleDebug OK el 02-12-2026); el commit lo hace el dueño |
-| F1-T4 Nombre e ícono | ⏸ bloqueada: necesita decisiones ❓ del dueño |
+| F1-T4 Nombre e ícono | ✅ hecha y verificada: nombre "NotariaX", ícono monocromático, paquete sin cambio |
 | F1-T5 Microinteracciones | pendiente |
 
 Fases 2 a 8: pendientes, ver el plan.
@@ -155,15 +155,15 @@ Criterio de aceptación de F1-T3: el onboarding se ve una sola vez y tiene "Salt
 
 ## 4. Lo que sigue (en el orden del plan)
 
-1. Terminar F1-T3 (arriba).
-2. **F1-T4 (nombre e ícono):** detenerse y preguntar al dueño las decisiones ❓: ¿nombre visible "NotariaX" (recomendado) o "Digi Notas"?, ¿cambiar el paquete a `cl.notariax.movil`? (conviene confirmarlo con el docente; es un refactor grande y es un punto de aviso de push antes y después). Incluye ícono adaptativo con versión monocromática.
+1. ~~F1-T3~~ y ~~F1-T4~~ hechas.
+2. **Siguiente: F1-T5.** Al cerrar la Fase 1, aviso de push.
 3. F1-T5 (microinteracciones: transiciones compartidas, check animado, pull-to-refresh, vibración suave, respetar "quitar animaciones").
 4. **Fase 2 — Ciclo de vida del trámite** (máquina de estados con BORRADOR, PENDIENTE_FIRMA, ENVIADO, EN_REVISION, OBSERVADO, APROBADO/FINALIZADO, RECHAZADO, CANCELADO; historial de cambios; cambios en Xano). Los colores de chip `atencion` (observado) y `dorado` (finalizado) ya existen en `ColoresDeEstado`. Extender `StatusChip` y los datos del flavor demo cuando se agreguen estados.
 5. Fases 3 a 8 según el plan. Al terminar la Fase 1 completa corresponde un aviso de push.
 
 ### Decisiones ❓ pendientes del dueño (no asumir)
-1. Nombre visible: "NotariaX" vs "Digi Notas" (F1-T4).
-2. Cambio de `applicationId`/paquete (F1-T4).
+1. ~~Nombre visible~~ → **NotariaX** (decidido 02-12-2026).
+2. ~~Cambio de paquete~~ → **no por ahora**; se mantiene `cl.duoc.myapplication` (decidido 02-12-2026).
 3. `BiometricPrompt` real o solo simulación (F6-T3).
 4. Límites del plan gratuito de Xano para archivos y peticiones (F2-T3).
 5. ¿El notario revisa los tres tipos de firma o solo la notariada? (recomendación del plan: todos pasan por revisión).
