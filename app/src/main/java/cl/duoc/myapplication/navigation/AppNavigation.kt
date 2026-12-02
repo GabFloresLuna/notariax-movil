@@ -26,7 +26,8 @@ import cl.duoc.myapplication.ui.screen.OldStatusScreen
 import cl.duoc.myapplication.ui.screen.RegisterScreen
 import cl.duoc.myapplication.ui.screen.StatusScreen
 import cl.duoc.myapplication.ui.screen.mainMenuScreen
-import cl.duoc.myapplication.ui.screen.splashScreen
+import cl.duoc.myapplication.ui.screen.OnboardingScreen
+import cl.duoc.myapplication.viewmodel.DestinoInicial
 import cl.duoc.myapplication.viewmodel.NewProcedureViewModel
 
 private const val DURACION_TRANSICION = 300
@@ -36,14 +37,14 @@ private const val DURACION_TRANSICION = 300
  * las pantallas solo avisan que se tocó algo mediante sus callbacks.
  *
  * Estructura (rutas tipadas en Rutas.kt):
- * - Splash y MainMenu, sueltas.
+ * - Onboarding (solo la primera vez) y MainMenu, sueltas.
  * - AuthGraph: Login, Register y ForgotPassword.
  * - ClienteGraph: Status, OldStatus y el sub-grafo NuevoTramiteGraph
  *   (formulario + firma simple/avanzada, que comparten un mismo NewProcedureViewModel).
  * El grafo del notario se agrega cuando existan sus pantallas (fases 3 y 4 del plan).
  */
 @Composable
-fun appNavigation() {
+fun appNavigation(inicio: DestinoInicial) {
     val navController = rememberNavController()
 
     // Evento global: si el servidor rechaza el token, se avisa y se lleva al usuario al login
@@ -58,7 +59,10 @@ fun appNavigation() {
 
     NavHost(
         navController = navController,
-        startDestination = Splash,
+        startDestination = when (inicio) {
+            DestinoInicial.MOSTRAR_ONBOARDING -> Onboarding
+            DestinoInicial.IR_AL_MENU -> MainMenu
+        },
         enterTransition = {
             slideIntoContainer(
                 AnimatedContentTransitionScope.SlideDirection.Start,
@@ -84,12 +88,12 @@ fun appNavigation() {
             )
         }
     ) {
-        composable<Splash> {
-            splashScreen(
-                onTimeout = {
-                    // Se saca el splash del historial para no volver a él con "atrás"
+        composable<Onboarding> {
+            OnboardingScreen(
+                onTerminar = {
+                    // Se saca el onboarding del historial para no volver a él con "atrás"
                     navController.navigate(MainMenu) {
-                        popUpTo<Splash> { inclusive = true }
+                        popUpTo<Onboarding> { inclusive = true }
                     }
                 }
             )

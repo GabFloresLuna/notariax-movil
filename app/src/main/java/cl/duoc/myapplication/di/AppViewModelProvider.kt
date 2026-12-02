@@ -6,10 +6,12 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import cl.duoc.myapplication.NotariaXApp
 import cl.duoc.myapplication.viewmodel.ForgotPasswordViewModel
+import cl.duoc.myapplication.viewmodel.InicioViewModel
 import cl.duoc.myapplication.viewmodel.LoginViewModel
 import cl.duoc.myapplication.viewmodel.MainViewModel
 import cl.duoc.myapplication.viewmodel.NewProcedureViewModel
 import cl.duoc.myapplication.viewmodel.OldStatusViewModel
+import cl.duoc.myapplication.viewmodel.OnboardingViewModel
 import cl.duoc.myapplication.viewmodel.RegisterViewModel
 import cl.duoc.myapplication.viewmodel.StatusViewModel
 
@@ -21,6 +23,8 @@ import cl.duoc.myapplication.viewmodel.StatusViewModel
 object AppViewModelProvider {
 
     val Factory = viewModelFactory {
+        initializer { InicioViewModel(contenedor().preferenciasApp) }
+        initializer { OnboardingViewModel(contenedor().preferenciasApp) }
         initializer { LoginViewModel(contenedor().authRepository) }
         initializer { RegisterViewModel(contenedor().authRepository) }
         initializer { ForgotPasswordViewModel(contenedor().authRepository) }

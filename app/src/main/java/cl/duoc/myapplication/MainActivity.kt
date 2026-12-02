@@ -4,16 +4,31 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import cl.duoc.myapplication.di.AppViewModelProvider
 import cl.duoc.myapplication.navigation.appNavigation
 import cl.duoc.myapplication.ui.theme.NotariaxmovilTheme
+import cl.duoc.myapplication.viewmodel.InicioViewModel
 
 class MainActivity : ComponentActivity() {
+
+    private val inicioViewModel: InicioViewModel by viewModels { AppViewModelProvider.Factory }
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Splash oficial de Android: se mantiene hasta saber con qué pantalla parte la app
+        val splash = installSplashScreen()
         super.onCreate(savedInstanceState)
+        splash.setKeepOnScreenCondition { inicioViewModel.destino.value == null }
+
         enableEdgeToEdge()
         setContent {
             NotariaxmovilTheme {
-                appNavigation()
+                val destino = inicioViewModel.destino.collectAsStateWithLifecycle().value
+                if (destino != null) {
+                    appNavigation(destino)
+                }
             }
         }
     }

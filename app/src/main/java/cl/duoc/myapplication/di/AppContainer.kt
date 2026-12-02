@@ -3,6 +3,8 @@ package cl.duoc.myapplication.di
 import android.content.Context
 import android.content.pm.ApplicationInfo
 import cl.duoc.myapplication.data.local.AppDatabase
+import cl.duoc.myapplication.data.preferences.DataStorePreferenciasApp
+import cl.duoc.myapplication.data.preferences.PreferenciasApp
 import cl.duoc.myapplication.data.remote.ApiClient
 import cl.duoc.myapplication.data.remote.ApiService
 import cl.duoc.myapplication.data.repository.AuthRepository
@@ -21,6 +23,7 @@ interface AppContainer {
     val sessionManager: SessionManager
     val authRepository: AuthRepository
     val procedureRepository: ProcedureRepository
+    val preferenciasApp: PreferenciasApp
 }
 
 /**
@@ -30,6 +33,8 @@ interface AppContainer {
 class DefaultAppContainer(context: Context) : AppContainer {
 
     private val appContext = context.applicationContext
+
+    override val preferenciasApp: PreferenciasApp by lazy { DataStorePreferenciasApp(appContext) }
 
     private val database: AppDatabase by lazy { AppDatabase.crear(appContext) }
 

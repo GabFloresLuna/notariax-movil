@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
 // Si una ruta necesita datos (ej: el id de un trámite), se agregan como propiedades de la clase.
 
 // --- Sueltas ---
-@Serializable data object Splash
+@Serializable data object Onboarding
 @Serializable data object MainMenu
 
 // --- Autenticación ---
