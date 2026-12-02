@@ -192,7 +192,7 @@ Cada uno con 3–6 campos (`CampoFormato`) y su tipo de firma permitido.
   *Archivos:* `MainActivity.kt`, nueva `NotariaXApp.kt`, `di/*`, todos los ViewModels y repositorios, `AndroidManifest.xml` (`android:name`).
   *Aceptación:* ningún `!!` sobre la base de datos; tests de ViewModel siguen pasando con fakes.
 
-- [ ] **F0-T3 · Capa de red sólida.** `AuthInterceptor` que agrega `Authorization: Bearer` leyendo el token de un `SessionManager`; `Authenticator`/manejo central de 401 que cierra sesión y emite un evento global "sesión expirada"; timeouts (15 s); logging solo en debug; `BASE_URL` en `BuildConfig` (por *flavor*, ver F0-T5). Quitar los `@Header` de cada método de `ApiService`.
+- [x] **F0-T3 · Capa de red sólida.** `AuthInterceptor` que agrega `Authorization: Bearer` leyendo el token de un `SessionManager`; `Authenticator`/manejo central de 401 que cierra sesión y emite un evento global "sesión expirada"; timeouts (15 s); logging solo en debug; `BASE_URL` en `BuildConfig` (por *flavor*, ver F0-T5). Quitar los `@Header` de cada método de `ApiService`.
   *Aceptación:* un test con `MockWebServer` comprueba que el header se agrega y que un 401 limpia la sesión.
 
 - [ ] **F0-T4 · Eliminar N+1 y cachear.** Opción A (preferida): nuevo endpoint Xano `GET procedure?include=documentos` (o un *addon* de Xano que devuelva los documentos anidados). Opción B: cargar documentos solo al abrir el detalle. Agregar caché local Room de trámites (`ProcedureEntity`, `DocumentoEntity`) con estrategia *offline-first*: mostrar caché inmediatamente y refrescar.
