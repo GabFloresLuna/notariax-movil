@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.Notariaxmovil" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.Notariaxmovil" parent="android:Theme.Material.NoActionBar">
+        <!-- Fondo de marca desde el primer cuadro, para que no haya un destello blanco al abrir -->
+        <item name="android:windowBackground">@color/nx_negro</item>
+    </style>
 </resources>

@@ -13,12 +13,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import cl.duoc.myapplication.model.Procedure
 import cl.duoc.myapplication.model.ProcedureStatus
+import cl.duoc.myapplication.ui.theme.NxTheme
+import cl.duoc.myapplication.ui.theme.ParDeColor
 
 /**
  * Tarjeta que resume un trámite: a quién pertenece, su tipo de firma,
@@ -83,16 +84,16 @@ fun ProcedureCard(
 
 @Composable
 private fun StatusChip(estado: ProcedureStatus) {
-    val (colorFondo, colorTexto) = coloresDelEstado(estado)
+    val colores = coloresDelEstado(estado)
 
     Surface(
         shape = RoundedCornerShape(50),
-        color = colorFondo
+        color = colores.contenedor
     ) {
         Text(
             text = etiquetaDelEstado(estado),
             style = MaterialTheme.typography.labelMedium,
-            color = colorTexto,
+            color = colores.contenido,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
         )
     }
@@ -107,11 +108,13 @@ private fun etiquetaDelEstado(estado: ProcedureStatus): String {
     }
 }
 
-private fun coloresDelEstado(estado: ProcedureStatus): Pair<Color, Color> {
+@Composable
+private fun coloresDelEstado(estado: ProcedureStatus): ParDeColor {
+    val colores = NxTheme.estados
     return when (estado) {
-        ProcedureStatus.PENDIENTE -> Color(0xFFFFE0B2) to Color(0xFF5D4037)
-        ProcedureStatus.EN_REVISION -> Color(0xFFBBDEFB) to Color(0xFF0D47A1)
-        ProcedureStatus.APROBADO -> Color(0xFFC8E6C9) to Color(0xFF1B5E20)
-        ProcedureStatus.RECHAZADO -> Color(0xFFFFCDD2) to Color(0xFFB71C1C)
+        ProcedureStatus.PENDIENTE -> colores.pendiente
+        ProcedureStatus.EN_REVISION -> colores.enProceso
+        ProcedureStatus.APROBADO -> colores.exito
+        ProcedureStatus.RECHAZADO -> colores.peligro
     }
 }

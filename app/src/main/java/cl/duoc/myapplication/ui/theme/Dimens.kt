@@ -1,0 +1,17 @@
+package cl.duoc.myapplication.ui.theme
+
+import androidx.compose.ui.unit.dp
+
+/** Escala de espaciado: usar estos valores en lugar de números sueltos. */
+object Dimens {
+    val EspacioXs = 4.dp
+    val EspacioS = 8.dp
+    val EspacioM = 16.dp
+    val EspacioL = 24.dp
+    val EspacioXl = 32.dp
+    val EspacioXxl = 48.dp
+
+    val AnchoBorde = 1.dp
+    val AlturaBoton = 52.dp
+    val AreaTactilMinima = 48.dp
+}
