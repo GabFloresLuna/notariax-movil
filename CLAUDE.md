@@ -19,10 +19,10 @@ App Android (Kotlin + Jetpack Compose + Material 3, MVVM) que es un **MVP acadé
 ## Comandos
 
 ```bash
-./gradlew testDebugUnitTest   # pruebas unitarias (JUnit4 + MockK)
+./gradlew testXanoDebugUnitTest testDemoDebugUnitTest   # pruebas unitarias de los dos flavors (JUnit4 + MockK)
 ./gradlew assembleDebug       # compila el APK debug
 ```
-La app tiene dos *flavors*: `xano` (servidor real) y `demo` (todo en memoria con datos ficticios, funciona sin internet; usuarios `cliente.demo@notariax.test`, `empresa.demo@notariax.test`, `notario.demo@notariax.test`, `admin.demo@notariax.test`, clave `demo1234`). Los comandos sin flavor ejecutan los dos; también existen `./gradlew testDemoDebugUnitTest` y `./gradlew assembleDemoDebug`. Cada flavor define su `crearContenedor(context)` en `src/<flavor>/`. Ejecutar los dos comandos de arriba después de cada tarea; no dejar la app sin compilar ni tests en rojo.
+La app tiene dos *flavors*: `xano` (servidor real) y `demo` (todo en memoria con datos ficticios, funciona sin internet; usuarios `cliente.demo@notariax.test`, `empresa.demo@notariax.test`, `notario.demo@notariax.test`, `admin.demo@notariax.test`, clave `demo1234`). `assembleDebug` compila los dos flavors; `testDebugUnitTest` ya no existe como tarea única (es ambigua), hay que nombrar el flavor. También existen `./gradlew assembleDemoDebug` y `./gradlew assembleXanoDebug`. Cada flavor define su `crearContenedor(context)` en `src/<flavor>/`. Ejecutar los dos comandos de arriba después de cada tarea; no dejar la app sin compilar ni tests en rojo.
 
 ## Stack
 

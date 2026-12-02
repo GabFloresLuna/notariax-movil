@@ -14,7 +14,7 @@
 2. **Commits pequeños**, en español, con prefijo convencional: `feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `style:`. Un commit por tarea como mínimo.
    1. **Aviso de push.** Cuando se cumpla un punto seguro para subir cambios, el agente se detiene y le entrega al usuario este aviso, y no continúa con la siguiente fase hasta que el usuario confirme que hizo el push:
       - **Cuándo avisar:** al terminar cada fase completa; al terminar una tarea que el equipo necesite ver o probar (por ejemplo, un cambio en Xano o en el modelo de datos que afecte a otros integrantes); o antes de un cambio grande o riesgoso (refactor de paquete, migración de base de datos), para que exista un punto seguro al que volver.
-      - **Solo avisar si:** `./gradlew testDebugUnitTest` y `./gradlew assembleDebug` pasan, y `git status` está limpio (sin cambios sin commitear).
+      - **Solo avisar si:** `./gradlew testXanoDebugUnitTest testDemoDebugUnitTest` (antes de F0-T5: `testDebugUnitTest`) y `./gradlew assembleDebug` pasan, y `git status` está limpio (sin cambios sin commitear).
       - **Formato del aviso:**
         ```
         ✅ LISTO PARA PUSH
@@ -29,7 +29,7 @@
       - Si hay commits locales que **no** deben subirse todavía (trabajo a medias), el agente lo dice explícitamente e indica el hash exacto hasta donde es seguro subir (`git push origin <hash>:rangel`).
 3. **Después de cada tarea** ejecutar:
    ```bash
-   ./gradlew testDebugUnitTest
+   ./gradlew testXanoDebugUnitTest testDemoDebugUnitTest
    ./gradlew assembleDebug
    ```
    Si algo falla, se arregla antes de seguir. No dejar la app sin compilar entre tareas.

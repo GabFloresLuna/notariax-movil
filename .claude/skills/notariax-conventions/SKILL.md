@@ -54,7 +54,7 @@ App Android (Kotlin + Jetpack Compose + Material 3, MVVM) que es un **MVP acadé
 ## 5. Verificación obligatoria tras cada cambio
 
 ```bash
-./gradlew testDebugUnitTest
+./gradlew testXanoDebugUnitTest testDemoDebugUnitTest
 ./gradlew assembleDebug
 ```
 (Cuando existan los flavors del plan: `testDemoDebugUnitTest` y `assembleDemoDebug`.)
