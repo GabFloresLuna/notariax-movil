@@ -2,7 +2,7 @@ package cl.duoc.myapplication
 
 import android.app.Application
 import cl.duoc.myapplication.di.AppContainer
-import cl.duoc.myapplication.di.DefaultAppContainer
+import cl.duoc.myapplication.di.crearContenedor
 
 /**
  * Clase Application de la app (declarada en el AndroidManifest).
@@ -16,6 +16,7 @@ class NotariaXApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        container = DefaultAppContainer(this)
+        // Cada flavor (demo / xano) define su propio crearContenedor en src/<flavor>/
+        container = crearContenedor(this)
     }
 }

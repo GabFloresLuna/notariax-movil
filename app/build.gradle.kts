@@ -34,6 +34,20 @@ android {
     buildFeatures {
         compose = true
     }
+
+    // Dos versiones de la app: "xano" usa el servidor real y "demo" funciona sola, sin internet
+    flavorDimensions += "ambiente"
+    productFlavors {
+        create("xano") {
+            dimension = "ambiente"
+        }
+        create("demo") {
+            dimension = "ambiente"
+            // Se puede instalar junto a la versión xano (otro applicationId y otra base de datos)
+            applicationIdSuffix = ".demo"
+            versionNameSuffix = "-demo"
+        }
+    }
 }
 
 dependencies {
