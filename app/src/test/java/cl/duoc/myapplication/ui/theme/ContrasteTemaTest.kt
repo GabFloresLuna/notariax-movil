@@ -53,7 +53,7 @@ class ContrasteTemaTest {
         listOf("oscuro" to ColoresDeEstadoOscuro, "claro" to ColoresDeEstadoClaro).forEach { (nombre, c) ->
             listOf(
                 "pendiente" to c.pendiente, "enProceso" to c.enProceso, "exito" to c.exito,
-                "peligro" to c.peligro, "neutro" to c.neutro
+                "peligro" to c.peligro, "neutro" to c.neutro, "atencion" to c.atencion, "dorado" to c.dorado
             ).forEach { (estado, par) ->
                 exigir("$nombre/$estado", par.contenedor, par.contenido, 4.5)
             }
