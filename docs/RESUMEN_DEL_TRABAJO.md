@@ -45,13 +45,24 @@ El objetivo es que la app se vea profesional y reconocible como de NotariaX: **n
 - **Animaciones agradables (hecho):** al firmar aparece un check dorado que se dibuja solo y el teléfono vibra suave; las listas se actualizan deslizando hacia abajo; la verificación simulada de la firma avanzada muestra una barra con sus pasos. Si la persona desactivó las animaciones en su teléfono, se respetan.
 - **Detalle pendiente:** las tipografías de la marca (Playfair Display y Montserrat) aún no están; por ahora se usan letras equivalentes del sistema. Hay que agregar los archivos de las fuentes.
 
+## Fase 2 — El ciclo de vida del trámite (terminada)
+
+Es el corazón del caso: que cada trámite avance por etapas claras y que quede registro de todo.
+
+- **Etapas de un trámite:** borrador, pendiente de firma, enviado, en revisión, observado, aprobado, finalizado, rechazado y cancelado. Hay reglas que dicen quién puede mover un trámite de una etapa a otra (por ejemplo, solo el notario puede aprobar; el cliente puede cancelar mientras no esté terminado). Si alguien intenta un cambio no permitido, la app lo explica con un mensaje claro.
+- **Historial de cada cambio:** cada vez que un trámite cambia de etapa queda anotado quién lo hizo, cuándo (fecha y hora de Chile) y con qué comentario. Las observaciones del notario se guardan aparte y se marcan como pendientes o atendidas.
+- **Código de verificación:** al finalizar, el trámite recibe un código del tipo `NX-4K7Q2M` que se puede compartir para comprobar que el documento existe.
+- **Documentos con reglas:** se pueden adjuntar hasta 3 archivos por trámite, de hasta 5 MB cada uno, solo PDF, JPG o PNG. Las fotos tomadas con la cámara se achican solas para que pesen menos.
+- **Visor de documentos:** los PDF y las imágenes se abren dentro de la app, se puede hacer zoom con dos dedos y pasar de página. Todo documento lleva encima la marca de agua "DOCUMENTO FICTICIO — DEMO".
+- **Pantalla de detalle:** al tocar un trámite de la lista se abre su ficha (con una animación en que la tarjeta "crece"): datos, documentos, firma, observaciones y la línea de tiempo con su historial. Desde ahí se puede cancelar, reenviar un trámite observado o compartir su código.
+- **Servidor:** se dejó escrita la "receta" de lo que el equipo debe crear en el servidor (Xano). Mientras no esté, la app sigue funcionando y avisa con un mensaje claro; la versión demo ya hace todo esto sin internet.
+
 ---
 
 ## ¿Qué viene después?
 
 | Fase | De qué trata |
 |---|---|
-| 2 | El ciclo de vida completo de un trámite: borrador, firmado, enviado, en revisión, observado, aprobado, rechazado, cancelado, con historial de cada cambio |
 | 3 | Mejor experiencia para el cliente (persona o empresa): inicio útil, detalle de cada trámite, formatos predefinidos |
 | 4 | Firmas simuladas pero creíbles: simple, avanzada y notariada |
 | 5 | La experiencia del notario y del administrador: revisar, aprobar, devolver con observaciones |
@@ -75,5 +86,6 @@ La forma más simple es instalar la versión **demo** en un celular o emulador y
 
 - ✅ Fase 0 completa.
 - ✅ Fase 1 completa (tema, piezas visuales, inicio y bienvenida, nombre e ícono, animaciones).
-- ⏳ Fases 2 a 8: por hacer.
+- ✅ Fase 2 completa (etapas del trámite, historial, documentos con reglas, visor y pantalla de detalle). Falta que el equipo cree en Xano lo que está en la receta.
+- ⏳ Fases 3 a 8: por hacer.
 - Detalle técnico y reglas de trabajo para quien continúe: ver `docs/CONTINUAR_TRABAJO.md`. El plan completo está en `docs/PLAN_MEJORA_NOTARIAX.md`.

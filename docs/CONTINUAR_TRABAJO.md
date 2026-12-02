@@ -1,7 +1,7 @@
 # Guía para continuar el trabajo (para otro agente)
 
 > Lee este archivo completo antes de tocar nada. Resume las reglas del dueño del proyecto, lo que ya se hizo y desde dónde seguir.
-> Última actualización: 02-12-2026, al cerrar la Fase 1.
+> Última actualización: 02-12-2026, al cerrar la Fase 2.
 
 ---
 
@@ -75,6 +75,8 @@ App Android **NotariaX Móvil** ("Digi Notas"): Kotlin, Jetpack Compose, Materia
 
 ## 2. Entorno del agente (lecciones aprendidas)
 
+> **Actualización (Fase 2):** el agente ahora trabaja directo en el Windows del dueño y **sí puede compilar y correr las pruebas** (`./gradlew testXanoDebugUnitTest testDemoDebugUnitTest assembleDebug`). Lo de la VM Linux de abajo queda como referencia histórica. En Windows git usa `core.autocrlf=true`: al editar, conservar el fin de línea que ya tenga cada archivo.
+
 - El agente trabaja en una VM Linux que ve la carpeta del proyecto en `$HOME/mnt/exp3`. **No puede compilar** (JDK 11, sin SDK, Gradle bloqueado) y **no tiene acceso a GitHub** (`git fetch` falla por el proxy); el estado del remoto se deduce de `origin/rangel`, que se actualiza cuando el dueño hace push.
 - **Fin de línea (CRLF):** el repo vive en Windows. Casi todo el código está en LF dentro del repositorio, pero **`gradle/libs.versions.toml` está guardado con CRLF**. Al editar, conservar el fin de línea original; si no, el diff muestra el archivo completo cambiado.
 - Para preparar el índice sin ruido de fin de línea (`git status` en la VM muestra casi todo como modificado), se usó este script (`/tmp/stage.sh`; recrearlo si no existe):
@@ -128,7 +130,18 @@ App Android **NotariaX Móvil** ("Digi Notas"): Kotlin, Jetpack Compose, Materia
 | F1-T4 Nombre e ícono | ✅ hecha y verificada: nombre "NotariaX", ícono monocromático, paquete sin cambio |
 | F1-T5 Microinteracciones | ✅ hecha y verificada: `PullToRefreshBox` en Estado/Historial (`refrescar()` + `refrescarLista`), `NxCheckAnimado`/`NxDialogoExito`/`NxProgresoVerificacion` en `ui/components/NxAnimaciones.kt`, vibración en éxito. Transición compartida movida a F2-T5 |
 
-Fases 2 a 8: pendientes, ver el plan.
+### Fase 2 — Ciclo de vida del trámite: COMPLETA (falta el push del dueño)
+| Tarea | Qué quedó |
+|---|---|
+| F2-T1 | `ProcedureStatus` (9 estados, `esFinal`, `etiqueta()`), `domain/ProcedureStateMachine` (transiciones por `Rol`), `TipoFirma` enum, fechas `Long` + `ui/format/Fechas.kt` (America/Santiago) |
+| F2-T2 | `EventoTramite`, `Observacion`, `ResultadoVerificacion` (`model/Seguimiento.kt`); `CodigoVerificacion` (NX-XXXXXX); repositorio con eventos, observaciones, cancelar, reenviar, bandeja, tomar, aprobar, observar, rechazar, verificar; 403/404 con mensajes claros; receta Xano en `docs/xano-endpoints.md` |
+| F2-T3 | `ValidadorArchivos` (5 MB, 3 por trámite, PDF/JPG/PNG), `data/archivos/ArchivosRepository` + `ArchivosAndroid` (describir, comprimir, subir, abrir), subida multipart con respaldo a uri local; Room v5 |
+| F2-T4 | `VisorDocumentoScreen` + `VisorDocumentoViewModel` (PdfRenderer, zoom, marca de agua), `GeneradorDocumentoDemo` (PDF ficticio de 5 páginas), ruta `VisorDocumento` |
+| F2-T5 | `DetalleTramiteScreen` + `DetalleTramiteViewModel`, `NxSeccionColapsable`, `TransicionCompartida` (`SharedTransitionLayout` alrededor del `NavHost`), ruta `DetalleTramite(id)` desde las tarjetas |
+
+Pruebas al cierre de la Fase 2: 131 (xano) y 147 (demo), 0 fallos; `assembleDebug` OK.
+
+Fases 3 a 8: pendientes, ver el plan.
 
 ### 3.1 F1-T3: lo que está en el disco del dueño, sin commit
 
@@ -156,7 +169,8 @@ Criterio de aceptación de F1-T3: el onboarding se ve una sola vez y tiene "Salt
 ## 4. Lo que sigue (en el orden del plan)
 
 1. ~~F1-T3~~ y ~~F1-T4~~ hechas.
-2. ~~F1-T5~~ hecha. **Fase 1 completa.** Siguiente: Fase 2 (F2-T1).
+2. ~~F1-T5~~ hecha. **Fase 1 completa.**
+2b. ~~Fase 2~~ completa (F2-T1 a F2-T5). **Siguiente: Fase 3 (F3-T1)**, después de que el dueño confirme el push.
 3. (F1-T5 hecha; la transición compartida tarjeta → detalle pasó a F2-T5.)
 4. **Fase 2 — Ciclo de vida del trámite** (máquina de estados con BORRADOR, PENDIENTE_FIRMA, ENVIADO, EN_REVISION, OBSERVADO, APROBADO/FINALIZADO, RECHAZADO, CANCELADO; historial de cambios; cambios en Xano). Los colores de chip `atencion` (observado) y `dorado` (finalizado) ya existen en `ColoresDeEstado`. Extender `StatusChip` y los datos del flavor demo cuando se agreguen estados.
 5. Fases 3 a 8 según el plan. Al terminar la Fase 1 completa corresponde un aviso de push.
@@ -165,8 +179,9 @@ Criterio de aceptación de F1-T3: el onboarding se ve una sola vez y tiene "Salt
 1. ~~Nombre visible~~ → **NotariaX** (decidido 02-12-2026).
 2. ~~Cambio de paquete~~ → **no por ahora**; se mantiene `cl.duoc.myapplication` (decidido 02-12-2026).
 3. `BiometricPrompt` real o solo simulación (F6-T3).
-4. Límites del plan gratuito de Xano para archivos y peticiones (F2-T3).
-5. ¿El notario revisa los tres tipos de firma o solo la notariada? (recomendación del plan: todos pasan por revisión).
+4. ~~Límites de archivos~~ → **5 MB por archivo, 3 por trámite** (decidido 02-12-2026).
+5. ~~¿Qué revisa el notario?~~ → **los tres tipos de firma** (decidido 02-12-2026).
+7. ~~Xano en Fase 2~~ → **documentar la receta y que la app ya use los endpoints**, con respaldo si responden 404 (decidido 02-12-2026). El equipo debe crearlos en Xano.
 6. Hilt vs contenedor manual: se eligió manual; el dueño no objetó.
 
 ---
@@ -176,12 +191,15 @@ Criterio de aceptación de F1-T3: el onboarding se ve una sola vez y tiene "Salt
 - **DI manual** con `AppContainer` (interfaz) y `AppViewModelProvider.Factory`; cada flavor define `crearContenedor(context)` en `src/<flavor>/`.
 - **URL de Xano** en `NetworkConfig.BASE_URL` (no en BuildConfig, por el cambio del DSL en AGP 9).
 - **401 del servidor:** el interceptor cierra la sesión y emite un evento global; la app muestra un aviso y lleva al login. `/auth/me` con 401 cierra en silencio.
-- **Base Room:** versión 3 con `fallbackToDestructiveMigration()` (al subir de versión se recrea y el usuario vuelve a iniciar sesión). Cerrar sesión borra la caché de trámites.
+- **Base Room:** versión 5 (desde F2-T3) con `fallbackToDestructiveMigration()` (al subir de versión se recrea y el usuario vuelve a iniciar sesión). Cerrar sesión borra la caché de trámites.
 - **Offline-first en las listas:** primero se muestra lo guardado y luego lo del servidor; si no hay internet y hay lista guardada, se ve con el aviso "Sin conexión: mostrando la última lista guardada".
 - **Eventos de una sola vez** por `Channel` (`LoginEvento`, `RegistroEvento`, `NuevoTramiteEvento`, `OnboardingEvento`). `ProcedureUiState.isSuccess` se mantiene a propósito: es el diálogo de éxito (estado), no un evento.
 - **Tema:** arranca en oscuro aunque el sistema esté en claro; sin colores dinámicos. Ningún `Color(0x...)` fuera de `ui/theme/`.
 - **Fuentes:** títulos con serif del sistema y cuerpo con sans del sistema, porque desde el entorno del agente no se pudieron descargar Playfair Display y Montserrat. **Pendiente del dueño:** copiar los `.ttf` a `app/src/main/res/font/` y cambiar `FuenteTitulos`/`FuenteCuerpo` en `ui/theme/Type.kt`.
-- **`notarioGraph` y la ruta de detalle con `procedureId`:** diferidos hasta que existan esas pantallas (fases 3 a 5).
+- **Ruta de detalle:** `DetalleTramite(id)` existe desde F2-T5. **`notarioGraph`:** diferido hasta la Fase 5.
+- **Rol de la sesión:** `SessionManager.rolActual()`; en la demo sale del correo (`notario.demo@...` → NOTARIO). En xano vale CLIENTE hasta que `auth/me` devuelva `role` (F5-T1).
+- **Endpoints nuevos de Xano que aún no existen:** responden 404 → `NoEncontradoException` con un mensaje que lo explica; en `verificar`, 404 significa "código no válido"; en la subida de archivos, 404 deja la uri local.
+- **La firma NOTARIADA** usa por ahora la pantalla de firma simple (se completa en F4).
 - `CustomButton`, `CustomTextField` y `AppHeader` se mantienen como envoltorios que delegan en los componentes `Nx*`; las pantallas nuevas deben usar directamente los `Nx*`.
 - **Flavor demo:** usuarios `cliente.demo@notariax.test`, `empresa.demo@notariax.test`, `notario.demo@notariax.test`, `admin.demo@notariax.test`, clave `demo1234`; 15 trámites ficticios en todos los estados; `applicationId` con sufijo `.demo`. Al agregar estados nuevos (F2-T1), ampliar los datos semilla.
 - Mejora opcional en Xano (documentos anidados en `GET procedure`): receta en `docs/xano-endpoints.md`. La app funciona igual sin ella.
@@ -200,10 +218,13 @@ Se pueden limpiar en una tarea de limpieza (Fase 7).
 app/src/main/java/cl/duoc/myapplication/
   MainActivity.kt, NotariaXApp.kt
   di/            AppContainer, AppViewModelProvider
-  data/local/    Room (AppDatabase v3, UsuarioDao, ProcedureDao, entidades)
+  domain/        ProcedureStateMachine, CodigoVerificacion, ValidadorArchivos
+  data/archivos/ ArchivosRepository, ArchivosAndroid, GeneradorDocumentoDemo
+  data/local/    Room (AppDatabase v5, UsuarioDao, ProcedureDao, entidades)
   data/remote/   ApiService, ApiClient, AuthInterceptor, NetworkConfig
   data/session/  SessionManager, RoomSessionManager
-  data/preferences/  PreferenciasApp, DataStorePreferenciasApp   (F1-T3, sin commit)
+  data/preferences/  PreferenciasApp, DataStorePreferenciasApp
+  ui/format/     Fechas.kt (formato de fecha y hora en zona de Chile)
   data/repository/   Auth y Procedure (interfaz + implementación), mapeos, errores
   model/         modelos de dominio, respuestas de la API y estados de pantalla
   viewmodel/     un ViewModel por pantalla + ProcedureListLoader
