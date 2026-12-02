@@ -182,7 +182,7 @@ Cada uno con 3–6 campos (`CampoFormato`) y su tipo de firma permitido.
 
 ### FASE 0 — Cimientos técnicos (robustez antes de crecer)
 
-- [ ] **F0-T0 · Archivo de contexto para agentes.** Crear `CLAUDE.md` (y/o `AGENTS.md`) en la raíz con: descripción del proyecto, comandos (`./gradlew testDebugUnitTest`, `assembleDebug`), estructura de carpetas, convenciones (español, MVVM, UiState inmutable, datos ficticios) y enlace a este plan.
+- [x] **F0-T0 · Archivo de contexto para agentes.** Crear `CLAUDE.md` (y/o `AGENTS.md`) en la raíz con: descripción del proyecto, comandos (`./gradlew testDebugUnitTest`, `assembleDebug`), estructura de carpetas, convenciones (español, MVVM, UiState inmutable, datos ficticios) y enlace a este plan.
   *Aceptación:* el archivo existe y resume las reglas de la sección 0.
 
 - [ ] **F0-T1 · Ordenar dependencias.** Mover todas las dependencias sueltas al catálogo `libs.versions.toml`; alinear `lifecycle-viewmodel-compose` con `lifecycleRuntimeKtx`; agregar `kotlinx-coroutines-test`, `turbine` (tests de Flow), OkHttp + `logging-interceptor`.
