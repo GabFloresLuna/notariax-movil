@@ -1,7 +1,7 @@
 package cl.duoc.myapplication.data.repository
 
-import cl.duoc.myapplication.data.local.UsuarioDao
 import cl.duoc.myapplication.data.remote.ApiService
+import cl.duoc.myapplication.data.session.SessionManager
 import cl.duoc.myapplication.model.Documento
 import cl.duoc.myapplication.model.DocumentoRequest
 import cl.duoc.myapplication.model.Procedure
@@ -16,8 +16,8 @@ import java.util.Locale
 
 class ProcedureRepositoryImpl(
     private val api: ApiService,
-    // Del usuario con sesión abierta sacamos el token para llamar a Xano
-    private val usuarioDao: UsuarioDao
+    // Dice si hay sesión abierta; el token lo agrega AuthInterceptor en cada petición
+    private val sessionManager: SessionManager
 ) : ProcedureRepository {
 
     private val mensajeSesion = "Tu sesión expiró, inicia sesión nuevamente"
@@ -33,12 +33,11 @@ class ProcedureRepositoryImpl(
         documentos: List<Documento>,
         mecanismoFirma: String
     ): Result<Procedure> {
-        val token = obtenerToken() ?: return Result.failure(Exception(mensajeSesion))
+        if (!sessionManager.haySesion()) return Result.failure(Exception(mensajeSesion))
 
         return try {
             // 1. Se crea el trámite (Xano lo asocia al usuario del token)
             val creado = api.createProcedure(
-                token,
                 ProcedureRequest(
                     rut = rut,
                     nombreCompleto = nombreCompleto,
@@ -53,7 +52,6 @@ class ProcedureRepositoryImpl(
             // 2. Cada documento adjunto se guarda asociado al trámite
             for (documento in documentos) {
                 api.createDocumento(
-                    token,
                     DocumentoRequest(procedureId = creado.id, nombre = documento.nombre, uri = documento.uri)
                 )
             }
@@ -68,12 +66,12 @@ class ProcedureRepositoryImpl(
     }
 
     override suspend fun getProcedures(): Result<List<Procedure>> {
-        val token = obtenerToken() ?: return Result.failure(Exception(mensajeSesion))
+        if (!sessionManager.haySesion()) return Result.failure(Exception(mensajeSesion))
 
         return try {
-            val tramites = api.getProcedures(token).map { respuesta ->
+            val tramites = api.getProcedures().map { respuesta ->
                 // Los documentos de cada trámite se piden aparte
-                val documentos = api.getDocumentos(token, respuesta.id).map {
+                val documentos = api.getDocumentos(respuesta.id).map {
                     Documento(uri = it.uri ?: "", nombre = it.nombre ?: "")
                 }
                 convertirAProcedure(respuesta, documentos)
@@ -87,12 +85,12 @@ class ProcedureRepositoryImpl(
     }
 
     override suspend fun getProcedure(id: String): Result<Procedure> {
-        val token = obtenerToken() ?: return Result.failure(Exception(mensajeSesion))
+        if (!sessionManager.haySesion()) return Result.failure(Exception(mensajeSesion))
         val idNumerico = id.toIntOrNull() ?: return Result.failure(Exception("Id de trámite inválido"))
 
         return try {
-            val respuesta = api.getProcedure(token, idNumerico)
-            val documentos = api.getDocumentos(token, idNumerico).map {
+            val respuesta = api.getProcedure(idNumerico)
+            val documentos = api.getDocumentos(idNumerico).map {
                 Documento(uri = it.uri ?: "", nombre = it.nombre ?: "")
             }
             Result.success(convertirAProcedure(respuesta, documentos))
@@ -103,16 +101,9 @@ class ProcedureRepositoryImpl(
         }
     }
 
-    // Devuelve "Bearer <token>" o null si no hay sesión abierta
-    private suspend fun obtenerToken(): String? {
-        val token = usuarioDao.obtenerLogueado()?.token
-        return if (token.isNullOrEmpty()) null else "Bearer $token"
-    }
-
-    // Si Xano responde 401 el token ya no sirve: se cierra la sesión guardada
-    private suspend fun errorHttp(e: HttpException): Exception {
+    // Si Xano responde 401 el token ya no sirve (AuthInterceptor ya cerró la sesión guardada)
+    private fun errorHttp(e: HttpException): Exception {
         if (e.code() == 401) {
-            usuarioDao.cerrarSesion()
             return Exception(mensajeSesion)
         }
         return Exception("Error del servidor (${e.code()})")

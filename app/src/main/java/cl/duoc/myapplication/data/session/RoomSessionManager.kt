@@ -1,0 +1,54 @@
+package cl.duoc.myapplication.data.session
+
+import cl.duoc.myapplication.data.local.UsuarioDao
+import cl.duoc.myapplication.data.local.UsuarioEntity
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
+
+/**
+ * Sesión guardada en Room (tabla usuarios) con el token también en memoria, para que el
+ * interceptor no consulte la base de datos en cada petición.
+ */
+class RoomSessionManager(
+    private val usuarioDao: UsuarioDao
+) : SessionManager {
+
+    private val _sesionExpirada = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    override val sesionExpirada: SharedFlow<Unit> = _sesionExpirada.asSharedFlow()
+
+    @Volatile private var token: String? = null
+    @Volatile private var cargado = false
+
+    override fun tokenActual(): String? {
+        if (!cargado) {
+            // Primera vez tras abrir la app: se lee de Room (el interceptor corre en un hilo de red)
+            token = runBlocking { usuarioDao.obtenerLogueado()?.token }?.takeIf { it.isNotEmpty() }
+            cargado = true
+        }
+        return token
+    }
+
+    override suspend fun haySesion(): Boolean = withContext(Dispatchers.IO) { tokenActual() != null }
+
+    override suspend fun iniciarSesion(correo: String, token: String) {
+        // La contraseña nunca se guarda
+        usuarioDao.insertar(UsuarioEntity(correo = correo, password = "", logueado = true, token = token))
+        this.token = token
+        cargado = true
+    }
+
+    override suspend fun cerrarSesion() {
+        usuarioDao.cerrarSesion()
+        token = null
+        cargado = true
+    }
+
+    override suspend fun expirarSesion(notificar: Boolean) {
+        cerrarSesion()
+        if (notificar) _sesionExpirada.tryEmit(Unit)
+    }
+}

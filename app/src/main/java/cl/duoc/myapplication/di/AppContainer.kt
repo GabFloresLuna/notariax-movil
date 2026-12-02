@@ -1,12 +1,16 @@
 package cl.duoc.myapplication.di
 
 import android.content.Context
+import android.content.pm.ApplicationInfo
 import cl.duoc.myapplication.data.local.AppDatabase
-import cl.duoc.myapplication.data.remote.RetrofitInstance
+import cl.duoc.myapplication.data.remote.ApiClient
+import cl.duoc.myapplication.data.remote.ApiService
 import cl.duoc.myapplication.data.repository.AuthRepository
 import cl.duoc.myapplication.data.repository.AuthRepositoryImpl
 import cl.duoc.myapplication.data.repository.ProcedureRepository
 import cl.duoc.myapplication.data.repository.ProcedureRepositoryImpl
+import cl.duoc.myapplication.data.session.RoomSessionManager
+import cl.duoc.myapplication.data.session.SessionManager
 
 /**
  * Contenedor de dependencias: lo único que los ViewModels necesitan para construirse.
@@ -14,6 +18,7 @@ import cl.duoc.myapplication.data.repository.ProcedureRepositoryImpl
  * en el flavor `demo`, tarea F0-T5) sin tocar los ViewModels.
  */
 interface AppContainer {
+    val sessionManager: SessionManager
     val authRepository: AuthRepository
     val procedureRepository: ProcedureRepository
 }
@@ -28,11 +33,19 @@ class DefaultAppContainer(context: Context) : AppContainer {
 
     private val database: AppDatabase by lazy { AppDatabase.crear(appContext) }
 
+    // Sesión única: la usan el interceptor de red y los repositorios
+    override val sessionManager: SessionManager by lazy { RoomSessionManager(database.usuarioDao()) }
+
+    // El log HTTP solo se activa en builds debug
+    private val esDebug = (appContext.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+
+    private val api: ApiService by lazy { ApiClient.crear(sessionManager, esDebug) }
+
     override val authRepository: AuthRepository by lazy {
-        AuthRepositoryImpl(RetrofitInstance.api, database.usuarioDao())
+        AuthRepositoryImpl(api, database.usuarioDao(), sessionManager)
     }
 
     override val procedureRepository: ProcedureRepository by lazy {
-        ProcedureRepositoryImpl(RetrofitInstance.api, database.usuarioDao())
+        ProcedureRepositoryImpl(api, sessionManager)
     }
 }

@@ -2,12 +2,16 @@ package cl.duoc.myapplication.navigation
 
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.tween
+import android.widget.Toast
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import cl.duoc.myapplication.NotariaXApp
 import cl.duoc.myapplication.di.AppViewModelProvider
 import cl.duoc.myapplication.model.TipoFirma
 import cl.duoc.myapplication.ui.screen.AdvancedSignatureScreen
@@ -47,6 +51,16 @@ private const val DURACION_TRANSICION = 300
 @Composable
 fun appNavigation() {
     val navController = rememberNavController()
+
+    // Evento global: si el servidor rechaza el token, se avisa y se lleva al usuario al login
+    val context = LocalContext.current
+    LaunchedEffect(Unit) {
+        val contenedor = (context.applicationContext as NotariaXApp).container
+        contenedor.sessionManager.sesionExpirada.collect {
+            Toast.makeText(context, "Tu sesión expiró, inicia sesión nuevamente", Toast.LENGTH_LONG).show()
+            navController.navigate(Routes.LOGIN) { launchSingleTop = true }
+        }
+    }
 
     NavHost(
         navController = navController,

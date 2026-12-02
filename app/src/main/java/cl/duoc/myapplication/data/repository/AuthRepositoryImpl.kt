@@ -1,8 +1,8 @@
 package cl.duoc.myapplication.data.repository
 
 import cl.duoc.myapplication.data.local.UsuarioDao
-import cl.duoc.myapplication.data.local.UsuarioEntity
 import cl.duoc.myapplication.data.remote.ApiService
+import cl.duoc.myapplication.data.session.SessionManager
 import cl.duoc.myapplication.model.ApiError
 import cl.duoc.myapplication.model.LoginRequest
 import cl.duoc.myapplication.model.RecoverRequest
@@ -14,8 +14,10 @@ import java.io.IOException
 
 class AuthRepositoryImpl(
     private val api: ApiService,
-    // Room solo guarda quién tiene la sesión abierta y su token
-    private val usuarioDao: UsuarioDao
+    // Room: para saber quién tiene la sesión abierta
+    private val usuarioDao: UsuarioDao,
+    // Guarda y cierra la sesión (el token lo agrega AuthInterceptor en cada petición)
+    private val sessionManager: SessionManager
 ) : AuthRepository {
 
     // Xano gratis permite pocas peticiones, así que el token se valida una sola vez por sesión.
@@ -26,14 +28,7 @@ class AuthRepositoryImpl(
         return try {
             val respuesta = api.login(LoginRequest(email = correo, password = password))
             // Guardamos la sesión abierta y el token (la contraseña no se guarda)
-            usuarioDao.insertar(
-                UsuarioEntity(
-                    correo = correo,
-                    password = "",
-                    logueado = true,
-                    token = respuesta.authToken
-                )
-            )
+            sessionManager.iniciarSesion(correo, respuesta.authToken)
             tokenValidado = true
             Result.success(Unit)
         } catch (e: HttpException) {
@@ -87,12 +82,12 @@ class AuthRepositoryImpl(
         if (tokenValidado) return usuario.correo
 
         return try {
-            api.me("Bearer ${usuario.token}")
+            api.me()
             tokenValidado = true
             usuario.correo
         } catch (e: HttpException) {
             if (e.code() == 401) {
-                usuarioDao.cerrarSesion()
+                // AuthInterceptor ya cerró la sesión guardada
                 null
             } else {
                 usuario.correo
@@ -105,7 +100,7 @@ class AuthRepositoryImpl(
 
     override suspend fun logout() {
         tokenValidado = false
-        usuarioDao.cerrarSesion()
+        sessionManager.cerrarSesion()
     }
 
     // Saca el mensaje que Xano envía en el cuerpo del error (por ejemplo "Invalid email format.")

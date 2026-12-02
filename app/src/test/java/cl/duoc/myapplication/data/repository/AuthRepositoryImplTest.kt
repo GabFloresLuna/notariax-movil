@@ -4,27 +4,28 @@ package cl.duoc.myapplication.data.repository
 import cl.duoc.myapplication.data.local.UsuarioDao
 import cl.duoc.myapplication.data.local.UsuarioEntity
 import cl.duoc.myapplication.data.remote.ApiService
+import cl.duoc.myapplication.data.session.FakeSessionManager
 import cl.duoc.myapplication.model.AuthResponse
 import cl.duoc.myapplication.model.LoginRequest
+import cl.duoc.myapplication.model.MeResponse
 import io.mockk.coEvery
-import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.runBlocking
 import okhttp3.ResponseBody
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Before
 import org.junit.Test
 import retrofit2.HttpException
 import retrofit2.Response
 
 class AuthRepositoryImplTest {
 
-    // API y DAO simulados: no se usa internet ni Room
+    // API y DAO simulados: no se usa internet ni Room. La sesión es una versión falsa en memoria
     private val api = mockk<ApiService>()
     private val usuarioDao = mockk<UsuarioDao>()
-    private val repository = AuthRepositoryImpl(api, usuarioDao)
+    private val sesion = FakeSessionManager()
+    private val repository = AuthRepositoryImpl(api, usuarioDao, sesion)
 
     // Crea un error HTTP como el que lanza Retrofit
     private fun errorHttp(codigo: Int): HttpException {
@@ -32,22 +33,14 @@ class AuthRepositoryImplTest {
         return HttpException(respuesta)
     }
 
-    @Before
-    fun reiniciarSesion() = runBlocking {
-        // tokenValidado es de instancia: logout() lo deja en false antes de cada prueba
-        coEvery { usuarioDao.cerrarSesion() } returns Unit
-        repository.logout()
-    }
-
     @Test
-    fun login_correcto_guardaSesionConToken() = runBlocking {
+    fun login_correcto_guardaLaSesionConElToken() = runBlocking {
         coEvery { api.login(LoginRequest("a@a.cl", "clave1234")) } returns AuthResponse("tok")
-        coEvery { usuarioDao.insertar(any()) } returns Unit
 
         val resultado = repository.login("a@a.cl", "clave1234")
 
         assertTrue(resultado.isSuccess)
-        coVerify { usuarioDao.insertar(match { it.token == "tok" && it.logueado && it.password == "" }) }
+        assertEquals("tok", sesion.token)
     }
 
     @Test
@@ -57,6 +50,7 @@ class AuthRepositoryImplTest {
         val resultado = repository.login("a@a.cl", "mala")
 
         assertEquals("Correo o contraseña incorrectos", resultado.exceptionOrNull()?.message)
+        assertNull(sesion.token)
     }
 
     @Test
@@ -69,12 +63,30 @@ class AuthRepositoryImplTest {
     }
 
     @Test
-    fun getUsuarioLogueado_tokenVencido_cierraSesion() = runBlocking {
+    fun getUsuarioLogueado_tokenVencido_devuelveNull() = runBlocking {
         coEvery { usuarioDao.obtenerLogueado() } returns
             UsuarioEntity(correo = "a@a.cl", password = "", logueado = true, token = "abc")
-        coEvery { api.me(any()) } throws errorHttp(401)
+        // El 401 lo detecta AuthInterceptor, que ya cierra la sesión; el repositorio solo devuelve null
+        coEvery { api.me() } throws errorHttp(401)
 
         assertNull(repository.getUsuarioLogueado())
-        coVerify(atLeast = 1) { usuarioDao.cerrarSesion() }
+    }
+
+    @Test
+    fun getUsuarioLogueado_tokenValido_devuelveElCorreo() = runBlocking {
+        coEvery { usuarioDao.obtenerLogueado() } returns
+            UsuarioEntity(correo = "a@a.cl", password = "", logueado = true, token = "abc")
+        coEvery { api.me() } returns MeResponse(email = "a@a.cl")
+
+        assertEquals("a@a.cl", repository.getUsuarioLogueado())
+    }
+
+    @Test
+    fun logout_cierraLaSesion() = runBlocking {
+        sesion.token = "abc"
+
+        repository.logout()
+
+        assertNull(sesion.token)
     }
 }
