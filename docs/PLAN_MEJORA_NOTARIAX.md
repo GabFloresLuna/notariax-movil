@@ -195,10 +195,10 @@ Cada uno con 3–6 campos (`CampoFormato`) y su tipo de firma permitido.
 - [x] **F0-T3 · Capa de red sólida.** `AuthInterceptor` que agrega `Authorization: Bearer` leyendo el token de un `SessionManager`; `Authenticator`/manejo central de 401 que cierra sesión y emite un evento global "sesión expirada"; timeouts (15 s); logging solo en debug; `BASE_URL` en `BuildConfig` (por *flavor*, ver F0-T5). Quitar los `@Header` de cada método de `ApiService`.
   *Aceptación:* un test con `MockWebServer` comprueba que el header se agrega y que un 401 limpia la sesión.
 
-- [ ] **F0-T4 · Eliminar N+1 y cachear.** Opción A (preferida): nuevo endpoint Xano `GET procedure?include=documentos` (o un *addon* de Xano que devuelva los documentos anidados). Opción B: cargar documentos solo al abrir el detalle. Agregar caché local Room de trámites (`ProcedureEntity`, `DocumentoEntity`) con estrategia *offline-first*: mostrar caché inmediatamente y refrescar.
+- [x] **F0-T4 · Eliminar N+1 y cachear.** Opción A (preferida): nuevo endpoint Xano `GET procedure?include=documentos` (o un *addon* de Xano que devuelva los documentos anidados). Opción B: cargar documentos solo al abrir el detalle. Agregar caché local Room de trámites (`ProcedureEntity`, `DocumentoEntity`) con estrategia *offline-first*: mostrar caché inmediatamente y refrescar.
   *Aceptación:* abrir "Mis trámites" con 10 trámites hace **1** petición; sin internet se ve la última lista con aviso "Sin conexión".
 
-- [ ] **F0-T5 · Flavors `demo` y `xano`.** `productFlavors { demo; xano }`. En `demo` los repositorios son implementaciones **en memoria/Room con datos semilla** (cliente, notario, admin y ~15 trámites en todos los estados). En `xano` se usa la API real.
+- [x] **F0-T5 · Flavors `demo` y `xano`.** `productFlavors { demo; xano }`. En `demo` los repositorios son implementaciones **en memoria/Room con datos semilla** (cliente, notario, admin y ~15 trámites en todos los estados). En `xano` se usa la API real.
   *Por qué:* la presentación al cliente **nunca** debe fallar por el límite de peticiones o por internet.
   *Aceptación:* `./gradlew assembleDemoDebug` instala una app que funciona en modo avión con todos los flujos.
 
