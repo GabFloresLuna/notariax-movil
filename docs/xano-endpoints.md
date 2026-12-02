@@ -103,3 +103,131 @@ Si quieres que la lista también muestre la cantidad de documentos sin peticione
 3. Respuesta esperada por trámite: `{ "id": 1, ..., "documentos": [ { "id": 10, "nombre": "hoja.pdf", "uri": "..." } ] }`.
 
 No hace falta cambiar la app: si el campo `documentos` llega, lo usa; si no llega, sigue funcionando como hasta ahora.
+
+---
+
+# Fase 2 — Ciclo de vida del trámite (F2-T2) · PENDIENTE DE CREAR EN XANO
+
+> **Estado:** la app (flavor `xano`) **ya llama** a estos endpoints, pero todavía **no existen en Xano**: el agente no tiene acceso al panel. Mientras no se creen, esas acciones muestran "No se encontró en el servidor. Si es una función nueva, puede que aún no esté creada en Xano" y **todo lo anterior sigue funcionando** (nada de lo existente se modifica). El flavor `demo` ya implementa exactamente este comportamiento en memoria (`DemoProcedureRepository`): sirve de referencia.
+
+## 1. Cambios en tablas (Database)
+
+**user** — agregar columna:
+| Campo | Tipo | Nota |
+|---|---|---|
+| role | enum `CLIENTE`, `NOTARIO`, `ADMIN` | valor por defecto `CLIENTE`. Agregarlo también al response de `auth/me`. |
+
+**procedure** — agregar columnas (las existentes no cambian):
+| Campo | Tipo | Nota |
+|---|---|---|
+| codigo_verificacion | text (único, opcional) | `NX-` + 6 caracteres; se llena al finalizar |
+| formato_id | Table Reference → `formato` (opcional) | Fase 3 |
+| datos_formato | json (opcional) | Fase 3 |
+| notario_id | Table Reference → `user` (opcional) | quién tomó el trámite |
+| updated_at | timestamp | se actualiza en cada cambio de estado |
+
+Estados válidos de `procedure.estado`: `BORRADOR, PENDIENTE_FIRMA, ENVIADO, EN_REVISION, OBSERVADO, APROBADO, FINALIZADO, RECHAZADO, CANCELADO`.
+**Datos existentes:** los registros con `PENDIENTE` pueden quedarse así (la app los lee como `ENVIADO`) o migrarse con un `Edit Record` masivo a `ENVIADO`. Cambiar el valor por defecto de `estado` a `ENVIADO` (el trámite se crea ya firmado).
+
+**evento_tramite** (tabla nueva):
+| Campo | Tipo |
+|---|---|
+| procedure_id | Table Reference → `procedure` |
+| actor_id | Table Reference → `user` (vacío si es el sistema) |
+| actor_rol | text (`CLIENTE`, `NOTARIO`, `ADMIN`, `SISTEMA`) |
+| actor_nombre | text |
+| estado_anterior | text (vacío en el evento de creación) |
+| estado_nuevo | text |
+| comentario | text (opcional) |
+
+**observacion** (tabla nueva):
+| Campo | Tipo |
+|---|---|
+| procedure_id | Table Reference → `procedure` |
+| autor_id | Table Reference → `user` |
+| documento_id | Table Reference → `documento` (opcional) |
+| documento_nombre | text (opcional) |
+| texto | text |
+| resuelta | boolean (por defecto `false`) |
+
+**formato** (tabla nueva, se usa en la Fase 3): `codigo` text, `nombre` text, `categoria` text, `descripcion` text, `campos` json, `tipos_firma_permitidos` json (lista de textos), `precio_referencia` integer.
+
+## 2. Reglas de transición (validar SIEMPRE en el servidor)
+
+Misma tabla que `domain/ProcedureStateMachine.kt`:
+
+| Desde | Hacia | Quién | Endpoint |
+|---|---|---|---|
+| BORRADOR | PENDIENTE_FIRMA | CLIENTE dueño | `PATCH procedure/{id}` (Fase 3) |
+| PENDIENTE_FIRMA | ENVIADO | CLIENTE dueño | `POST procedure/{id}/enviar` (Fase 3) |
+| ENVIADO | EN_REVISION | NOTARIO | `POST procedure/{id}/tomar` |
+| EN_REVISION | APROBADO → FINALIZADO | NOTARIO (+ SISTEMA) | `POST procedure/{id}/aprobar` |
+| EN_REVISION | OBSERVADO | NOTARIO | `POST procedure/{id}/observar` |
+| OBSERVADO | ENVIADO | CLIENTE dueño | `POST procedure/{id}/reenviar` |
+| EN_REVISION | RECHAZADO | NOTARIO | `POST procedure/{id}/rechazar` |
+| BORRADOR, PENDIENTE_FIRMA, ENVIADO | CANCELADO | CLIENTE dueño | `POST procedure/{id}/cancelar` |
+
+Respuestas de error esperadas por la app:
+- **403** si el rol no corresponde (ej.: un cliente que llama a `aprobar`). Criterio de aceptación de F2-T2.
+- **409** (o 400) con `{ "message": "..." }` si el estado actual no permite el cambio (ej.: cancelar un trámite EN_REVISION).
+- **404** si el trámite no existe o no es del usuario.
+
+## 3. Endpoints nuevos
+
+| # | Método | Ruta | Auth | Body | Responde |
+|---|---|---|---|---|---|
+| 11 | GET | procedure/{id}/eventos | 🔒 dueño o notario | — | lista de `evento_tramite` |
+| 12 | GET | procedure/{id}/observaciones | 🔒 dueño o notario | — | lista de `observacion` |
+| 13 | POST | procedure/{id}/cancelar | 🔒 cliente dueño | `{ "comentario": "opcional" }` | `procedure` actualizado |
+| 14 | POST | procedure/{id}/reenviar | 🔒 cliente dueño | `{ "comentario": "opcional" }` | `procedure` actualizado |
+| 15 | GET | notario/bandeja | 🔒 notario | — | trámites `ENVIADO`, `EN_REVISION`, `OBSERVADO`, `created_at` ascendente |
+| 16 | POST | procedure/{id}/tomar | 🔒 notario | — | `procedure` actualizado |
+| 17 | POST | procedure/{id}/aprobar | 🔒 notario | `{ "comentario": "opcional" }` | `procedure` FINALIZADO con `codigo_verificacion` |
+| 18 | POST | procedure/{id}/observar | 🔒 notario | `{ "observaciones": ["texto", "..."] }` (mín. 1) | `procedure` actualizado |
+| 19 | POST | procedure/{id}/rechazar | 🔒 notario | `{ "comentario": "motivo obligatorio" }` | `procedure` actualizado |
+| 20 | GET | verificar/{codigo} | **público** | — | `{ codigo, valido, estado, tipo_firma, fecha }` — **nunca** nombre, RUT ni documentos; 404 si no existe |
+| 21 | GET | formatos | 🔒 | — | lista de `formato` (Fase 3) |
+
+Todos los `procedure` devueltos deben incluir los campos de siempre más `codigo_verificacion` y `updated_at` (en milisegundos, como `created_at`).
+
+## 4. Receta del function stack (igual para 13, 14, 16–19)
+
+1. **Authentication** activa (tabla `user`). Input `procedure_id` (integer, Path) y los del body.
+2. `Get Record` en `user` con `id = $auth.id` → variable `usuario` (para `role` y `name`).
+3. `Get Record` en `procedure` con `id = $input.procedure_id` → `tramite`. Si es nulo → **Stop & Debug / Return** 404.
+4. **Dueño:** en las acciones de cliente, `Precondition` `tramite.user_id == $auth.id` (si no, 404).
+5. **Rol:** `Precondition` `usuario.role == "NOTARIO"` (o `CLIENTE`) → si falla, error **403** (`Precondition` permite elegir el código "accessdenied").
+6. **Transición:** `Precondition` `tramite.estado` está en la lista de estados de origen de la tabla de la sección 2 → si falla, 409 con mensaje ("Un trámite en revisión no puede pasar a cancelado").
+7. `Edit Record` en `procedure`: `estado = <nuevo>`, `updated_at = now` (y `notario_id = $auth.id` en `tomar`).
+8. `Add Record` en `evento_tramite`: `procedure_id`, `actor_id = $auth.id`, `actor_rol = usuario.role`, `actor_nombre = usuario.name`, `estado_anterior = tramite.estado`, `estado_nuevo`, `comentario = $input.comentario`.
+9. Extras por endpoint:
+   - **observar:** `For Each` sobre `$input.observaciones` → `Add Record` en `observacion` (`autor_id = $auth.id`, `resuelta = false`). Rechazar si la lista viene vacía (400).
+   - **reenviar:** `Query All Records` de `observacion` del trámite → `Edit Record` `resuelta = true` en cada una.
+   - **rechazar:** `Precondition` `comentario` no vacío (400 "El motivo del rechazo es obligatorio").
+   - **aprobar:** después del evento APROBADO, generar el código (`NX-` + 6 caracteres de `ABCDEFGHJKMNPQRSTUVWXYZ23456789`; con `Create Variable` + función de texto aleatorio o un `Lambda`), `Edit Record` `estado = FINALIZADO`, `codigo_verificacion = código`, y un segundo `evento_tramite` con `actor_rol = SISTEMA`, `actor_nombre = "Sistema NotariaX"`, `estado_anterior = APROBADO`.
+10. Response = `tramite` actualizado (`Get Record` de nuevo).
+
+**Eventos y observaciones (11, 12):** mismas comprobaciones de dueño **o** rol `NOTARIO`; `Query All Records` filtrando por `procedure_id`, orden `created_at` ascendente.
+**POST procedure (existente):** para que el historial nazca completo, agregar al final tres `Add Record` en `evento_tramite` (∅→BORRADOR "Trámite creado", BORRADOR→PENDIENTE_FIRMA, PENDIENTE_FIRMA→ENVIADO "Firmado: <mecanismo>") y guardar `estado = ENVIADO`. No cambia sus inputs ni su respuesta.
+**Verificar (20):** sin Authentication. `Get Record` en `procedure` por `codigo_verificacion`; si no existe → 404. Response armada a mano solo con `codigo`, `valido = (estado == FINALIZADO)`, `estado`, `tipo_firma`, `fecha = updated_at`.
+
+## 5. Cómo probar (Run & Debug)
+
+1. Crear dos usuarios de prueba (ficticios, `@notariax.test`): uno con `role = CLIENTE` y otro con `role = NOTARIO`.
+2. Con el cliente: `POST procedure` → `GET procedure/{id}/eventos` (3 eventos).
+3. Con el cliente: `POST procedure/{id}/aprobar` → **403** (criterio de aceptación).
+4. Con el notario: `tomar` → `observar` (2 textos) → con el cliente: `reenviar` → con el notario: `tomar` → `aprobar` → la respuesta trae `FINALIZADO` y `codigo_verificacion`.
+5. Sin token: `GET verificar/{codigo}` → `valido: true`, sin datos personales.
+6. Con el cliente: `cancelar` sobre un trámite `EN_REVISION` → 409.
+
+## 6. Dónde lo usa la app
+
+| Endpoint | Método del repositorio (`ProcedureRepositoryImpl`) |
+|---|---|
+| 11, 12 | `getEventos`, `getObservaciones` (detalle del trámite, F2-T5) |
+| 13, 14 | `cancelar`, `reenviar` (acciones del cliente en el detalle) |
+| 15–19 | `getBandejaNotario`, `tomar`, `aprobar`, `observar`, `rechazar` (pantallas del notario, Fase 5) |
+| 20 | `verificar` (verificador, F6-T1) |
+| 21 | `ApiService.getFormatos` (asistente, Fase 3) |
+
+Pruebas: `ProcedureRepositorySeguimientoTest` (xano, con MockK) y `DemoCicloDeVidaTest` (demo).

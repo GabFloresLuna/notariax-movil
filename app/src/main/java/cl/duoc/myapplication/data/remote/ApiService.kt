@@ -1,6 +1,12 @@
 package cl.duoc.myapplication.data.remote
 
 import cl.duoc.myapplication.model.AuthResponse
+import cl.duoc.myapplication.model.ComentarioRequest
+import cl.duoc.myapplication.model.EventoResponse
+import cl.duoc.myapplication.model.FormatoResponse
+import cl.duoc.myapplication.model.ObservacionResponse
+import cl.duoc.myapplication.model.ObservarRequest
+import cl.duoc.myapplication.model.VerificacionResponse
 import cl.duoc.myapplication.model.DocumentoRequest
 import cl.duoc.myapplication.model.DocumentoResponse
 import cl.duoc.myapplication.model.LoginRequest
@@ -45,4 +51,40 @@ interface ApiService {
 
     @POST("documento")
     suspend fun createDocumento(@Body request: DocumentoRequest): DocumentoResponse
+
+    // --- Fase 2 (F2-T2): cada acción valida la transición y registra un evento en el servidor ---
+
+    @GET("procedure/{id}/eventos")
+    suspend fun getEventos(@Path("id") id: Int): List<EventoResponse>
+
+    @GET("procedure/{id}/observaciones")
+    suspend fun getObservaciones(@Path("id") id: Int): List<ObservacionResponse>
+
+    @POST("procedure/{id}/cancelar")
+    suspend fun cancelar(@Path("id") id: Int, @Body request: ComentarioRequest): ProcedureResponse
+
+    @POST("procedure/{id}/reenviar")
+    suspend fun reenviar(@Path("id") id: Int, @Body request: ComentarioRequest): ProcedureResponse
+
+    @GET("notario/bandeja")
+    suspend fun getBandejaNotario(): List<ProcedureResponse>
+
+    @POST("procedure/{id}/tomar")
+    suspend fun tomar(@Path("id") id: Int): ProcedureResponse
+
+    @POST("procedure/{id}/aprobar")
+    suspend fun aprobar(@Path("id") id: Int, @Body request: ComentarioRequest): ProcedureResponse
+
+    @POST("procedure/{id}/observar")
+    suspend fun observar(@Path("id") id: Int, @Body request: ObservarRequest): ProcedureResponse
+
+    @POST("procedure/{id}/rechazar")
+    suspend fun rechazar(@Path("id") id: Int, @Body request: ComentarioRequest): ProcedureResponse
+
+    // Público: sin token (si se envía, Xano lo ignora)
+    @GET("verificar/{codigo}")
+    suspend fun verificar(@Path("codigo") codigo: String): VerificacionResponse
+
+    @GET("formatos")
+    suspend fun getFormatos(): List<FormatoResponse>
 }

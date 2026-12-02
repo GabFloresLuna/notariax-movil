@@ -4,6 +4,13 @@ import cl.duoc.myapplication.data.local.DocumentoEntity
 import cl.duoc.myapplication.data.local.ProcedureEntity
 import cl.duoc.myapplication.model.Documento
 import cl.duoc.myapplication.model.DocumentoResponse
+import cl.duoc.myapplication.model.EventoResponse
+import cl.duoc.myapplication.model.EventoTramite
+import cl.duoc.myapplication.model.Observacion
+import cl.duoc.myapplication.model.ObservacionResponse
+import cl.duoc.myapplication.model.ResultadoVerificacion
+import cl.duoc.myapplication.model.Rol
+import cl.duoc.myapplication.model.VerificacionResponse
 import cl.duoc.myapplication.model.Procedure
 import cl.duoc.myapplication.model.ProcedureResponse
 import cl.duoc.myapplication.model.ProcedureStatus
@@ -22,7 +29,9 @@ internal fun ProcedureResponse.toEntity() = ProcedureEntity(
     direccion = direccion ?: "",
     representante = representante ?: "",
     mecanismoFirma = mecanismoFirma ?: "",
-    documentosCargados = documentos != null
+    documentosCargados = documentos != null,
+    codigoVerificacion = codigoVerificacion,
+    updatedAt = updatedAt
 )
 
 internal fun DocumentoResponse.toDomain() = Documento(uri = uri ?: "", nombre = nombre ?: "")
@@ -45,6 +54,39 @@ internal fun ProcedureEntity.toDomain(documentos: List<Documento>): Procedure {
         representante = representante,
         documentos = documentos,
         mecanismoFirma = mecanismoFirma,
-        documentosCargados = documentosCargados
+        documentosCargados = documentosCargados,
+        actualizadoEn = updatedAt,
+        codigoVerificacion = codigoVerificacion
     )
 }
+
+internal fun rolDesdeTexto(texto: String?): Rol =
+    Rol.entries.firstOrNull { it.name.equals(texto?.trim(), ignoreCase = true) } ?: Rol.CLIENTE
+
+internal fun EventoResponse.toDomain() = EventoTramite(
+    id = id.toString(),
+    procedureId = procedureId.toString(),
+    actorRol = rolDesdeTexto(actorRol),
+    actorNombre = actorNombre ?: "",
+    estadoAnterior = estadoAnterior?.takeIf { it.isNotBlank() }?.let { ProcedureStatus.desdeServidor(it) },
+    estadoNuevo = ProcedureStatus.desdeServidor(estadoNuevo),
+    comentario = comentario?.takeIf { it.isNotBlank() },
+    creadoEn = createdAt ?: 0L
+)
+
+internal fun ObservacionResponse.toDomain() = Observacion(
+    id = id.toString(),
+    procedureId = procedureId.toString(),
+    texto = texto ?: "",
+    documentoNombre = documentoNombre?.takeIf { it.isNotBlank() },
+    resuelta = resuelta ?: false,
+    creadoEn = createdAt ?: 0L
+)
+
+internal fun VerificacionResponse.toDomain(codigoPedido: String) = ResultadoVerificacion(
+    codigo = codigo ?: codigoPedido,
+    valido = valido ?: false,
+    estado = estado?.let { ProcedureStatus.desdeServidor(it) },
+    tipoFirma = tipoFirma?.let { TipoFirma.desdeTexto(it) },
+    fecha = fecha
+)

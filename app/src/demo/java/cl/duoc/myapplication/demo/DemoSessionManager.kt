@@ -1,6 +1,7 @@
 package cl.duoc.myapplication.demo
 
 import cl.duoc.myapplication.data.session.SessionManager
+import cl.duoc.myapplication.model.Rol
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -27,6 +28,20 @@ class DemoSessionManager : SessionManager {
     override suspend fun cerrarSesion() {
         correoActual = null
         token = null
+    }
+
+    // El rol sale del correo demo: notario.demo@… es notario, admin.demo@… es admin
+    override suspend fun rolActual(): Rol = when (correoActual?.substringBefore('.')) {
+        "notario" -> Rol.NOTARIO
+        "admin" -> Rol.ADMIN
+        else -> Rol.CLIENTE
+    }
+
+    override suspend fun nombreActual(): String = when (correoActual?.substringBefore('.')) {
+        "notario" -> "Notario Demo"
+        "admin" -> "Admin Demo"
+        "empresa" -> "Empresa Demo SpA"
+        else -> "Cliente Demo"
     }
 
     override suspend fun expirarSesion(notificar: Boolean) {

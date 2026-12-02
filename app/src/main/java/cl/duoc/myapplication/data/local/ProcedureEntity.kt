@@ -17,5 +17,7 @@ data class ProcedureEntity(
     val representante: String,
     val mecanismoFirma: String,
     // false cuando la lista llegó sin los documentos (se piden solo al abrir el detalle)
-    val documentosCargados: Boolean
+    val documentosCargados: Boolean,
+    val codigoVerificacion: String? = null,
+    val updatedAt: Long? = null
 )

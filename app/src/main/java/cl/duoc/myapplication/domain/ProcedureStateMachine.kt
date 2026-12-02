@@ -11,6 +11,7 @@ import cl.duoc.myapplication.model.ProcedureStatus.OBSERVADO
 import cl.duoc.myapplication.model.ProcedureStatus.PENDIENTE_FIRMA
 import cl.duoc.myapplication.model.ProcedureStatus.RECHAZADO
 import cl.duoc.myapplication.model.Rol
+import cl.duoc.myapplication.model.etiqueta
 
 /** Una transición posible: desde un estado, hacia otro, y quién puede hacerla. */
 data class Transicion(
@@ -61,8 +62,7 @@ object ProcedureStateMachine {
         return Result.failure(TransicionInvalidaException(mensaje, sinPermiso = alguienPuede))
     }
 
-    private fun etiquetaEnMinusculas(estado: ProcedureStatus) =
-        estado.name.lowercase().replace('_', ' ')
+    private fun etiquetaEnMinusculas(estado: ProcedureStatus) = estado.etiqueta().lowercase()
 }
 
 /** Cambio de estado no permitido. [sinPermiso] = el cambio existe, pero no para ese rol (equivale a un 403). */

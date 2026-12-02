@@ -1,0 +1,128 @@
+package cl.duoc.myapplication.data.repository
+
+import cl.duoc.myapplication.data.local.FakeProcedureDao
+import cl.duoc.myapplication.data.remote.ApiService
+import cl.duoc.myapplication.data.session.FakeSessionManager
+import cl.duoc.myapplication.model.ComentarioRequest
+import cl.duoc.myapplication.model.EventoResponse
+import cl.duoc.myapplication.model.ProcedureResponse
+import cl.duoc.myapplication.model.ProcedureStatus
+import cl.duoc.myapplication.model.Rol
+import cl.duoc.myapplication.model.TipoFirma
+import cl.duoc.myapplication.model.VerificacionResponse
+import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.mockk
+import kotlinx.coroutines.runBlocking
+import okhttp3.ResponseBody.Companion.toResponseBody
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import retrofit2.HttpException
+import retrofit2.Response
+
+/** Endpoints nuevos de la Fase 2 contra Xano (API simulada con MockK). */
+class ProcedureRepositorySeguimientoTest {
+
+    private val api = mockk<ApiService>()
+    private val sesion = FakeSessionManager().apply { token = "abc" }
+    private val dao = FakeProcedureDao()
+    private val repository = ProcedureRepositoryImpl(api, sesion, dao)
+
+    private fun errorHttp(codigo: Int) = HttpException(Response.error<Any>(codigo, "{}".toResponseBody(null)))
+
+    private fun respuesta(id: Int, estado: String, codigo: String? = null) = ProcedureResponse(
+        id = id, createdAt = 1L, rut = "11111111-1", nombreCompleto = "Demo Prueba",
+        tipoPersona = "Persona natural", tipoFirma = "Notariada", estado = estado,
+        direccion = null, representante = null, mecanismoFirma = null, codigoVerificacion = codigo, updatedAt = 2L
+    )
+
+    @Test
+    fun cancelar_devuelveElTramiteActualizadoYLoGuardaEnLaCache() = runBlocking {
+        coEvery { api.cancelar(7, ComentarioRequest("motivo")) } returns respuesta(7, "CANCELADO")
+
+        val tramite = repository.cancelar("7", "motivo").getOrThrow()
+
+        assertEquals(ProcedureStatus.CANCELADO, tramite.estado)
+        assertEquals(TipoFirma.NOTARIADA, tramite.tipoFirma)
+        assertEquals(2L, tramite.actualizadoEn)
+        assertEquals(listOf("7"), repository.getCachedProcedures().map { it.id })
+    }
+
+    @Test
+    fun aprobar_conRespuesta403_esSinPermiso() = runBlocking {
+        coEvery { api.aprobar(7, any()) } throws errorHttp(403)
+
+        val error = repository.aprobar("7").exceptionOrNull()
+
+        assertTrue(error is SinPermisoException)
+        assertEquals("No tienes permiso para hacer este cambio", error?.message)
+    }
+
+    @Test
+    fun endpointQueAunNoExisteEnXano_404_daUnMensajeClaro() = runBlocking {
+        coEvery { api.getEventos(7) } throws errorHttp(404)
+
+        val error = repository.getEventos("7").exceptionOrNull()
+
+        assertTrue(error is NoEncontradoException)
+        assertTrue(error!!.message!!.contains("Xano"))
+    }
+
+    @Test
+    fun getEventos_ordenaDelMasAntiguoAlMasNuevoYMapeaElRol() = runBlocking {
+        coEvery { api.getEventos(7) } returns listOf(
+            EventoResponse(2, 7, "notario", "Notario Demo", "ENVIADO", "EN_REVISION", "", 200L),
+            EventoResponse(1, 7, "CLIENTE", "Ana", null, "PENDIENTE", "Creado", 100L)
+        )
+
+        val eventos = repository.getEventos("7").getOrThrow()
+
+        assertEquals(listOf("1", "2"), eventos.map { it.id })
+        assertNull(eventos[0].estadoAnterior)
+        assertEquals(ProcedureStatus.ENVIADO, eventos[0].estadoNuevo) // "PENDIENTE" legado
+        assertEquals(Rol.NOTARIO, eventos[1].actorRol)
+        assertNull(eventos[1].comentario) // texto vacío = sin comentario
+    }
+
+    @Test
+    fun rechazarSinMotivo_yObservarSinTexto_noLlamanAlServidor() = runBlocking {
+        assertTrue(repository.rechazar("7", "  ").isFailure)
+        assertTrue(repository.observar("7", listOf("", " ")).isFailure)
+
+        coVerify(exactly = 0) { api.rechazar(any(), any()) }
+        coVerify(exactly = 0) { api.observar(any(), any()) }
+    }
+
+    @Test
+    fun sinSesion_lasAccionesNoLlamanAlServidor() = runBlocking {
+        sesion.token = null
+
+        assertTrue(repository.tomar("7").exceptionOrNull() is SesionExpiradaException)
+        coVerify(exactly = 0) { api.tomar(any()) }
+    }
+
+    @Test
+    fun verificar_normalizaElCodigoYNoNecesitaSesion() = runBlocking {
+        sesion.token = null
+        coEvery { api.verificar("NX-4K7Q2M") } returns
+            VerificacionResponse("NX-4K7Q2M", true, "FINALIZADO", "Avanzada", 5L)
+
+        val resultado = repository.verificar("nx 4k7q2m").getOrThrow()
+
+        assertTrue(resultado.valido)
+        assertEquals(TipoFirma.AVANZADA, resultado.tipoFirma)
+        assertEquals(ProcedureStatus.FINALIZADO, resultado.estado)
+    }
+
+    @Test
+    fun verificar_codigoInexistente404_noEsValido_yFormatoMaloNoLlamaAlServidor() = runBlocking {
+        coEvery { api.verificar("NX-ZZZZZZ") } throws errorHttp(404)
+
+        assertFalse(repository.verificar("NX-ZZZZZZ").getOrThrow().valido)
+        assertTrue(repository.verificar("123").isFailure)
+        coVerify(exactly = 1) { api.verificar(any()) }
+    }
+}

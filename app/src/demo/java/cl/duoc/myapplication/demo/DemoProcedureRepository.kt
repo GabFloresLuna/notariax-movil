@@ -1,20 +1,40 @@
 package cl.duoc.myapplication.demo
 
+import cl.duoc.myapplication.data.repository.NoEncontradoException
 import cl.duoc.myapplication.data.repository.ProcedureRepository
 import cl.duoc.myapplication.data.repository.SesionExpiradaException
+import cl.duoc.myapplication.data.repository.SinPermisoException
+import cl.duoc.myapplication.domain.CodigoVerificacion
+import cl.duoc.myapplication.domain.ProcedureStateMachine
+import cl.duoc.myapplication.domain.TransicionInvalidaException
 import cl.duoc.myapplication.model.Documento
+import cl.duoc.myapplication.model.EventoTramite
+import cl.duoc.myapplication.model.Observacion
 import cl.duoc.myapplication.model.Procedure
 import cl.duoc.myapplication.model.ProcedureStatus
+import cl.duoc.myapplication.model.ResultadoVerificacion
+import cl.duoc.myapplication.model.Rol
 import cl.duoc.myapplication.model.TipoFirma
 import kotlinx.coroutines.delay
 
-/** Trámites de demostración: viven en memoria y parten con datos ficticios en todos los estados. */
+/**
+ * Trámites de demostración: viven en memoria y parten con datos ficticios en todos los estados.
+ * Hace de "servidor": valida cada cambio con [ProcedureStateMachine] según el rol de la sesión
+ * y registra un evento de historial por cada uno, igual que lo debe hacer Xano.
+ */
 class DemoProcedureRepository(
-    private val sesion: DemoSessionManager
+    private val sesion: DemoSessionManager,
+    private val ahora: () -> Long = System::currentTimeMillis,
+    private val esperaMs: Long = SIMULACION_MS
 ) : ProcedureRepository {
 
+    private val candado = Any()
     private val tramites = DemoData.tramitesIniciales().toMutableList()
+    private val eventos = DemoHistorial.historialInicial(tramites).toMutableList()
+    private val observaciones = DemoHistorial.observacionesIniciales(tramites).toMutableList()
     private var siguienteId = tramites.maxOf { it.id.toInt() } + 1
+    private var siguienteEvento = eventos.size + 1
+    private var siguienteObservacion = observaciones.size + 1
 
     override suspend fun createProcedure(
         rut: String,
@@ -27,29 +47,37 @@ class DemoProcedureRepository(
         mecanismoFirma: String
     ): Result<Procedure> {
         if (!sesion.haySesion()) return Result.failure(SesionExpiradaException())
-        delay(SIMULACION_MS)
+        delay(esperaMs)
 
-        val nuevo = Procedure(
-            id = (siguienteId++).toString(),
-            rut = rut,
-            nombreCompleto = nombreCompleto,
-            tipoPersona = tipoPersona,
-            tipoFirma = tipoFirma,
+        val momento = ahora()
+        val nombre = sesion.nombreActual()
+        return synchronized(candado) {
             // Se crea ya firmado: queda enviado al notario
-            estado = ProcedureStatus.ENVIADO,
-            creadoEn = System.currentTimeMillis(),
-            direccion = direccion,
-            representante = representante,
-            documentos = documentos,
-            mecanismoFirma = mecanismoFirma
-        )
-        synchronized(tramites) { tramites.add(0, nuevo) }
-        return Result.success(nuevo)
+            val nuevo = Procedure(
+                id = (siguienteId++).toString(),
+                rut = rut,
+                nombreCompleto = nombreCompleto,
+                tipoPersona = tipoPersona,
+                tipoFirma = tipoFirma,
+                estado = ProcedureStatus.ENVIADO,
+                creadoEn = momento,
+                direccion = direccion,
+                representante = representante,
+                documentos = documentos,
+                mecanismoFirma = mecanismoFirma,
+                actualizadoEn = momento
+            )
+            tramites.add(0, nuevo)
+            registrar(nuevo.id, Rol.CLIENTE, nombre, null, ProcedureStatus.BORRADOR, "Trámite creado", momento)
+            registrar(nuevo.id, Rol.CLIENTE, nombre, ProcedureStatus.BORRADOR, ProcedureStatus.PENDIENTE_FIRMA, "Datos y documentos completos", momento)
+            registrar(nuevo.id, Rol.CLIENTE, nombre, ProcedureStatus.PENDIENTE_FIRMA, ProcedureStatus.ENVIADO, "Firmado: $mecanismoFirma", momento)
+            Result.success(nuevo)
+        }
     }
 
     override suspend fun getProcedures(): Result<List<Procedure>> {
         if (!sesion.haySesion()) return Result.failure(SesionExpiradaException())
-        delay(SIMULACION_MS)
+        delay(esperaMs)
         return Result.success(copiaDeLaLista())
     }
 
@@ -58,11 +86,152 @@ class DemoProcedureRepository(
 
     override suspend fun getProcedure(id: String): Result<Procedure> {
         if (!sesion.haySesion()) return Result.failure(SesionExpiradaException())
-        val tramite = copiaDeLaLista().firstOrNull { it.id == id }
-        return if (tramite != null) Result.success(tramite) else Result.failure(Exception("Trámite no encontrado"))
+        return buscar(id)?.let { Result.success(it) } ?: Result.failure(NoEncontradoException())
     }
 
-    private fun copiaDeLaLista(): List<Procedure> = synchronized(tramites) { tramites.toList() }
+    override suspend fun getEventos(id: String): Result<List<EventoTramite>> {
+        if (!sesion.haySesion()) return Result.failure(SesionExpiradaException())
+        if (buscar(id) == null) return Result.failure(NoEncontradoException())
+        return Result.success(synchronized(candado) { eventos.filter { it.procedureId == id }.sortedBy { it.creadoEn } })
+    }
+
+    override suspend fun getObservaciones(id: String): Result<List<Observacion>> {
+        if (!sesion.haySesion()) return Result.failure(SesionExpiradaException())
+        if (buscar(id) == null) return Result.failure(NoEncontradoException())
+        return Result.success(synchronized(candado) { observaciones.filter { it.procedureId == id } })
+    }
+
+    override suspend fun cancelar(id: String, motivo: String?): Result<Procedure> =
+        cambiarEstado(id, ProcedureStatus.CANCELADO, motivo?.takeIf { it.isNotBlank() } ?: "Cancelado por el cliente")
+
+    override suspend fun reenviar(id: String, comentario: String?): Result<Procedure> =
+        cambiarEstado(id, ProcedureStatus.ENVIADO, comentario?.takeIf { it.isNotBlank() } ?: "Corregido y reenviado") {
+            // Al reenviar, las observaciones quedan atendidas
+            observaciones.replaceAll { if (it.procedureId == id) it.copy(resuelta = true) else it }
+        }
+
+    override suspend fun getBandejaNotario(): Result<List<Procedure>> {
+        if (!sesion.haySesion()) return Result.failure(SesionExpiradaException())
+        if (sesion.rolActual() != Rol.NOTARIO) return Result.failure(SinPermisoException())
+        delay(esperaMs)
+        val enBandeja = setOf(ProcedureStatus.ENVIADO, ProcedureStatus.EN_REVISION, ProcedureStatus.OBSERVADO)
+        return Result.success(copiaDeLaLista().filter { it.estado in enBandeja }.sortedBy { it.creadoEn })
+    }
+
+    override suspend fun tomar(id: String): Result<Procedure> =
+        cambiarEstado(id, ProcedureStatus.EN_REVISION, "El notario tomó el trámite")
+
+    override suspend fun aprobar(id: String, comentario: String?): Result<Procedure> {
+        val aprobado = cambiarEstado(id, ProcedureStatus.APROBADO, comentario?.takeIf { it.isNotBlank() } ?: "Documentos y firma conformes")
+        if (aprobado.isFailure) return aprobado
+
+        // El sistema finaliza enseguida y genera el código público de verificación
+        val codigo = CodigoVerificacion.generar()
+        return synchronized(candado) {
+            val tramite = tramites.first { it.id == id }
+            ProcedureStateMachine.transicionar(tramite.estado, ProcedureStatus.FINALIZADO, Rol.SISTEMA).map { nuevo ->
+                val momento = ahora()
+                val finalizado = tramite.copy(estado = nuevo, actualizadoEn = momento, codigoVerificacion = codigo)
+                reemplazar(finalizado)
+                registrar(id, Rol.SISTEMA, DemoHistorial.NOMBRE_SISTEMA, tramite.estado, nuevo, "Código de verificación $codigo", momento)
+                finalizado
+            }
+        }
+    }
+
+    override suspend fun observar(id: String, observaciones: List<String>): Result<Procedure> {
+        val textos = observaciones.map { it.trim() }.filter { it.isNotEmpty() }
+        if (textos.isEmpty()) return Result.failure(IllegalArgumentException("Agrega al menos una observación"))
+        val resumen = if (textos.size == 1) "1 observación" else "${textos.size} observaciones"
+        return cambiarEstado(id, ProcedureStatus.OBSERVADO, "Devuelto con $resumen") {
+            val momento = ahora()
+            textos.forEach { texto ->
+                this.observaciones.add(
+                    Observacion(id = (siguienteObservacion++).toString(), procedureId = id, texto = texto, creadoEn = momento)
+                )
+            }
+        }
+    }
+
+    override suspend fun rechazar(id: String, motivo: String): Result<Procedure> {
+        if (motivo.isBlank()) return Result.failure(IllegalArgumentException("El motivo del rechazo es obligatorio"))
+        return cambiarEstado(id, ProcedureStatus.RECHAZADO, motivo.trim())
+    }
+
+    override suspend fun verificar(codigo: String): Result<ResultadoVerificacion> {
+        val normalizado = CodigoVerificacion.normalizar(codigo)
+        if (!CodigoVerificacion.esValido(normalizado)) {
+            return Result.failure(IllegalArgumentException("El código debe tener la forma NX-XXXXXX"))
+        }
+        delay(esperaMs)
+        val tramite = copiaDeLaLista().firstOrNull { it.codigoVerificacion == normalizado }
+            ?: return Result.success(ResultadoVerificacion(codigo = normalizado, valido = false))
+        // Solo datos públicos: nada de nombre, RUT ni documentos
+        return Result.success(
+            ResultadoVerificacion(
+                codigo = normalizado,
+                valido = tramite.estado == ProcedureStatus.FINALIZADO,
+                estado = tramite.estado,
+                tipoFirma = tramite.tipoFirma,
+                fecha = tramite.actualizadoEn
+            )
+        )
+    }
+
+    /**
+     * Valida la transición con la máquina de estados según el rol de la sesión, actualiza el
+     * trámite y registra el evento. [ademas] corre dentro del mismo bloqueo (ej: guardar observaciones).
+     */
+    private suspend fun cambiarEstado(
+        id: String,
+        hacia: ProcedureStatus,
+        comentario: String?,
+        ademas: () -> Unit = {}
+    ): Result<Procedure> {
+        if (!sesion.haySesion()) return Result.failure(SesionExpiradaException())
+        val rol = sesion.rolActual()
+        val nombre = sesion.nombreActual()
+        delay(esperaMs)
+
+        return synchronized(candado) {
+            val tramite = tramites.firstOrNull { it.id == id } ?: return@synchronized Result.failure(NoEncontradoException())
+            ProcedureStateMachine.transicionar(tramite.estado, hacia, rol)
+                .recoverCatching { error ->
+                    // Igual que el servidor: sin permiso es un 403
+                    throw if (error is TransicionInvalidaException && error.sinPermiso) SinPermisoException() else error
+                }
+                .map { nuevo ->
+                    val momento = ahora()
+                    val actualizado = tramite.copy(estado = nuevo, actualizadoEn = momento)
+                    reemplazar(actualizado)
+                    registrar(id, rol, nombre, tramite.estado, nuevo, comentario, momento)
+                    ademas()
+                    actualizado
+                }
+        }
+    }
+
+    // Llamar solo dentro de synchronized(candado)
+    private fun registrar(
+        procedureId: String, rol: Rol, nombre: String,
+        desde: ProcedureStatus?, hacia: ProcedureStatus, comentario: String?, momento: Long
+    ) {
+        eventos.add(
+            EventoTramite(
+                id = (siguienteEvento++).toString(), procedureId = procedureId, actorRol = rol, actorNombre = nombre,
+                estadoAnterior = desde, estadoNuevo = hacia, comentario = comentario, creadoEn = momento
+            )
+        )
+    }
+
+    private fun reemplazar(tramite: Procedure) {
+        val indice = tramites.indexOfFirst { it.id == tramite.id }
+        tramites[indice] = tramite
+    }
+
+    private fun buscar(id: String): Procedure? = synchronized(candado) { tramites.firstOrNull { it.id == id } }
+
+    private fun copiaDeLaLista(): List<Procedure> = synchronized(candado) { tramites.toList() }
 
     private companion object {
         const val SIMULACION_MS = 400L

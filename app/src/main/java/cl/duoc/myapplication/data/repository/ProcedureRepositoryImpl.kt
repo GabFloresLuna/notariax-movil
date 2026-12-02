@@ -3,7 +3,13 @@ package cl.duoc.myapplication.data.repository
 import cl.duoc.myapplication.data.local.ProcedureDao
 import cl.duoc.myapplication.data.remote.ApiService
 import cl.duoc.myapplication.data.session.SessionManager
+import cl.duoc.myapplication.domain.CodigoVerificacion
+import cl.duoc.myapplication.model.ComentarioRequest
 import cl.duoc.myapplication.model.Documento
+import cl.duoc.myapplication.model.EventoTramite
+import cl.duoc.myapplication.model.Observacion
+import cl.duoc.myapplication.model.ObservarRequest
+import cl.duoc.myapplication.model.ResultadoVerificacion
 import cl.duoc.myapplication.model.DocumentoRequest
 import cl.duoc.myapplication.model.Procedure
 import cl.duoc.myapplication.model.ProcedureRequest
@@ -100,6 +106,78 @@ class ProcedureRepositoryImpl(
         }
     }
 
+    override suspend fun getEventos(id: String): Result<List<EventoTramite>> = conSesion(id) { idNumerico ->
+        api.getEventos(idNumerico).map { it.toDomain() }.sortedBy { it.creadoEn }
+    }
+
+    override suspend fun getObservaciones(id: String): Result<List<Observacion>> = conSesion(id) { idNumerico ->
+        api.getObservaciones(idNumerico).map { it.toDomain() }
+    }
+
+    override suspend fun cancelar(id: String, motivo: String?): Result<Procedure> =
+        accion(id) { api.cancelar(it, ComentarioRequest(motivo)) }
+
+    override suspend fun reenviar(id: String, comentario: String?): Result<Procedure> =
+        accion(id) { api.reenviar(it, ComentarioRequest(comentario)) }
+
+    override suspend fun getBandejaNotario(): Result<List<Procedure>> = conSesion(SIN_ID) {
+        api.getBandejaNotario().map { it.toEntity().toDomain(emptyList()) }
+    }
+
+    override suspend fun tomar(id: String): Result<Procedure> = accion(id) { api.tomar(it) }
+
+    override suspend fun aprobar(id: String, comentario: String?): Result<Procedure> =
+        accion(id) { api.aprobar(it, ComentarioRequest(comentario)) }
+
+    override suspend fun observar(id: String, observaciones: List<String>): Result<Procedure> {
+        val textos = observaciones.map { it.trim() }.filter { it.isNotEmpty() }
+        if (textos.isEmpty()) return Result.failure(IllegalArgumentException("Agrega al menos una observación"))
+        return accion(id) { api.observar(it, ObservarRequest(textos)) }
+    }
+
+    override suspend fun rechazar(id: String, motivo: String): Result<Procedure> {
+        if (motivo.isBlank()) return Result.failure(IllegalArgumentException("El motivo del rechazo es obligatorio"))
+        return accion(id) { api.rechazar(it, ComentarioRequest(motivo.trim())) }
+    }
+
+    // Público: no exige sesión
+    override suspend fun verificar(codigo: String): Result<ResultadoVerificacion> {
+        val normalizado = CodigoVerificacion.normalizar(codigo)
+        if (!CodigoVerificacion.esValido(normalizado)) {
+            return Result.failure(IllegalArgumentException("El código debe tener la forma NX-XXXXXX"))
+        }
+        return try {
+            Result.success(api.verificar(normalizado).toDomain(normalizado))
+        } catch (e: HttpException) {
+            // 404 = no existe ningún trámite con ese código
+            if (e.code() == 404) Result.success(ResultadoVerificacion(codigo = normalizado, valido = false))
+            else Result.failure(errorHttp(e))
+        } catch (e: IOException) {
+            Result.failure(SinConexionException())
+        }
+    }
+
+    // Comprueba la sesión y el id, y traduce los errores de red a mensajes para la UI
+    private suspend fun <T> conSesion(id: String, bloque: suspend (Int) -> T): Result<T> {
+        if (!sessionManager.haySesion()) return Result.failure(SesionExpiradaException())
+        val idNumerico = id.toIntOrNull() ?: return Result.failure(Exception("Id de trámite inválido"))
+        return try {
+            Result.success(bloque(idNumerico))
+        } catch (e: HttpException) {
+            Result.failure(errorHttp(e))
+        } catch (e: IOException) {
+            Result.failure(SinConexionException())
+        }
+    }
+
+    // Acción que cambia el estado: el servidor responde el trámite actualizado y se guarda en la caché
+    private suspend fun accion(id: String, llamada: suspend (Int) -> ProcedureResponse): Result<Procedure> =
+        conSesion(id) { idNumerico ->
+            val respuesta = llamada(idNumerico)
+            procedureDao.insertarTramites(listOf(respuesta.toEntity()))
+            respuesta.toEntity().toDomain(documentosAnidados(respuesta))
+        }
+
     // Deja en Room lo que respondió el servidor y borra lo que ya no existe
     private suspend fun guardarEnCache(respuestas: List<ProcedureResponse>) {
         val ids = respuestas.map { it.id }
@@ -115,14 +193,21 @@ class ProcedureRepositoryImpl(
         procedureDao.borrarDocumentosHuerfanos()
     }
 
+    private companion object {
+        // La bandeja no lleva id de trámite; conSesion solo necesita un número válido
+        const val SIN_ID = "0"
+    }
+
     private fun documentosAnidados(respuesta: ProcedureResponse): List<Documento> =
         respuesta.documentos.orEmpty().map { it.toDomain() }
 
     // Si Xano responde 401 el token ya no sirve (AuthInterceptor ya cerró la sesión guardada)
     private fun errorHttp(e: HttpException): Exception {
-        if (e.code() == 401) {
-            return SesionExpiradaException()
+        return when (e.code()) {
+            401 -> SesionExpiradaException()
+            403 -> SinPermisoException()
+            404 -> NoEncontradoException()
+            else -> Exception("Error del servidor (${e.code()})")
         }
-        return Exception("Error del servidor (${e.code()})")
     }
 }

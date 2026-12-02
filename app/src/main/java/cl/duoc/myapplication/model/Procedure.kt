@@ -53,3 +53,16 @@ enum class ProcedureStatus {
         }
     }
 }
+
+/** Nombre del estado para mostrar en pantalla ("En revisión"). */
+fun ProcedureStatus.etiqueta(): String = when (this) {
+    ProcedureStatus.BORRADOR -> "Borrador"
+    ProcedureStatus.PENDIENTE_FIRMA -> "Pendiente de firma"
+    ProcedureStatus.ENVIADO -> "Enviado"
+    ProcedureStatus.EN_REVISION -> "En revisión"
+    ProcedureStatus.OBSERVADO -> "Observado"
+    ProcedureStatus.APROBADO -> "Aprobado"
+    ProcedureStatus.FINALIZADO -> "Finalizado"
+    ProcedureStatus.RECHAZADO -> "Rechazado"
+    ProcedureStatus.CANCELADO -> "Cancelado"
+}

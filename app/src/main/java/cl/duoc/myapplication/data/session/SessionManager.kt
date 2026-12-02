@@ -1,5 +1,6 @@
 package cl.duoc.myapplication.data.session
 
+import cl.duoc.myapplication.model.Rol
 import kotlinx.coroutines.flow.SharedFlow
 
 /**
@@ -23,6 +24,15 @@ interface SessionManager {
     suspend fun iniciarSesion(correo: String, token: String)
 
     suspend fun cerrarSesion()
+
+    /**
+     * Rol del usuario con sesión abierta. Mientras Xano no entregue `role` en auth/me
+     * (F2-T2, F5-T1), la sesión real se considera de un cliente.
+     */
+    suspend fun rolActual(): Rol = Rol.CLIENTE
+
+    /** Nombre para mostrar en el historial del trámite (ej: "Notario Demo"). */
+    suspend fun nombreActual(): String = "Cliente"
 
     /** El servidor rechazó el token: cierra la sesión y, si [notificar], avisa a la app. */
     suspend fun expirarSesion(notificar: Boolean = true)

@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import cl.duoc.myapplication.model.ProcedureStatus
+import cl.duoc.myapplication.model.etiqueta
 import cl.duoc.myapplication.ui.theme.Dimens
 import cl.duoc.myapplication.ui.theme.NxTheme
 import cl.duoc.myapplication.ui.theme.ParDeColor
@@ -74,14 +75,3 @@ fun StatusChip(estado: ProcedureStatus, modifier: Modifier = Modifier) {
     StatusChip(texto = estado.etiqueta(), colores = par, modifier = modifier, icono = icono)
 }
 
-fun ProcedureStatus.etiqueta(): String = when (this) {
-    ProcedureStatus.BORRADOR -> "Borrador"
-    ProcedureStatus.PENDIENTE_FIRMA -> "Pendiente de firma"
-    ProcedureStatus.ENVIADO -> "Enviado"
-    ProcedureStatus.EN_REVISION -> "En revisión"
-    ProcedureStatus.OBSERVADO -> "Observado"
-    ProcedureStatus.APROBADO -> "Aprobado"
-    ProcedureStatus.FINALIZADO -> "Finalizado"
-    ProcedureStatus.RECHAZADO -> "Rechazado"
-    ProcedureStatus.CANCELADO -> "Cancelado"
-}

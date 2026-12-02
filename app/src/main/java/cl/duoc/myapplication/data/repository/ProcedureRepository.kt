@@ -1,6 +1,9 @@
 package cl.duoc.myapplication.data.repository
 
 import cl.duoc.myapplication.model.Documento
+import cl.duoc.myapplication.model.EventoTramite
+import cl.duoc.myapplication.model.Observacion
+import cl.duoc.myapplication.model.ResultadoVerificacion
 import cl.duoc.myapplication.model.Procedure
 import cl.duoc.myapplication.model.TipoFirma
 
@@ -37,4 +40,41 @@ interface ProcedureRepository {
      * Obtiene un solo trámite del usuario por su id.
      */
     suspend fun getProcedure(id: String): Result<Procedure>
+
+    // --- Seguimiento (F2-T2) ---
+
+    /** Historial de cambios del trámite, del más antiguo al más nuevo. */
+    suspend fun getEventos(id: String): Result<List<EventoTramite>>
+
+    /** Observaciones del notario (resueltas y pendientes). */
+    suspend fun getObservaciones(id: String): Result<List<Observacion>>
+
+    // --- Acciones del cliente ---
+
+    /** Cancela un trámite en BORRADOR, PENDIENTE_FIRMA o ENVIADO. */
+    suspend fun cancelar(id: String, motivo: String? = null): Result<Procedure>
+
+    /** Reenvía un trámite OBSERVADO ya corregido (vuelve a ENVIADO y marca las observaciones resueltas). */
+    suspend fun reenviar(id: String, comentario: String? = null): Result<Procedure>
+
+    // --- Acciones del notario (el servidor responde 403 si el usuario no es notario) ---
+
+    /** Trámites que esperan al notario (ENVIADO, EN_REVISION y OBSERVADO), los más antiguos primero. */
+    suspend fun getBandejaNotario(): Result<List<Procedure>>
+
+    suspend fun tomar(id: String): Result<Procedure>
+
+    /** Aprueba; el sistema lo finaliza enseguida y genera el código NX de verificación. */
+    suspend fun aprobar(id: String, comentario: String? = null): Result<Procedure>
+
+    /** Devuelve al cliente con una o varias observaciones (al menos una). */
+    suspend fun observar(id: String, observaciones: List<String>): Result<Procedure>
+
+    /** Rechaza; el motivo es obligatorio. */
+    suspend fun rechazar(id: String, motivo: String): Result<Procedure>
+
+    // --- Público ---
+
+    /** Verificación por código "NX-XXXXXX": sin login y sin datos personales. */
+    suspend fun verificar(codigo: String): Result<ResultadoVerificacion>
 }
