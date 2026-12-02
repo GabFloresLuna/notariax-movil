@@ -11,6 +11,9 @@ import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
+import cl.duoc.myapplication.ui.screen.VisorDocumentoScreen
+import cl.duoc.myapplication.model.Documento
+import androidx.navigation.toRoute
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
@@ -108,6 +111,15 @@ fun appNavigation(inicio: DestinoInicial) {
             )
         }
 
+        // Visor de documentos (PDF e imágenes), se abre desde el formulario y desde el detalle
+        composable<VisorDocumento> { entrada ->
+            val ruta = entrada.toRoute<VisorDocumento>()
+            VisorDocumentoScreen(
+                documento = Documento(uri = ruta.uri, nombre = ruta.nombre, mimeType = ruta.mimeType),
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
+
         // Inicio de sesión, registro y recuperación de contraseña
         navigation<AuthGraph>(startDestination = Login) {
             composable<Login> {
@@ -154,6 +166,7 @@ fun appNavigation(inicio: DestinoInicial) {
                     NewProcedureScreen(
                         viewModel = viewModelDelTramite(navController, backStackEntry),
                         onNavigateBack = { navController.popBackStack() },
+                        onVerDocumento = { navController.abrirVisor(it) },
                         onNavigateToSignature = { tipoFirma ->
                             if (tipoFirma == TipoFirma.AVANZADA) {
                                 navController.navigate(FirmaAvanzada)
@@ -182,6 +195,11 @@ fun appNavigation(inicio: DestinoInicial) {
             }
         }
     }
+}
+
+// Abre el visor de un documento adjunto
+internal fun NavController.abrirVisor(documento: Documento) {
+    navigate(VisorDocumento(uri = documento.uri, nombre = documento.nombre, mimeType = documento.mimeType))
 }
 
 // Vuelve al menú principal sacando del historial todo lo que se abrió después de él

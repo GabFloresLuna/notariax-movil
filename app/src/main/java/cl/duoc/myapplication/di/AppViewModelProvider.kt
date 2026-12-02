@@ -14,6 +14,7 @@ import cl.duoc.myapplication.viewmodel.OldStatusViewModel
 import cl.duoc.myapplication.viewmodel.OnboardingViewModel
 import cl.duoc.myapplication.viewmodel.RegisterViewModel
 import cl.duoc.myapplication.viewmodel.StatusViewModel
+import cl.duoc.myapplication.viewmodel.VisorDocumentoViewModel
 
 /**
  * Fábrica de ViewModels: les entrega los repositorios del AppContainer por constructor.
@@ -32,6 +33,7 @@ object AppViewModelProvider {
         initializer { StatusViewModel(contenedor().procedureRepository) }
         initializer { OldStatusViewModel(contenedor().procedureRepository) }
         initializer { NewProcedureViewModel(contenedor().procedureRepository, contenedor().archivos) }
+        initializer { VisorDocumentoViewModel(contenedor().archivos) }
     }
 }
 

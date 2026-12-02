@@ -1,6 +1,7 @@
 package cl.duoc.myapplication.data.archivos
 
 import cl.duoc.myapplication.model.Documento
+import java.io.File
 
 /**
  * Acceso a los archivos que el usuario adjunta. Es una interfaz para poder probar los
@@ -22,4 +23,10 @@ interface ArchivosRepository {
      * no dura para siempre). Lo usa la demo, que no tiene servidor donde subirlo.
      */
     suspend fun guardarCopiaLocal(documento: Documento): Documento
+
+    /**
+     * Archivo local listo para mostrar en el visor: copia un content://, descarga una URL del
+     * servidor o, en la demo (demo://), genera un PDF ficticio de 5 páginas.
+     */
+    suspend fun abrirLocal(documento: Documento): File
 }

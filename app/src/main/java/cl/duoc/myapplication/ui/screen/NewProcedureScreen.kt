@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -42,6 +43,7 @@ import androidx.core.content.FileProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import cl.duoc.myapplication.viewmodel.NuevoTramiteEvento
 import cl.duoc.myapplication.di.AppViewModelProvider
+import cl.duoc.myapplication.model.Documento
 import cl.duoc.myapplication.model.TipoFirma
 import cl.duoc.myapplication.model.TipoPersona
 import cl.duoc.myapplication.ui.components.AppHeader
@@ -58,6 +60,7 @@ fun NewProcedureScreen(
     viewModel: NewProcedureViewModel = viewModel(factory = AppViewModelProvider.Factory),
     onNavigateBack: () -> Unit,
     onNavigateToSignature: (TipoFirma) -> Unit,
+    onVerDocumento: (Documento) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val state = viewModel.uiState.collectAsStateWithLifecycle().value
@@ -218,8 +221,11 @@ fun NewProcedureScreen(
             )
 
             state.documentos.forEach { documento ->
+                // Tocar el documento lo abre en el visor
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(onClickLabel = "Ver documento") { onVerDocumento(documento) },
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(

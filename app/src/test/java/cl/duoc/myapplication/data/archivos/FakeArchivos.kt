@@ -1,6 +1,7 @@
 package cl.duoc.myapplication.data.archivos
 
 import cl.duoc.myapplication.model.Documento
+import java.io.File
 
 /**
  * Archivos falsos para las pruebas: [descripciones] dice qué nombre, tipo y peso tiene cada uri
@@ -23,4 +24,9 @@ class FakeArchivos(
     override suspend fun leerBytes(documento: Documento): ByteArray = ByteArray(10)
 
     override suspend fun guardarCopiaLocal(documento: Documento): Documento = documento
+
+    /** Lo que devuelve [abrirLocal]; por defecto un archivo con el nombre del documento. */
+    var resultadoAbrir: (Documento) -> File = { File(it.nombre) }
+
+    override suspend fun abrirLocal(documento: Documento): File = resultadoAbrir(documento)
 }

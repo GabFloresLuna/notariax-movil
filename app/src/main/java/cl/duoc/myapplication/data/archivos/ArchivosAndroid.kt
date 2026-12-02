@@ -9,6 +9,8 @@ import cl.duoc.myapplication.domain.ValidadorArchivos
 import cl.duoc.myapplication.model.Documento
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
+import okhttp3.Request
 import java.io.File
 import java.io.IOException
 
@@ -86,6 +88,42 @@ class ArchivosAndroid(context: Context) : ArchivosRepository {
             ?: return@withContext documento
         documento.copy(uri = Uri.fromFile(destino).toString(), tamanoBytes = destino.length())
     }
+
+    override suspend fun abrirLocal(documento: Documento): File = withContext(Dispatchers.IO) {
+        val uri = Uri.parse(documento.uri)
+        val carpeta = File(appContext.cacheDir, "visor").apply { mkdirs() }
+        // Nombre estable por documento: si se abre de nuevo, se reutiliza
+        val destino = File(carpeta, "${documento.uri.hashCode().toUInt()}_${documento.nombre.replace('/', '_')}")
+        when (uri.scheme) {
+            "file" -> File(uri.path.orEmpty())
+            "demo" -> {
+                // Siempre PDF, aunque el nombre ficticio diga .jpg
+                val pdf = File(carpeta, destino.nameWithoutExtension + ".pdf")
+                pdf.takeIf { it.exists() } ?: GeneradorDocumentoDemo.generar(documento.nombre, pdf)
+            }
+            "http", "https" -> {
+                if (!destino.exists()) descargar(documento.uri, destino)
+                destino
+            }
+            else -> {
+                resolver.openInputStream(uri)?.use { entrada -> destino.outputStream().use { entrada.copyTo(it) } }
+                    ?: throw IOException("No se pudo abrir \"${documento.nombre}\"")
+                destino
+            }
+        }
+    }
+
+    private fun descargar(url: String, destino: File) {
+        val respuesta = clienteDescargas.newCall(Request.Builder().url(url).build()).execute()
+        respuesta.use {
+            if (!it.isSuccessful) throw IOException("No se pudo descargar el documento (${it.code})")
+            val temporal = File(destino.path + ".parcial")
+            temporal.outputStream().use { salida -> it.body?.byteStream()?.copyTo(salida) }
+            temporal.renameTo(destino)
+        }
+    }
+
+    private val clienteDescargas by lazy { OkHttpClient() }
 
     private companion object {
         const val CALIDAD_JPEG = 80

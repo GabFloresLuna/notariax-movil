@@ -25,3 +25,6 @@ import kotlinx.serialization.Serializable
 @Serializable data object NuevoTramite
 @Serializable data object FirmaSimple
 @Serializable data object FirmaAvanzada
+
+// --- Documentos ---
+@Serializable data class VisorDocumento(val uri: String, val nombre: String, val mimeType: String? = null)
