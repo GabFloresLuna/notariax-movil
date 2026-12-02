@@ -31,4 +31,14 @@ class StatusViewModel(
             cargarConCache(repository, incluir = { it.estado in estadosEnCurso }) { _uiState.value = it }
         }
     }
+
+    // Deslizar hacia abajo para actualizar
+    fun refrescar() {
+        if (_uiState.value.isRefreshing) return
+        viewModelScope.launch {
+            refrescarLista(repository, incluir = { it.estado in estadosEnCurso }, actual = _uiState.value) {
+                _uiState.value = it
+            }
+        }
+    }
 }

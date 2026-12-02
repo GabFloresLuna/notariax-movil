@@ -143,3 +143,12 @@ private fun PreviewDialogoYHoja() = EnAmbosTemas {
         )
     }
 }
+
+@Preview(showBackground = true, heightDp = 360)
+@Composable
+private fun PreviewMicrointeracciones() = EnAmbosTemas {
+    Column(verticalArrangement = Arrangement.spacedBy(Dimens.EspacioS)) {
+        NxCheckAnimado()
+        NxProgresoVerificacion(pasos = listOf("Buscando el e-token…", "Leyendo el certificado…", "Validando…"))
+    }
+}

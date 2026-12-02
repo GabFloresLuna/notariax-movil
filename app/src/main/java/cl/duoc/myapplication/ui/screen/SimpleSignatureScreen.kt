@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -25,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import cl.duoc.myapplication.model.MecanismoFirma
 import cl.duoc.myapplication.ui.components.AppHeader
+import cl.duoc.myapplication.ui.components.NxDialogoExito
 import cl.duoc.myapplication.ui.components.ButtonType
 import cl.duoc.myapplication.ui.components.CustomButton
 import cl.duoc.myapplication.viewmodel.SimpleSignatureViewModel
@@ -44,21 +44,12 @@ fun SimpleSignatureScreen(
     val colorTrazo = MaterialTheme.colorScheme.onSurface
 
     if (procedureState.isSuccess) {
-        AlertDialog(
-            onDismissRequest = {},
-            title = { Text(text = "¡Trámite enviado!") },
-            text = {
-                Text(text = "Tu trámite fue firmado y enviado al notario para su revisión. Quedó en estado pendiente.")
-            },
-            confirmButton = {
-                CustomButton(
-                    text = "Aceptar",
-                    onClick = {
-                        procedureViewModel.onTramiteConfirmado()
-                        onProcedureCreated()
-                    },
-                    type = ButtonType.SECONDARY
-                )
+        NxDialogoExito(
+            titulo = "¡Trámite enviado!",
+            mensaje = "Tu trámite fue firmado y enviado al notario para su revisión. Quedó en estado pendiente.",
+            onAceptar = {
+                procedureViewModel.onTramiteConfirmado()
+                onProcedureCreated()
             }
         )
     }

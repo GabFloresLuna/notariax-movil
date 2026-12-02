@@ -9,18 +9,23 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import cl.duoc.myapplication.model.MecanismoFirma
 import cl.duoc.myapplication.ui.components.AppHeader
+import cl.duoc.myapplication.ui.components.NxDialogoExito
+import cl.duoc.myapplication.ui.components.NxProgresoVerificacion
+import cl.duoc.myapplication.ui.components.SimulationBanner
 import cl.duoc.myapplication.ui.components.ButtonType
 import cl.duoc.myapplication.ui.components.CustomButton
 import cl.duoc.myapplication.ui.components.CustomRadioGroup
@@ -38,23 +43,20 @@ fun AdvancedSignatureScreen(
 ) {
     val state = viewModel.uiState.collectAsStateWithLifecycle().value
     val procedureState = procedureViewModel.uiState.collectAsStateWithLifecycle().value
+    val vibracion = LocalHapticFeedback.current
+
+    // Vibración suave cuando la verificación simulada termina bien
+    LaunchedEffect(state.verificacionExitosa) {
+        if (state.verificacionExitosa) vibracion.performHapticFeedback(HapticFeedbackType.Confirm)
+    }
 
     if (procedureState.isSuccess) {
-        AlertDialog(
-            onDismissRequest = {},
-            title = { Text(text = "¡Trámite enviado!") },
-            text = {
-                Text(text = "Tu trámite fue firmado con firma avanzada y enviado al notario para su revisión. Quedó en estado pendiente.")
-            },
-            confirmButton = {
-                CustomButton(
-                    text = "Aceptar",
-                    onClick = {
-                        procedureViewModel.onTramiteConfirmado()
-                        onProcedureCreated()
-                    },
-                    type = ButtonType.SECONDARY
-                )
+        NxDialogoExito(
+            titulo = "¡Trámite enviado!",
+            mensaje = "Tu trámite fue firmado con firma avanzada y enviado al notario para su revisión. Quedó en estado pendiente.",
+            onAceptar = {
+                procedureViewModel.onTramiteConfirmado()
+                onProcedureCreated()
             }
         )
     }
@@ -73,6 +75,8 @@ fun AdvancedSignatureScreen(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            SimulationBanner()
+
             Text(
                 text = "Elige cómo quieres firmar",
                 style = MaterialTheme.typography.titleMedium
@@ -101,6 +105,11 @@ fun AdvancedSignatureScreen(
                 type = ButtonType.SECONDARY,
                 isLoading = state.isVerificando
             )
+
+            // Progreso animado mientras dura la verificación simulada
+            if (state.isVerificando) {
+                NxProgresoVerificacion(pasos = pasosDeVerificacion(state.mecanismo))
+            }
 
             if (state.verificacionExitosa) {
                 Row(
@@ -148,6 +157,12 @@ fun AdvancedSignatureScreen(
         }
     }
 }
+private fun pasosDeVerificacion(mecanismo: String): List<String> = when (mecanismo) {
+    MecanismoFirma.E_TOKEN -> listOf("Buscando el e-token…", "Leyendo el certificado del dispositivo…", "Validando la firma de prueba…")
+    MecanismoFirma.CERTIFICADO -> listOf("Abriendo el certificado de prueba…", "Comprobando su vigencia…", "Validando la firma de prueba…")
+    else -> listOf("Contactando al proveedor ficticio…", "Emitiendo la firma de prueba…", "Activando la firma…")
+}
+
 private fun descripcionDelMecanismo(mecanismo: String): String {
     return when (mecanismo) {
         MecanismoFirma.E_TOKEN ->

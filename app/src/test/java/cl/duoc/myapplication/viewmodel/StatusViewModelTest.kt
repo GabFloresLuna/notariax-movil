@@ -98,4 +98,54 @@ class StatusViewModelTest {
 
         assertEquals(listOf("2"), estado.procedures.map { it.id })
     }
+
+    @Test
+    fun refrescar_conInternet_reemplazaLaListaYTerminaElIndicador() {
+        val repositorio = FakeProcedureRepository(
+            remoto = Result.success(listOf(tramite("1", ProcedureStatus.PENDIENTE)))
+        )
+        val viewModel = StatusViewModel(repositorio)
+        repositorio.remoto = Result.success(
+            listOf(tramite("1", ProcedureStatus.PENDIENTE), tramite("3", ProcedureStatus.EN_REVISION))
+        )
+
+        viewModel.refrescar()
+
+        val estado = viewModel.uiState.value
+        assertEquals(listOf("1", "3"), estado.procedures.map { it.id })
+        assertFalse(estado.isRefreshing)
+        assertNull(estado.aviso)
+    }
+
+    @Test
+    fun refrescar_sinInternet_mantieneLaListaVisibleConAviso() {
+        val repositorio = FakeProcedureRepository(
+            remoto = Result.success(listOf(tramite("1", ProcedureStatus.PENDIENTE)))
+        )
+        val viewModel = StatusViewModel(repositorio)
+        repositorio.remoto = Result.failure(SinConexionException())
+
+        viewModel.refrescar()
+
+        val estado = viewModel.uiState.value
+        assertEquals(listOf("1"), estado.procedures.map { it.id })
+        assertFalse(estado.isRefreshing)
+        assertTrue(estado.aviso!!.startsWith("Sin conexión"))
+        assertNull(estado.errorMessage)
+    }
+
+    @Test
+    fun refrescarHistorial_soloIncluyeLosFinalizados() {
+        val repositorio = FakeProcedureRepository(
+            remoto = Result.success(listOf(tramite("2", ProcedureStatus.APROBADO)))
+        )
+        val viewModel = OldStatusViewModel(repositorio)
+        repositorio.remoto = Result.success(
+            listOf(tramite("2", ProcedureStatus.APROBADO), tramite("4", ProcedureStatus.PENDIENTE))
+        )
+
+        viewModel.refrescar()
+
+        assertEquals(listOf("2"), viewModel.uiState.value.procedures.map { it.id })
+    }
 }
