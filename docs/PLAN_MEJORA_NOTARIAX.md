@@ -205,7 +205,7 @@ Cada uno con 3–6 campos (`CampoFormato`) y su tipo de firma permitido.
 - [x] **F0-T6 · Estado con `StateFlow`.** Migrar ViewModels de `mutableStateOf` a `MutableStateFlow` + `collectAsStateWithLifecycle()`; eventos de una sola vez (navegar, snackbar) por `Channel`/`SharedFlow` en vez de banderas `isSuccess`/`listoParaFirmar`.
   *Aceptación:* rotar la pantalla no duplica navegaciones ni pierde el formulario.
 
-- [ ] **F0-T7 · Navegación tipada.** Migrar rutas `String` a rutas `@Serializable` (Navigation Compose type-safe) para pasar `procedureId` al detalle. Agregar *nested graphs*: `authGraph`, `clienteGraph`, `notarioGraph`, `nuevoTramiteGraph` (con ViewModel compartido del graph, reemplazando el `getBackStackEntry(Routes.NEW_PROCEDURE)` actual).
+- [x] **F0-T7 · Navegación tipada.** Migrar rutas `String` a rutas `@Serializable` (Navigation Compose type-safe) para pasar `procedureId` al detalle. Agregar *nested graphs*: `authGraph`, `clienteGraph`, `notarioGraph`, `nuevoTramiteGraph` (con ViewModel compartido del graph, reemplazando el `getBackStackEntry(Routes.NEW_PROCEDURE)` actual).
   *Aceptación:* navegación funciona igual o mejor; back stack correcto tras crear un trámite.
 
 ### FASE 1 — Identidad visual NotariaX (vistoso)
