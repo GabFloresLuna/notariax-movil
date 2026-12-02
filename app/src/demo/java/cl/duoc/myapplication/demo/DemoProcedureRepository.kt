@@ -1,5 +1,6 @@
 package cl.duoc.myapplication.demo
 
+import cl.duoc.myapplication.data.archivos.ArchivosRepository
 import cl.duoc.myapplication.data.repository.NoEncontradoException
 import cl.duoc.myapplication.data.repository.ProcedureRepository
 import cl.duoc.myapplication.data.repository.SesionExpiradaException
@@ -7,6 +8,7 @@ import cl.duoc.myapplication.data.repository.SinPermisoException
 import cl.duoc.myapplication.domain.CodigoVerificacion
 import cl.duoc.myapplication.domain.ProcedureStateMachine
 import cl.duoc.myapplication.domain.TransicionInvalidaException
+import cl.duoc.myapplication.domain.ValidadorArchivos
 import cl.duoc.myapplication.model.Documento
 import cl.duoc.myapplication.model.EventoTramite
 import cl.duoc.myapplication.model.Observacion
@@ -25,7 +27,9 @@ import kotlinx.coroutines.delay
 class DemoProcedureRepository(
     private val sesion: DemoSessionManager,
     private val ahora: () -> Long = System::currentTimeMillis,
-    private val esperaMs: Long = SIMULACION_MS
+    private val esperaMs: Long = SIMULACION_MS,
+    // null en las pruebas: los documentos se guardan tal cual
+    private val archivos: ArchivosRepository? = null
 ) : ProcedureRepository {
 
     private val candado = Any()
@@ -47,7 +51,9 @@ class DemoProcedureRepository(
         mecanismoFirma: String
     ): Result<Procedure> {
         if (!sesion.haySesion()) return Result.failure(SesionExpiradaException())
+        ValidadorArchivos.validarCantidad(0, documentos.size)?.let { return Result.failure(IllegalArgumentException(it)) }
         delay(esperaMs)
+        val guardados = documentos.map { archivos?.guardarCopiaLocal(it) ?: it }
 
         val momento = ahora()
         val nombre = sesion.nombreActual()
@@ -63,7 +69,7 @@ class DemoProcedureRepository(
                 creadoEn = momento,
                 direccion = direccion,
                 representante = representante,
-                documentos = documentos,
+                documentos = guardados,
                 mecanismoFirma = mecanismoFirma,
                 actualizadoEn = momento
             )

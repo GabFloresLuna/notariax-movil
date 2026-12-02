@@ -2,7 +2,9 @@ package cl.duoc.myapplication.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import cl.duoc.myapplication.data.archivos.ArchivosRepository
 import cl.duoc.myapplication.data.repository.ProcedureRepository
+import cl.duoc.myapplication.domain.ValidadorArchivos
 import cl.duoc.myapplication.model.Documento
 import cl.duoc.myapplication.model.ProcedureUiState
 import cl.duoc.myapplication.model.TipoFirma
@@ -21,7 +23,8 @@ sealed interface NuevoTramiteEvento {
 }
 
 class NewProcedureViewModel(
-    private val repository: ProcedureRepository
+    private val repository: ProcedureRepository,
+    private val archivos: ArchivosRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ProcedureUiState())
@@ -68,15 +71,36 @@ class NewProcedureViewModel(
         _uiState.value = _uiState.value.copy(tipoFirma = firma)
     }
 
-    fun onDocumentosSeleccionados(nuevosDocumentos: List<Documento>) {
-        val documentosActuales = _uiState.value.documentos
-        val documentosAgregados = nuevosDocumentos.filter { nuevo ->
-            documentosActuales.none { it.uri == nuevo.uri }
+    /** Archivos elegidos con el selector del sistema: se describen (nombre, tipo, peso) y se validan. */
+    fun onArchivosElegidos(uris: List<String>) {
+        if (uris.isEmpty()) return
+        viewModelScope.launch {
+            agregarValidados(uris.map { archivos.describir(it) })
+        }
+    }
+
+    /** Foto recién tomada con la cámara: se comprime antes de validarla. */
+    fun onFotoTomada(uri: String) {
+        viewModelScope.launch {
+            val foto = archivos.describir(uri, nombrePorDefecto = "Foto del trámite.jpg")
+            agregarValidados(listOf(archivos.comprimirFoto(foto)))
+        }
+    }
+
+    // Agrega los que cumplen las reglas (tipo, peso, cantidad) y explica por qué se dejó fuera el resto
+    private fun agregarValidados(nuevos: List<Documento>) {
+        val actuales = _uiState.value.documentos
+        val errores = mutableListOf<String>()
+        val aceptados = mutableListOf<Documento>()
+        nuevos.filter { nuevo -> actuales.none { it.uri == nuevo.uri } }.forEach { documento ->
+            val error = ValidadorArchivos.validar(documento.nombre, documento.mimeType, documento.tamanoBytes)
+                ?: ValidadorArchivos.validarCantidad(actuales.size + aceptados.size, 1)
+            if (error == null) aceptados += documento else if (error !in errores) errores += error
         }
 
         _uiState.value = _uiState.value.copy(
-            documentos = documentosActuales + documentosAgregados,
-            documentosError = null
+            documentos = actuales + aceptados,
+            documentosError = errores.joinToString("\n").ifEmpty { null }
         )
     }
 

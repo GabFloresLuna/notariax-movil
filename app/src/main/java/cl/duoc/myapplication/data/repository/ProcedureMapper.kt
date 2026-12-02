@@ -34,12 +34,17 @@ internal fun ProcedureResponse.toEntity() = ProcedureEntity(
     updatedAt = updatedAt
 )
 
-internal fun DocumentoResponse.toDomain() = Documento(uri = uri ?: "", nombre = nombre ?: "")
+internal fun DocumentoResponse.toDomain() =
+    Documento(uri = uri ?: "", nombre = nombre ?: "", mimeType = mimeType, tamanoBytes = tamanoBytes, version = version ?: 1)
 
 internal fun DocumentoResponse.toEntity(procedureId: Int) =
-    DocumentoEntity(procedureId = procedureId, nombre = nombre ?: "", uri = uri ?: "")
+    DocumentoEntity(
+        procedureId = procedureId, nombre = nombre ?: "", uri = uri ?: "",
+        mimeType = mimeType, tamanoBytes = tamanoBytes, version = version ?: 1
+    )
 
-internal fun DocumentoEntity.toDomain() = Documento(uri = uri, nombre = nombre)
+internal fun DocumentoEntity.toDomain() =
+    Documento(uri = uri, nombre = nombre, mimeType = mimeType, tamanoBytes = tamanoBytes, version = version)
 
 internal fun ProcedureEntity.toDomain(documentos: List<Documento>): Procedure {
     return Procedure(

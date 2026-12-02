@@ -2,6 +2,8 @@ package cl.duoc.myapplication.di
 
 import android.content.Context
 import android.content.pm.ApplicationInfo
+import cl.duoc.myapplication.data.archivos.ArchivosAndroid
+import cl.duoc.myapplication.data.archivos.ArchivosRepository
 import cl.duoc.myapplication.data.local.AppDatabase
 import cl.duoc.myapplication.data.preferences.DataStorePreferenciasApp
 import cl.duoc.myapplication.data.preferences.PreferenciasApp
@@ -24,6 +26,7 @@ interface AppContainer {
     val authRepository: AuthRepository
     val procedureRepository: ProcedureRepository
     val preferenciasApp: PreferenciasApp
+    val archivos: ArchivosRepository
 }
 
 /**
@@ -35,6 +38,8 @@ class DefaultAppContainer(context: Context) : AppContainer {
     private val appContext = context.applicationContext
 
     override val preferenciasApp: PreferenciasApp by lazy { DataStorePreferenciasApp(appContext) }
+
+    override val archivos: ArchivosRepository by lazy { ArchivosAndroid(appContext) }
 
     private val database: AppDatabase by lazy { AppDatabase.crear(appContext) }
 
@@ -51,6 +56,6 @@ class DefaultAppContainer(context: Context) : AppContainer {
     }
 
     override val procedureRepository: ProcedureRepository by lazy {
-        ProcedureRepositoryImpl(api, sessionManager, database.procedureDao())
+        ProcedureRepositoryImpl(api, sessionManager, database.procedureDao(), archivos)
     }
 }

@@ -9,5 +9,8 @@ data class DocumentoEntity(
     @PrimaryKey(autoGenerate = true) val localId: Long = 0,
     val procedureId: Int,
     val nombre: String,
-    val uri: String
+    val uri: String,
+    val mimeType: String? = null,
+    val tamanoBytes: Long? = null,
+    val version: Int = 1
 )

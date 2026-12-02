@@ -2,7 +2,6 @@ package cl.duoc.myapplication.ui.screen
 
 import android.content.Context
 import android.net.Uri
-import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
@@ -43,7 +42,6 @@ import androidx.core.content.FileProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import cl.duoc.myapplication.viewmodel.NuevoTramiteEvento
 import cl.duoc.myapplication.di.AppViewModelProvider
-import cl.duoc.myapplication.model.Documento
 import cl.duoc.myapplication.model.TipoFirma
 import cl.duoc.myapplication.model.TipoPersona
 import cl.duoc.myapplication.ui.components.AppHeader
@@ -68,10 +66,7 @@ fun NewProcedureScreen(
     val selectorDeDocumentos = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenMultipleDocuments()
     ) { uris ->
-        val documentos = uris.map { uri ->
-            Documento(uri = uri.toString(), nombre = obtenerNombreArchivo(context, uri))
-        }
-        viewModel.onDocumentosSeleccionados(documentos)
+        viewModel.onArchivosElegidos(uris.map { it.toString() })
     }
 
     // Ruta de la foto que se está tomando, para usarla cuando la cámara responde
@@ -85,9 +80,7 @@ fun NewProcedureScreen(
         if (ruta != null) {
             val archivo = File(ruta)
             if (fotoTomada) {
-                viewModel.onDocumentosSeleccionados(
-                    listOf(Documento(uri = obtenerUriDeFoto(context, archivo).toString(), nombre = archivo.name))
-                )
+                viewModel.onFotoTomada(Uri.fromFile(archivo).toString())
             } else {
                 archivo.delete() // El usuario canceló: no dejamos un archivo vacío
             }
@@ -203,14 +196,14 @@ fun NewProcedureScreen(
             )
 
             Text(
-                text = "Adjunta o fotografía la hoja del trámite. Usa solo documentos de prueba, sin datos reales.",
+                text = "Adjunta o fotografía la hoja del trámite (PDF, JPG o PNG; hasta 3 archivos de 5 MB). Usa solo documentos de prueba, sin datos reales.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             CustomButton(
                 text = "Adjuntar documentos",
-                onClick = { selectorDeDocumentos.launch(arrayOf("application/pdf", "image/*")) },
+                onClick = { selectorDeDocumentos.launch(arrayOf("application/pdf", "image/jpeg", "image/png")) },
                 type = ButtonType.SECONDARY
             )
 
@@ -278,22 +271,6 @@ fun NewProcedureScreen(
             )
         }
     }
-}
-
-private fun obtenerNombreArchivo(context: Context, uri: Uri): String {
-    context.contentResolver.query(
-        uri,
-        arrayOf(OpenableColumns.DISPLAY_NAME),
-        null,
-        null,
-        null
-    )?.use { cursor ->
-        val columnaNombre = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-        if (cursor.moveToFirst() && columnaNombre >= 0) {
-            return cursor.getString(columnaNombre)
-        }
-    }
-    return "Documento"
 }
 
 // Crea el archivo vacío donde la cámara va a guardar la foto

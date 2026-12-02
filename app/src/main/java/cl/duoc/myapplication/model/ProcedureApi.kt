@@ -1,49 +1,61 @@
-package cl.duoc.myapplication.model
-
-import com.google.gson.annotations.SerializedName
-
-// Cuerpo que se envía a POST /procedure
-data class ProcedureRequest(
-    val rut: String,
-    @SerializedName("nombre_completo") val nombreCompleto: String,
-    @SerializedName("tipo_persona") val tipoPersona: String,
-    @SerializedName("tipo_firma") val tipoFirma: String,
-    val direccion: String,
-    val representante: String,
-    @SerializedName("mecanismo_firma") val mecanismoFirma: String
-)
-
-// Trámite tal como lo devuelve Xano (los textos opcionales pueden venir nulos)
-data class ProcedureResponse(
-    val id: Int,
-    @SerializedName("created_at") val createdAt: Long?,
-    val rut: String?,
-    @SerializedName("nombre_completo") val nombreCompleto: String?,
-    @SerializedName("tipo_persona") val tipoPersona: String?,
-    @SerializedName("tipo_firma") val tipoFirma: String?,
-    val estado: String?,
-    val direccion: String?,
-    val representante: String?,
-    @SerializedName("mecanismo_firma") val mecanismoFirma: String?,
-    // Columnas nuevas de la Fase 2 (pueden no venir si Xano aún no las tiene)
-    @SerializedName("codigo_verificacion") val codigoVerificacion: String? = null,
-    @SerializedName("updated_at") val updatedAt: Long? = null,
-    // Solo viene si el endpoint GET procedure incluye los documentos anidados (ver docs/xano-endpoints.md)
-    val documentos: List<DocumentoResponse>? = null
-)
-
-// Cuerpo que se envía a POST /documento
-data class DocumentoRequest(
-    @SerializedName("procedure_id") val procedureId: Int,
-    val nombre: String,
-    val uri: String
-)
-
-// Documento tal como lo devuelve Xano
-data class DocumentoResponse(
-    val id: Int,
-    val nombre: String?,
-    val uri: String?
+package cl.duoc.myapplication.model
+
+import com.google.gson.annotations.SerializedName
+
+// Cuerpo que se envía a POST /procedure
+data class ProcedureRequest(
+    val rut: String,
+    @SerializedName("nombre_completo") val nombreCompleto: String,
+    @SerializedName("tipo_persona") val tipoPersona: String,
+    @SerializedName("tipo_firma") val tipoFirma: String,
+    val direccion: String,
+    val representante: String,
+    @SerializedName("mecanismo_firma") val mecanismoFirma: String
+)
+
+// Trámite tal como lo devuelve Xano (los textos opcionales pueden venir nulos)
+data class ProcedureResponse(
+    val id: Int,
+    @SerializedName("created_at") val createdAt: Long?,
+    val rut: String?,
+    @SerializedName("nombre_completo") val nombreCompleto: String?,
+    @SerializedName("tipo_persona") val tipoPersona: String?,
+    @SerializedName("tipo_firma") val tipoFirma: String?,
+    val estado: String?,
+    val direccion: String?,
+    val representante: String?,
+    @SerializedName("mecanismo_firma") val mecanismoFirma: String?,
+    // Columnas nuevas de la Fase 2 (pueden no venir si Xano aún no las tiene)
+    @SerializedName("codigo_verificacion") val codigoVerificacion: String? = null,
+    @SerializedName("updated_at") val updatedAt: Long? = null,
+    // Solo viene si el endpoint GET procedure incluye los documentos anidados (ver docs/xano-endpoints.md)
+    val documentos: List<DocumentoResponse>? = null
+)
+
+// Cuerpo que se envía a POST /documento
+data class DocumentoRequest(
+    @SerializedName("procedure_id") val procedureId: Int,
+    val nombre: String,
+    val uri: String,
+    // Opcionales (F2-T3): Xano los ignora si la tabla aún no tiene esas columnas
+    @SerializedName("mime_type") val mimeType: String? = null,
+    @SerializedName("tamano_bytes") val tamanoBytes: Long? = null,
+    val version: Int? = null
+)
+
+// Respuesta de POST documento/archivo: dónde quedó guardado el archivo en Xano
+data class ArchivoResponse(
+    val url: String?
+)
+
+// Documento tal como lo devuelve Xano
+data class DocumentoResponse(
+    val id: Int,
+    val nombre: String?,
+    val uri: String?,
+    @SerializedName("mime_type") val mimeType: String? = null,
+    @SerializedName("tamano_bytes") val tamanoBytes: Long? = null,
+    val version: Int? = null
 )
 
 // --- Fase 2: seguimiento del trámite (ver docs/xano-endpoints.md) ---

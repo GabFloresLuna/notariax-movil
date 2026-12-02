@@ -1,5 +1,6 @@
 package cl.duoc.myapplication.data.remote
 
+import cl.duoc.myapplication.model.ArchivoResponse
 import cl.duoc.myapplication.model.AuthResponse
 import cl.duoc.myapplication.model.ComentarioRequest
 import cl.duoc.myapplication.model.EventoResponse
@@ -16,7 +17,10 @@ import cl.duoc.myapplication.model.ProcedureResponse
 import cl.duoc.myapplication.model.RecoverRequest
 import cl.duoc.myapplication.model.RecoverResponse
 import cl.duoc.myapplication.model.SignupRequest
+import okhttp3.MultipartBody
 import retrofit2.http.Body
+import retrofit2.http.Multipart
+import retrofit2.http.Part
 import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.Path
@@ -51,6 +55,11 @@ interface ApiService {
 
     @POST("documento")
     suspend fun createDocumento(@Body request: DocumentoRequest): DocumentoResponse
+
+    // F2-T3: sube el archivo al almacenamiento de Xano (campo "archivo", multipart)
+    @Multipart
+    @POST("documento/archivo")
+    suspend fun subirArchivo(@Part archivo: MultipartBody.Part): ArchivoResponse
 
     // --- Fase 2 (F2-T2): cada acción valida la transición y registra un evento en el servidor ---
 

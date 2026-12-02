@@ -3,7 +3,9 @@ package cl.duoc.myapplication.data.repository
 import cl.duoc.myapplication.data.local.ProcedureDao
 import cl.duoc.myapplication.data.remote.ApiService
 import cl.duoc.myapplication.data.session.SessionManager
+import cl.duoc.myapplication.data.archivos.ArchivosRepository
 import cl.duoc.myapplication.domain.CodigoVerificacion
+import cl.duoc.myapplication.domain.ValidadorArchivos
 import cl.duoc.myapplication.model.ComentarioRequest
 import cl.duoc.myapplication.model.Documento
 import cl.duoc.myapplication.model.EventoTramite
@@ -15,6 +17,9 @@ import cl.duoc.myapplication.model.Procedure
 import cl.duoc.myapplication.model.ProcedureRequest
 import cl.duoc.myapplication.model.ProcedureResponse
 import cl.duoc.myapplication.model.TipoFirma
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.toRequestBody
 import retrofit2.HttpException
 import java.io.IOException
 
@@ -23,7 +28,9 @@ class ProcedureRepositoryImpl(
     // Dice si hay sesión abierta; el token lo agrega AuthInterceptor en cada petición
     private val sessionManager: SessionManager,
     // Copia local de los trámites para ver la última lista sin internet
-    private val procedureDao: ProcedureDao
+    private val procedureDao: ProcedureDao,
+    // Lee los archivos del teléfono para subirlos a Xano
+    private val archivos: ArchivosRepository
 ) : ProcedureRepository {
 
     override suspend fun createProcedure(
@@ -37,8 +44,12 @@ class ProcedureRepositoryImpl(
         mecanismoFirma: String
     ): Result<Procedure> {
         if (!sessionManager.haySesion()) return Result.failure(SesionExpiradaException())
+        ValidadorArchivos.validarCantidad(0, documentos.size)?.let { return Result.failure(IllegalArgumentException(it)) }
 
         return try {
+            // 0. Se suben los archivos antes de crear el trámite, para no dejarlo a medias si falla una subida
+            val subidos = documentos.map { subirOConservar(it) }
+
             // 1. Se crea el trámite (Xano lo asocia al usuario del token)
             val creado = api.createProcedure(
                 ProcedureRequest(
@@ -53,9 +64,12 @@ class ProcedureRepositoryImpl(
             )
 
             // 2. Cada documento adjunto se guarda asociado al trámite
-            for (documento in documentos) {
+            for (documento in subidos) {
                 api.createDocumento(
-                    DocumentoRequest(procedureId = creado.id, nombre = documento.nombre, uri = documento.uri)
+                    DocumentoRequest(
+                        procedureId = creado.id, nombre = documento.nombre, uri = documento.uri,
+                        mimeType = documento.mimeType, tamanoBytes = documento.tamanoBytes, version = documento.version
+                    )
                 )
             }
 
@@ -154,6 +168,22 @@ class ProcedureRepositoryImpl(
             else Result.failure(errorHttp(e))
         } catch (e: IOException) {
             Result.failure(SinConexionException())
+        }
+    }
+
+    /**
+     * Sube el archivo a Xano y devuelve el documento con la URL del servidor. Si el endpoint
+     * documento/archivo aún no existe (404), se guarda como antes: solo la uri del teléfono.
+     */
+    private suspend fun subirOConservar(documento: Documento): Documento {
+        val bytes = archivos.leerBytes(documento)
+        val tipo = (documento.mimeType ?: "application/octet-stream").toMediaTypeOrNull()
+        val parte = MultipartBody.Part.createFormData("archivo", documento.nombre, bytes.toRequestBody(tipo))
+        return try {
+            val url = api.subirArchivo(parte).url
+            if (url.isNullOrBlank()) documento else documento.copy(uri = url, tamanoBytes = documento.tamanoBytes ?: bytes.size.toLong())
+        } catch (e: HttpException) {
+            if (e.code() == 404) documento else throw e
         }
     }
 

@@ -31,7 +31,7 @@ object AppViewModelProvider {
         initializer { MainViewModel(contenedor().authRepository) }
         initializer { StatusViewModel(contenedor().procedureRepository) }
         initializer { OldStatusViewModel(contenedor().procedureRepository) }
-        initializer { NewProcedureViewModel(contenedor().procedureRepository) }
+        initializer { NewProcedureViewModel(contenedor().procedureRepository, contenedor().archivos) }
     }
 }
 

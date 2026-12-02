@@ -1,6 +1,8 @@
 package cl.duoc.myapplication.demo
 
 import android.content.Context
+import cl.duoc.myapplication.data.archivos.ArchivosAndroid
+import cl.duoc.myapplication.data.archivos.ArchivosRepository
 import cl.duoc.myapplication.data.preferences.DataStorePreferenciasApp
 import cl.duoc.myapplication.data.preferences.PreferenciasApp
 import cl.duoc.myapplication.data.repository.AuthRepository
@@ -15,6 +17,7 @@ class DemoAppContainer(context: Context) : AppContainer {
 
     override val sessionManager: SessionManager = sesionDemo
     override val authRepository: AuthRepository = DemoAuthRepository(sesionDemo)
-    override val procedureRepository: ProcedureRepository = DemoProcedureRepository(sesionDemo)
     override val preferenciasApp: PreferenciasApp = DataStorePreferenciasApp(context)
+    override val archivos: ArchivosRepository = ArchivosAndroid(context)
+    override val procedureRepository: ProcedureRepository = DemoProcedureRepository(sesionDemo, archivos = archivos)
 }

@@ -3,7 +3,7 @@ package cl.duoc.myapplication.viewmodel
 import app.cash.turbine.test
 import cl.duoc.myapplication.data.repository.AuthRepository
 import cl.duoc.myapplication.data.repository.FakeProcedureRepository
-import cl.duoc.myapplication.model.Documento
+import cl.duoc.myapplication.data.archivos.FakeArchivos
 import cl.duoc.myapplication.model.TipoFirma
 import io.mockk.coEvery
 import io.mockk.mockk
@@ -86,12 +86,12 @@ class EventosViewModelTest {
 
     @Test
     fun nuevoTramite_formularioValido_emiteIrAFirmarConElTipoDeFirma() = runTest {
-        val viewModel = NewProcedureViewModel(FakeProcedureRepository())
+        val viewModel = NewProcedureViewModel(FakeProcedureRepository(), FakeArchivos())
         viewModel.onRutChange("12345678-5")
         viewModel.onNombreChange("Ana")
         viewModel.onApellidoChange("Soto")
         viewModel.onTipoFirmaChange(TipoFirma.AVANZADA)
-        viewModel.onDocumentosSeleccionados(listOf(Documento(uri = "content://doc", nombre = "doc.pdf")))
+        viewModel.onArchivosElegidos(listOf("content://doc/doc.pdf"))
 
         viewModel.eventos.test {
             viewModel.onIniciarClick()
@@ -102,7 +102,7 @@ class EventosViewModelTest {
 
     @Test
     fun nuevoTramite_formularioInvalido_muestraErroresYNoNavega() = runTest {
-        val viewModel = NewProcedureViewModel(FakeProcedureRepository())
+        val viewModel = NewProcedureViewModel(FakeProcedureRepository(), FakeArchivos())
 
         viewModel.eventos.test {
             viewModel.onIniciarClick()

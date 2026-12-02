@@ -1,5 +1,6 @@
 package cl.duoc.myapplication.data.repository
 
+import cl.duoc.myapplication.data.archivos.FakeArchivos
 import cl.duoc.myapplication.data.local.FakeProcedureDao
 import cl.duoc.myapplication.data.remote.ApiService
 import cl.duoc.myapplication.data.session.FakeSessionManager
@@ -22,7 +23,7 @@ class ProcedureRepositoryImplTest {
     private val api = mockk<ApiService>()
     private val sesion = FakeSessionManager()
     private val dao = FakeProcedureDao()
-    private val repository = ProcedureRepositoryImpl(api, sesion, dao)
+    private val repository = ProcedureRepositoryImpl(api, sesion, dao, FakeArchivos())
 
     private fun respuesta(id: Int, estado: String = "APROBADO", documentos: List<DocumentoResponse>? = null) =
         ProcedureResponse(

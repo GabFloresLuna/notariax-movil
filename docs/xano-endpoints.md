@@ -231,3 +231,27 @@ Todos los `procedure` devueltos deben incluir los campos de siempre más `codigo
 | 21 | `ApiService.getFormatos` (asistente, Fase 3) |
 
 Pruebas: `ProcedureRepositorySeguimientoTest` (xano, con MockK) y `DemoCicloDeVidaTest` (demo).
+
+---
+
+# F2-T3 — Subida real de archivos · PENDIENTE DE CREAR EN XANO
+
+Reglas acordadas por el equipo (02-12-2026): **solo PDF, JPG y PNG; máximo 5 MB por archivo y 3 por trámite**. La app ya las valida antes de enviar (`domain/ValidadorArchivos.kt`) y comprime las fotos de la cámara (lado mayor 2048 px, JPEG 80 %). El servidor debe validar lo mismo.
+⚠️ Límites del plan gratuito de Xano para archivos: **no verificados**. Si son menores, bajar `MAX_BYTES` / `MAX_POR_TRAMITE` en `ValidadorArchivos` y la precondición de abajo.
+
+**Tabla `documento`** — agregar columnas opcionales: `mime_type` (text), `tamano_bytes` (integer), `version` (integer, por defecto 1). `uri` pasa a guardar la URL del archivo en Xano.
+
+| # | Método | Ruta | Auth | Body | Responde |
+|---|---|---|---|---|---|
+| 22 | POST | documento/archivo | 🔒 | multipart, campo `archivo` (tipo *file resource*) | `{ "url": "https://…/vault/…" }` |
+
+Function stack:
+1. Authentication activa. Input `archivo` de tipo **file resource**.
+2. `Precondition`: `$input.archivo.mime` está en `application/pdf`, `image/jpeg`, `image/png` → si no, 400 "Solo se aceptan PDF, JPG y PNG".
+3. `Precondition`: `$input.archivo.size <= 5242880` → si no, 400 "El archivo supera los 5 MB".
+4. `Create Attachment` / `Create File Resource` (almacenamiento de Xano) con el archivo → variable `guardado`.
+5. Response: `{ "url": guardado.url }` (o `guardado.path` armado con la URL del vault).
+
+**Cómo lo usa la app (`ProcedureRepositoryImpl.createProcedure`):** primero sube cada archivo (si falla una subida, no se crea el trámite a medias), luego `POST procedure` y después `POST documento` con `uri = url`, `mime_type`, `tamano_bytes` y `version`. **Si este endpoint aún no existe (404), la app guarda la uri local como antes**, así que nada se rompe mientras el equipo lo crea. En `POST documento` conviene validar también que el trámite no tenga ya 3 documentos.
+
+**Prueba de aceptación (cuando exista):** crear un trámite con un PDF desde el teléfono A (cliente) y abrirlo desde el teléfono B con la cuenta de notario: el documento se debe ver (visor F2-T4), porque la URL es del servidor y no del teléfono A.

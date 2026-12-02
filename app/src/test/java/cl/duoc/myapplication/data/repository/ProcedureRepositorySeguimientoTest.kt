@@ -1,9 +1,13 @@
 package cl.duoc.myapplication.data.repository
 
+import cl.duoc.myapplication.data.archivos.FakeArchivos
 import cl.duoc.myapplication.data.local.FakeProcedureDao
 import cl.duoc.myapplication.data.remote.ApiService
 import cl.duoc.myapplication.data.session.FakeSessionManager
+import cl.duoc.myapplication.model.ArchivoResponse
 import cl.duoc.myapplication.model.ComentarioRequest
+import cl.duoc.myapplication.model.Documento
+import cl.duoc.myapplication.model.DocumentoResponse
 import cl.duoc.myapplication.model.EventoResponse
 import cl.duoc.myapplication.model.ProcedureResponse
 import cl.duoc.myapplication.model.ProcedureStatus
@@ -29,7 +33,7 @@ class ProcedureRepositorySeguimientoTest {
     private val api = mockk<ApiService>()
     private val sesion = FakeSessionManager().apply { token = "abc" }
     private val dao = FakeProcedureDao()
-    private val repository = ProcedureRepositoryImpl(api, sesion, dao)
+    private val repository = ProcedureRepositoryImpl(api, sesion, dao, FakeArchivos())
 
     private fun errorHttp(codigo: Int) = HttpException(Response.error<Any>(codigo, "{}".toResponseBody(null)))
 
@@ -124,5 +128,50 @@ class ProcedureRepositorySeguimientoTest {
         assertFalse(repository.verificar("NX-ZZZZZZ").getOrThrow().valido)
         assertTrue(repository.verificar("123").isFailure)
         coVerify(exactly = 1) { api.verificar(any()) }
+    }
+
+    // --- F2-T3: subida de archivos ---
+
+    @Test
+    fun crearTramite_subeLosArchivosYGuardaLaUrlDelServidor() = runBlocking {
+        coEvery { api.subirArchivo(any()) } returns ArchivoResponse("https://xano.test/vault/hoja.pdf")
+        coEvery { api.createProcedure(any()) } returns respuesta(9, "ENVIADO")
+        coEvery { api.createDocumento(any()) } returns DocumentoResponse(1, "hoja.pdf", "https://xano.test/vault/hoja.pdf")
+        coEvery { api.getProcedure(9) } returns respuesta(9, "ENVIADO")
+        coEvery { api.getDocumentos(9) } returns emptyList()
+
+        repository.createProcedure(
+            "11111111-1", "Demo", "Persona natural", TipoFirma.SIMPLE,
+            documentos = listOf(Documento("content://hoja", "hoja.pdf", "application/pdf", 10))
+        ).getOrThrow()
+
+        coVerify { api.createDocumento(match { it.uri == "https://xano.test/vault/hoja.pdf" && it.mimeType == "application/pdf" }) }
+    }
+
+    @Test
+    fun crearTramite_siXanoAunNoTieneElEndpointDeArchivos_guardaLaUriComoAntes() = runBlocking {
+        coEvery { api.subirArchivo(any()) } throws errorHttp(404)
+        coEvery { api.createProcedure(any()) } returns respuesta(9, "ENVIADO")
+        coEvery { api.createDocumento(any()) } returns DocumentoResponse(1, "hoja.pdf", "content://hoja")
+        coEvery { api.getProcedure(9) } returns respuesta(9, "ENVIADO")
+        coEvery { api.getDocumentos(9) } returns emptyList()
+
+        val resultado = repository.createProcedure(
+            "11111111-1", "Demo", "Persona natural", TipoFirma.SIMPLE,
+            documentos = listOf(Documento("content://hoja", "hoja.pdf", "application/pdf", 10))
+        )
+
+        assertTrue(resultado.isSuccess)
+        coVerify { api.createDocumento(match { it.uri == "content://hoja" }) }
+    }
+
+    @Test
+    fun crearTramite_conMasDe3Documentos_noLlamaAlServidor() = runBlocking {
+        val documentos = (1..4).map { Documento("content://$it", "$it.pdf") }
+
+        val resultado = repository.createProcedure("11111111-1", "Demo", "Persona natural", TipoFirma.SIMPLE, documentos = documentos)
+
+        assertEquals("Puedes adjuntar hasta 3 documentos por trámite", resultado.exceptionOrNull()?.message)
+        coVerify(exactly = 0) { api.createProcedure(any()) }
     }
 }
