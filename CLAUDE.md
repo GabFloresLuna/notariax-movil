@@ -13,7 +13,8 @@ App Android (Kotlin + Jetpack Compose + Material 3, MVVM) que es un **MVP acadé
 4. **Todo lo externo se simula** (e-token, firma avanzada, certificados, biometría, pagos, videollamada) con el aviso visible `SimulationBanner`: "Simulación — MVP académico". No se captura ni guarda biometría.
 5. **No romper el backend Xano existente** (`auth/*`, `procedure`, `documento`): lo nuevo se agrega y se documenta en `docs/xano-endpoints.md`.
 6. Si una tarea tiene una decisión marcada con ❓ en el plan, **parar y preguntar al equipo**; no inventar.
-7. Dependencias nuevas solo vía `gradle/libs.versions.toml`, justificando en el commit qué aportan.
+7. **Autoría de los commits: solo `danielrangelksh <da.rangel@duocuc.cl>`.** Hacer los commits con esa identidad (`git -c user.name="danielrangelksh" -c user.email="da.rangel@duocuc.cl" commit ...`). Prohibido poner a Claude como autor, committer o coautor: nada de `Co-Authored-By`, `Claude-Session` ni otras líneas de atribución en los mensajes. Antes de dar el aviso de push, verificar con `git log origin/rangel..HEAD --format='%an <%ae> | %cn'` y `git log origin/rangel..HEAD --format=%B | grep -i 'co-authored\|claude-session'` (debe salir vacío).
+8. Dependencias nuevas solo vía `gradle/libs.versions.toml`, justificando en el commit qué aportan.
 
 ## Comandos
 
