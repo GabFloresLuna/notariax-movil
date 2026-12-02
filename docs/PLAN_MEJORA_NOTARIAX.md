@@ -202,7 +202,7 @@ Cada uno con 3–6 campos (`CampoFormato`) y su tipo de firma permitido.
   *Por qué:* la presentación al cliente **nunca** debe fallar por el límite de peticiones o por internet.
   *Aceptación:* `./gradlew assembleDemoDebug` instala una app que funciona en modo avión con todos los flujos.
 
-- [ ] **F0-T6 · Estado con `StateFlow`.** Migrar ViewModels de `mutableStateOf` a `MutableStateFlow` + `collectAsStateWithLifecycle()`; eventos de una sola vez (navegar, snackbar) por `Channel`/`SharedFlow` en vez de banderas `isSuccess`/`listoParaFirmar`.
+- [x] **F0-T6 · Estado con `StateFlow`.** Migrar ViewModels de `mutableStateOf` a `MutableStateFlow` + `collectAsStateWithLifecycle()`; eventos de una sola vez (navegar, snackbar) por `Channel`/`SharedFlow` en vez de banderas `isSuccess`/`listoParaFirmar`.
   *Aceptación:* rotar la pantalla no duplica navegaciones ni pierde el formulario.
 
 - [ ] **F0-T7 · Navegación tipada.** Migrar rutas `String` a rutas `@Serializable` (Navigation Compose type-safe) para pasar `procedureId` al detalle. Agregar *nested graphs*: `authGraph`, `clienteGraph`, `notarioGraph`, `nuevoTramiteGraph` (con ViewModel compartido del graph, reemplazando el `getBackStackEntry(Routes.NEW_PROCEDURE)` actual).
