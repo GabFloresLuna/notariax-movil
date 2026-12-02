@@ -188,7 +188,7 @@ Cada uno con 3–6 campos (`CampoFormato`) y su tipo de firma permitido.
 - [x] **F0-T1 · Ordenar dependencias.** Mover todas las dependencias sueltas al catálogo `libs.versions.toml`; alinear `lifecycle-viewmodel-compose` con `lifecycleRuntimeKtx`; agregar `kotlinx-coroutines-test`, `turbine` (tests de Flow), OkHttp + `logging-interceptor`.
   *Aceptación:* `build.gradle.kts` no tiene strings de versión; compila y pasan los tests.
 
-- [ ] **F0-T2 · Inyección de dependencias.** Introducir **Hilt** (recomendado; si el curso no lo permite ❓, usar un `AppContainer` manual en una clase `NotariaXApp : Application`). Eliminar los `= AppDatabase.instancia!!` y `= ProcedureRepositoryImpl()` como valores por defecto. Los ViewModels reciben repositorios por constructor.
+- [x] **F0-T2 · Inyección de dependencias.** Introducir **Hilt** (recomendado; si el curso no lo permite ❓, usar un `AppContainer` manual en una clase `NotariaXApp : Application`). Eliminar los `= AppDatabase.instancia!!` y `= ProcedureRepositoryImpl()` como valores por defecto. Los ViewModels reciben repositorios por constructor.
   *Archivos:* `MainActivity.kt`, nueva `NotariaXApp.kt`, `di/*`, todos los ViewModels y repositorios, `AndroidManifest.xml` (`android:name`).
   *Aceptación:* ningún `!!` sobre la base de datos; tests de ViewModel siguen pasando con fakes.
 
