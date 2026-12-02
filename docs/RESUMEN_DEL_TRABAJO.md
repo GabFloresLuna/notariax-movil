@@ -1,0 +1,78 @@
+# Resumen del trabajo realizado (sin tecnicismos)
+
+Este documento explica, en palabras simples, qué se ha hecho en la aplicación NotariaX Móvil y por qué. No hace falta saber programar para entenderlo.
+
+---
+
+## ¿Qué es esta aplicación?
+
+Es una aplicación para celulares Android que permite hacer trámites notariales desde el teléfono: subir documentos, firmarlos y seguir en qué etapa va cada trámite. Nació como un proyecto académico (Duoc UC), pero el objetivo es dejarla lo bastante sólida y atractiva como para **ofrecérsela a la notaría NotariaX**.
+
+> Importante: todo es una **simulación**. Los datos son inventados (nombres, RUT, correos) y las firmas, verificaciones y notificaciones no son reales. La app lo deja claro con un aviso visible: "Simulación — MVP académico".
+
+## ¿De dónde partimos?
+
+La app ya permitía iniciar sesión, registrarse, ingresar un trámite con documentos y foto, firmar y ver la lista de trámites. Pero tenía dos problemas grandes:
+
+1. **Le faltaba lo que pide el caso de la notaría:** un notario que revise los trámites, los devuelva con observaciones o los apruebe, y un historial de cada cambio.
+2. **Se veía como una app genérica** (colores morados por defecto) y por dentro era frágil: se caía con muchos trámites, no funcionaba sin internet y sería difícil seguir creciendo.
+
+Por eso se armó un **plan de mejora de 8 fases**. Se trabaja en orden, fase por fase.
+
+---
+
+## Fase 0 — Reforzar los cimientos (terminada)
+
+Antes de agregar cosas nuevas, se ordenó el interior de la app para que no se rompa al crecer. Lo que se ve desde afuera es poco, pero es lo que hace que la app sea confiable:
+
+- **Orden interno:** se definió cómo se organizan y conectan las partes de la app, para que cada una haga una sola cosa. Es como ordenar los cajones de una oficina antes de contratar más gente.
+- **Seguridad de la sesión:** ahora, si el servidor deja de reconocer al usuario (por ejemplo, la sesión venció), la app avisa con un mensaje y lo lleva a iniciar sesión de nuevo, en vez de fallar sin explicación.
+- **Funciona mejor sin internet:** la app guarda en el teléfono la última lista de trámites. Si no hay conexión, se muestra esa lista con un aviso ("Sin conexión: mostrando la última lista guardada"). Además, ahora pide los datos de una sola vez en lugar de uno por uno, lo que evitaba fallos cuando había muchos trámites.
+- **Dos versiones de la app:**
+  - **"xano":** la versión real, conectada al servidor.
+  - **"demo":** funciona sola, sin internet, con 15 trámites de ejemplo en todos los estados. Sirve para mostrar la app en una presentación sin depender de nada externo. Se puede instalar junto a la otra.
+- **Pantallas más estables:** se reorganizó cómo cada pantalla guarda su información y avisa de lo que ocurre (por ejemplo, "el inicio de sesión fue exitoso, pasa al menú"). Esto evita errores raros al girar el teléfono.
+- **Navegación ordenada:** se reorganizó cómo se pasa de una pantalla a otra, agrupándolas por tema (inicio de sesión, cliente, nuevo trámite). Así será simple agregar las pantallas del notario más adelante.
+
+## Fase 1 — Darle identidad visual NotariaX (en curso)
+
+El objetivo es que la app se vea profesional y reconocible como de NotariaX: **negro y dorado**, con un estilo sobrio y elegante.
+
+- **Colores y estilo (hecho):** se creó la paleta de la marca (fondo negro, dorado, crema), con una versión oscura (la principal) y una clara. Se comprobó que los textos se lean bien sobre cada color, para que sea accesible a más personas. Los estados de un trámite (pendiente, en revisión, aprobado, rechazado...) tienen cada uno su color.
+- **Piezas visuales reutilizables (hecho):** se construyó un "kit" de elementos con el mismo estilo: botones dorados, campos de texto, tarjetas, etiquetas de estado, barra superior, pantallas de "no hay nada aquí" y de error, animación de carga, indicador de pasos, línea de tiempo de un trámite, aviso de simulación y ventanas de confirmación. Las pantallas actuales ya se ven con este estilo sin haberlas rehecho.
+- **Pantalla de inicio y bienvenida (escrita, falta comprobar):** al abrir la app aparece el logo dorado sobre fondo negro. La primera vez que se usa, se muestran tres pantallas de bienvenida que explican cómo funciona: *adjunta o elige un formato → firma con el nivel que necesitas → sigue tu trámite y verifica con código*. Se puede saltar, y no vuelve a aparecer.
+- **Pendiente en esta fase:** definir el nombre visible de la app e el ícono (requiere una decisión del dueño del proyecto) y agregar pequeñas animaciones agradables.
+- **Detalle pendiente:** las tipografías de la marca (Playfair Display y Montserrat) aún no están; por ahora se usan letras equivalentes del sistema. Hay que agregar los archivos de las fuentes.
+
+---
+
+## ¿Qué viene después?
+
+| Fase | De qué trata |
+|---|---|
+| 2 | El ciclo de vida completo de un trámite: borrador, firmado, enviado, en revisión, observado, aprobado, rechazado, cancelado, con historial de cada cambio |
+| 3 | Mejor experiencia para el cliente (persona o empresa): inicio útil, detalle de cada trámite, formatos predefinidos |
+| 4 | Firmas simuladas pero creíbles: simple, avanzada y notariada |
+| 5 | La experiencia del notario y del administrador: revisar, aprobar, devolver con observaciones |
+| 6 | Funciones que ayudan a vender: verificador de documentos con código o QR, notificaciones simuladas |
+| 7 | Calidad, seguridad y rendimiento |
+| 8 | Pruebas, documentación y entrega final |
+
+## ¿Cómo se trabaja?
+
+- Se avanza **tarea por tarea**, y cada tarea se da por terminada solo cuando el dueño del proyecto confirma que la app compila y las pruebas automáticas pasan.
+- Cada cambio queda registrado como un paso pequeño en el historial del proyecto, con un mensaje en español que explica qué se hizo y a nombre del dueño del repositorio.
+- El asistente que ayuda a programar **nunca sube los cambios** al repositorio compartido: eso lo hace siempre el dueño, con su propia cuenta. El asistente solo avisa cuándo es un buen momento para hacerlo.
+
+## Cómo ver la app funcionando
+
+La forma más simple es instalar la versión **demo** en un celular o emulador y entrar con el usuario de ejemplo `cliente.demo@notariax.test` (clave `demo1234`). No necesita internet. Todos los datos que se ven son inventados.
+
+---
+
+## Estado al 02-12-2026
+
+- ✅ Fase 0 completa.
+- 🟡 Fase 1: tema y piezas visuales terminados y comprobados; inicio y bienvenida escritos, pendientes de comprobar.
+- ⏳ Fases 2 a 8: por hacer.
+- Detalle técnico y reglas de trabajo para quien continúe: ver `docs/CONTINUAR_TRABAJO.md`. El plan completo está en `docs/PLAN_MEJORA_NOTARIAX.md`.
