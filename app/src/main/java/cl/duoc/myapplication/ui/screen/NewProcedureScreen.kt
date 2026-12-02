@@ -41,6 +41,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
+import cl.duoc.myapplication.di.AppViewModelProvider
 import cl.duoc.myapplication.model.Documento
 import cl.duoc.myapplication.model.TipoFirma
 import cl.duoc.myapplication.model.TipoPersona
@@ -54,7 +55,7 @@ import java.io.File
 
 @Composable
 fun NewProcedureScreen(
-    viewModel: NewProcedureViewModel = viewModel(),
+    viewModel: NewProcedureViewModel = viewModel(factory = AppViewModelProvider.Factory),
     onNavigateBack: () -> Unit,
     onNavigateToSignature: (String) -> Unit,
     modifier: Modifier = Modifier

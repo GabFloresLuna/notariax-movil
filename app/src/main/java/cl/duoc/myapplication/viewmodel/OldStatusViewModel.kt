@@ -6,13 +6,12 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cl.duoc.myapplication.data.repository.ProcedureRepository
-import cl.duoc.myapplication.data.repository.ProcedureRepositoryImpl
 import cl.duoc.myapplication.model.HistoryUiState
 import cl.duoc.myapplication.model.ProcedureStatus
 import kotlinx.coroutines.launch
 
 class OldStatusViewModel(
-    private val repository: ProcedureRepository = ProcedureRepositoryImpl()
+    private val repository: ProcedureRepository
 ) : ViewModel() {
 
     var uiState by mutableStateOf(HistoryUiState())

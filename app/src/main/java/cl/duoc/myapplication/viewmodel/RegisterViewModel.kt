@@ -6,13 +6,12 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cl.duoc.myapplication.data.repository.AuthRepository
-import cl.duoc.myapplication.data.repository.AuthRepositoryImpl
 import cl.duoc.myapplication.model.UserUiState
 import cl.duoc.myapplication.validation.Validators
 import kotlinx.coroutines.launch
 
 class RegisterViewModel(
-    private val repository: AuthRepository = AuthRepositoryImpl()
+    private val repository: AuthRepository
 ) : ViewModel() {
 
     var uiState by mutableStateOf(UserUiState())

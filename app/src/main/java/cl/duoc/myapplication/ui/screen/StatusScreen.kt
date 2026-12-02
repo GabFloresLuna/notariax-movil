@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import cl.duoc.myapplication.di.AppViewModelProvider
 import cl.duoc.myapplication.ui.components.AppHeader
 import cl.duoc.myapplication.ui.components.ButtonType
 import cl.duoc.myapplication.ui.components.CustomButton
@@ -26,7 +27,7 @@ import cl.duoc.myapplication.viewmodel.StatusViewModel
 
 @Composable
 fun StatusScreen(
-    viewModel: StatusViewModel = viewModel(),
+    viewModel: StatusViewModel = viewModel(factory = AppViewModelProvider.Factory),
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {

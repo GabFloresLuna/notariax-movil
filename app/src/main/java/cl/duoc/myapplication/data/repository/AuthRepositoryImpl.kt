@@ -1,10 +1,8 @@
 package cl.duoc.myapplication.data.repository
 
-import cl.duoc.myapplication.data.local.AppDatabase
 import cl.duoc.myapplication.data.local.UsuarioDao
 import cl.duoc.myapplication.data.local.UsuarioEntity
 import cl.duoc.myapplication.data.remote.ApiService
-import cl.duoc.myapplication.data.remote.RetrofitInstance
 import cl.duoc.myapplication.model.ApiError
 import cl.duoc.myapplication.model.LoginRequest
 import cl.duoc.myapplication.model.RecoverRequest
@@ -15,15 +13,14 @@ import retrofit2.HttpException
 import java.io.IOException
 
 class AuthRepositoryImpl(
-    private val api: ApiService = RetrofitInstance.api,
+    private val api: ApiService,
     // Room solo guarda quién tiene la sesión abierta y su token
-    private val usuarioDao: UsuarioDao = AppDatabase.instancia!!.usuarioDao()
+    private val usuarioDao: UsuarioDao
 ) : AuthRepository {
 
-    companion object {
-        // Xano gratis permite pocas peticiones, así que el token se valida una sola vez por sesión
-        private var tokenValidado = false
-    }
+    // Xano gratis permite pocas peticiones, así que el token se valida una sola vez por sesión.
+    // El AppContainer crea un único repositorio, por eso basta una variable de instancia.
+    private var tokenValidado = false
 
     override suspend fun login(correo: String, password: String): Result<Unit> {
         return try {

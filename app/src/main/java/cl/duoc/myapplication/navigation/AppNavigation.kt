@@ -8,6 +8,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import cl.duoc.myapplication.di.AppViewModelProvider
 import cl.duoc.myapplication.model.TipoFirma
 import cl.duoc.myapplication.ui.screen.AdvancedSignatureScreen
 import cl.duoc.myapplication.ui.screen.ForgotPasswordScreen
@@ -136,7 +137,8 @@ fun appNavigation() {
             val procedureViewModel: NewProcedureViewModel = viewModel(
                 viewModelStoreOwner = remember(backStackEntry) {
                     navController.getBackStackEntry(Routes.NEW_PROCEDURE)
-                }
+                },
+                factory = AppViewModelProvider.Factory
             )
             SimpleSignatureScreen(
                 procedureViewModel = procedureViewModel,
@@ -149,7 +151,8 @@ fun appNavigation() {
             val procedureViewModel: NewProcedureViewModel = viewModel(
                 viewModelStoreOwner = remember(backStackEntry) {
                     navController.getBackStackEntry(Routes.NEW_PROCEDURE)
-                }
+                },
+                factory = AppViewModelProvider.Factory
             )
             AdvancedSignatureScreen(
                 procedureViewModel = procedureViewModel,

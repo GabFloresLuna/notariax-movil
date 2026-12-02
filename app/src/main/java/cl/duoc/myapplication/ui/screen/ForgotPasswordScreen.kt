@@ -7,6 +7,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import cl.duoc.myapplication.di.AppViewModelProvider
 import cl.duoc.myapplication.ui.components.AppHeader
 import cl.duoc.myapplication.ui.components.CustomButton
 import cl.duoc.myapplication.ui.components.ButtonType
@@ -14,7 +15,7 @@ import cl.duoc.myapplication.viewmodel.ForgotPasswordViewModel
 
 @Composable
 fun ForgotPasswordScreen(
-    viewModel: ForgotPasswordViewModel = viewModel(),
+    viewModel: ForgotPasswordViewModel = viewModel(factory = AppViewModelProvider.Factory),
     onBackClick: () -> Unit
 ) {
     val uiState = viewModel.uiState

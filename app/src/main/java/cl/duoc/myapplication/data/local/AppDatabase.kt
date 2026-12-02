@@ -11,22 +11,17 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun usuarioDao(): UsuarioDao
 
     companion object {
-        // Se crea una sola vez en MainActivity y la usa toda la app
-        var instancia: AppDatabase? = null
-            private set
+        const val NOMBRE = "notariax_db"
 
-        fun getDatabase(context: Context): AppDatabase {
-            if (instancia == null) {
-                instancia = Room.databaseBuilder(
-                    context.applicationContext,
-                    AppDatabase::class.java,
-                    "notariax_db"
-                )
-                    // La tabla solo guarda la sesión, así que al subir de versión se recrea
-                    .fallbackToDestructiveMigration()
-                    .build()
-            }
-            return instancia!!
-        }
+        // La crea una sola vez el AppContainer (ver di/AppContainer.kt); nadie más la instancia
+        fun crear(context: Context): AppDatabase =
+            Room.databaseBuilder(
+                context.applicationContext,
+                AppDatabase::class.java,
+                NOMBRE
+            )
+                // La tabla solo guarda la sesión, así que al subir de versión se recrea
+                .fallbackToDestructiveMigration()
+                .build()
     }
 }

@@ -21,6 +21,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.lifecycle.viewmodel.compose.viewModel
+import cl.duoc.myapplication.di.AppViewModelProvider
 import cl.duoc.myapplication.ui.components.AppHeader
 import cl.duoc.myapplication.ui.components.ButtonType
 import cl.duoc.myapplication.ui.components.CustomButton
@@ -30,7 +31,7 @@ import cl.duoc.myapplication.R
 
 @Composable
 fun LoginScreen(
-    viewModel: LoginViewModel = viewModel(),
+    viewModel: LoginViewModel = viewModel(factory = AppViewModelProvider.Factory),
     onBackClick: () -> Unit = {},
     onNavigateToRegisterScreen: () -> Unit = {},
     onNavigateToForgotPassword: () -> Unit = {},

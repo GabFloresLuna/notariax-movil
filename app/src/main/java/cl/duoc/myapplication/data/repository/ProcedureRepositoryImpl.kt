@@ -1,9 +1,7 @@
 package cl.duoc.myapplication.data.repository
 
-import cl.duoc.myapplication.data.local.AppDatabase
 import cl.duoc.myapplication.data.local.UsuarioDao
 import cl.duoc.myapplication.data.remote.ApiService
-import cl.duoc.myapplication.data.remote.RetrofitInstance
 import cl.duoc.myapplication.model.Documento
 import cl.duoc.myapplication.model.DocumentoRequest
 import cl.duoc.myapplication.model.Procedure
@@ -17,9 +15,9 @@ import java.util.Date
 import java.util.Locale
 
 class ProcedureRepositoryImpl(
-    private val api: ApiService = RetrofitInstance.api,
+    private val api: ApiService,
     // Del usuario con sesión abierta sacamos el token para llamar a Xano
-    private val usuarioDao: UsuarioDao = AppDatabase.instancia!!.usuarioDao()
+    private val usuarioDao: UsuarioDao
 ) : ProcedureRepository {
 
     private val mensajeSesion = "Tu sesión expiró, inicia sesión nuevamente"

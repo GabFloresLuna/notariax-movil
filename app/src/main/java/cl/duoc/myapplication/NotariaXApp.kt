@@ -1,0 +1,21 @@
+package cl.duoc.myapplication
+
+import android.app.Application
+import cl.duoc.myapplication.di.AppContainer
+import cl.duoc.myapplication.di.DefaultAppContainer
+
+/**
+ * Clase Application de la app (declarada en el AndroidManifest).
+ * Crea el contenedor de dependencias una sola vez, al iniciar el proceso,
+ * antes que cualquier Activity o ViewModel.
+ */
+class NotariaXApp : Application() {
+
+    lateinit var container: AppContainer
+        private set
+
+    override fun onCreate() {
+        super.onCreate()
+        container = DefaultAppContainer(this)
+    }
+}

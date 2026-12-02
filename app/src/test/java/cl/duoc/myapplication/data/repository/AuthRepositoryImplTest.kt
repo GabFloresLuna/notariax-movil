@@ -34,7 +34,7 @@ class AuthRepositoryImplTest {
 
     @Before
     fun reiniciarSesion() = runBlocking {
-        // tokenValidado es estático: logout() lo deja en false antes de cada prueba
+        // tokenValidado es de instancia: logout() lo deja en false antes de cada prueba
         coEvery { usuarioDao.cerrarSesion() } returns Unit
         repository.logout()
     }

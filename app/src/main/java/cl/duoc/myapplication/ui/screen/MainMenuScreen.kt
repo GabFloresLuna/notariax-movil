@@ -19,6 +19,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.lifecycle.viewmodel.compose.viewModel
+import cl.duoc.myapplication.di.AppViewModelProvider
 import cl.duoc.myapplication.ui.components.ButtonType
 import cl.duoc.myapplication.ui.components.CustomButton
 import cl.duoc.myapplication.viewmodel.MainViewModel
@@ -34,7 +35,7 @@ import androidx.compose.runtime.setValue
 
 @Composable
 fun mainMenuScreen (
-    viewModel: MainViewModel = viewModel(),
+    viewModel: MainViewModel = viewModel(factory = AppViewModelProvider.Factory),
     onNavigateToLoginScreen: () -> Unit = {},
     onNavigateToNewProcedureScreen: () -> Unit = {},
     onNavigateToStatusScreen: () -> Unit = {},

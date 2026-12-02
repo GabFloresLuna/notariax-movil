@@ -1,0 +1,36 @@
+package cl.duoc.myapplication.di
+
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
+import androidx.lifecycle.viewmodel.CreationExtras
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import cl.duoc.myapplication.NotariaXApp
+import cl.duoc.myapplication.viewmodel.ForgotPasswordViewModel
+import cl.duoc.myapplication.viewmodel.LoginViewModel
+import cl.duoc.myapplication.viewmodel.MainViewModel
+import cl.duoc.myapplication.viewmodel.NewProcedureViewModel
+import cl.duoc.myapplication.viewmodel.OldStatusViewModel
+import cl.duoc.myapplication.viewmodel.RegisterViewModel
+import cl.duoc.myapplication.viewmodel.StatusViewModel
+
+/**
+ * Fábrica de ViewModels: les entrega los repositorios del AppContainer por constructor.
+ * Uso en una pantalla: `viewModel(factory = AppViewModelProvider.Factory)`.
+ * SimpleSignatureViewModel y AdvancedSignatureViewModel no tienen dependencias y usan `viewModel()`.
+ */
+object AppViewModelProvider {
+
+    val Factory = viewModelFactory {
+        initializer { LoginViewModel(contenedor().authRepository) }
+        initializer { RegisterViewModel(contenedor().authRepository) }
+        initializer { ForgotPasswordViewModel(contenedor().authRepository) }
+        initializer { MainViewModel(contenedor().authRepository) }
+        initializer { StatusViewModel(contenedor().procedureRepository) }
+        initializer { OldStatusViewModel(contenedor().procedureRepository) }
+        initializer { NewProcedureViewModel(contenedor().procedureRepository) }
+    }
+}
+
+// Saca el contenedor de la clase Application que Android entrega al crear el ViewModel
+private fun CreationExtras.contenedor(): AppContainer =
+    (this[APPLICATION_KEY] as NotariaXApp).container

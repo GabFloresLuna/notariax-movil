@@ -6,7 +6,6 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cl.duoc.myapplication.data.repository.ProcedureRepository
-import cl.duoc.myapplication.data.repository.ProcedureRepositoryImpl
 import cl.duoc.myapplication.model.Documento
 import cl.duoc.myapplication.model.ProcedureUiState
 import cl.duoc.myapplication.model.TipoPersona
@@ -14,7 +13,7 @@ import cl.duoc.myapplication.validation.Validators
 import kotlinx.coroutines.launch
 
 class NewProcedureViewModel(
-    private val repository: ProcedureRepository = ProcedureRepositoryImpl()
+    private val repository: ProcedureRepository
 ) : ViewModel() {
 
     var uiState by mutableStateOf(ProcedureUiState())
