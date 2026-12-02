@@ -2,6 +2,7 @@ package cl.duoc.myapplication.data.repository
 
 import cl.duoc.myapplication.model.Documento
 import cl.duoc.myapplication.model.Procedure
+import cl.duoc.myapplication.model.TipoFirma
 
 /** Repositorio falso para las pruebas de ViewModels: devuelve lo que se le configure. */
 class FakeProcedureRepository(
@@ -13,7 +14,7 @@ class FakeProcedureRepository(
         rut: String,
         nombreCompleto: String,
         tipoPersona: String,
-        tipoFirma: String,
+        tipoFirma: TipoFirma,
         direccion: String,
         representante: String,
         documentos: List<Documento>,

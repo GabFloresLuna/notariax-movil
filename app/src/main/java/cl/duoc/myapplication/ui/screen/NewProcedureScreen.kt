@@ -59,7 +59,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 fun NewProcedureScreen(
     viewModel: NewProcedureViewModel = viewModel(factory = AppViewModelProvider.Factory),
     onNavigateBack: () -> Unit,
-    onNavigateToSignature: (String) -> Unit,
+    onNavigateToSignature: (TipoFirma) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val state = viewModel.uiState.collectAsStateWithLifecycle().value
@@ -264,9 +264,9 @@ fun NewProcedureScreen(
             )
 
             CustomRadioGroup(
-                options = listOf(TipoFirma.SIMPLE, TipoFirma.AVANZADA),
-                selectedOption = state.tipoFirma,
-                onOptionSelected = { viewModel.onTipoFirmaChange(it) }
+                options = TipoFirma.entries.map { it.etiqueta },
+                selectedOption = state.tipoFirma.etiqueta,
+                onOptionSelected = { viewModel.onTipoFirmaChange(TipoFirma.desdeTexto(it)) }
             )
 
             Spacer(modifier = Modifier.height(12.dp))

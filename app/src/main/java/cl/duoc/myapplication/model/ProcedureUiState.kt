@@ -9,14 +9,6 @@ object TipoPersona {
 }
 
 /**
- * Opciones del tipo de firma del trámite.
- */
-object TipoFirma {
-    const val SIMPLE = "Simple"
-    const val AVANZADA = "Avanzada"
-}
-
-/**
  * Mecanismos de firma. La firma simple es manuscrita digital;
  * los de la firma avanzada se simulan en este MVP.
  */
@@ -64,7 +56,7 @@ data class ProcedureUiState(
     val razonSocial: String = "",
     val direccion: String = "",
     val representante: String = "",
-    val tipoFirma: String = TipoFirma.SIMPLE, // Valor por defecto
+    val tipoFirma: TipoFirma = TipoFirma.SIMPLE, // Valor por defecto
     val documentos: List<Documento> = emptyList(),
 
     // --- Manejo de errores (Validaciones) ---

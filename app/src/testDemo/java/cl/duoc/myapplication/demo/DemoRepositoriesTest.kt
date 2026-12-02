@@ -1,6 +1,7 @@
 package cl.duoc.myapplication.demo
 
 import cl.duoc.myapplication.model.ProcedureStatus
+import cl.duoc.myapplication.model.TipoFirma
 import cl.duoc.myapplication.validation.Validators
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -55,20 +56,20 @@ class DemoRepositoriesTest {
     }
 
     @Test
-    fun crearTramite_quedaPrimeroYPendiente() = runBlocking {
+    fun crearTramite_quedaPrimeroYEnviado() = runBlocking {
         auth.login("cliente.demo@notariax.test", DemoData.PASSWORD_DEMO)
         val antes = tramites.getProcedures().getOrNull()!!.size
 
         val creado = tramites.createProcedure(
             rut = DemoData.rut(30303030), nombreCompleto = "Nuevo Demo", tipoPersona = "Persona natural",
-            tipoFirma = "Simple", direccion = "", representante = "", documentos = emptyList(),
+            tipoFirma = TipoFirma.SIMPLE, direccion = "", representante = "", documentos = emptyList(),
             mecanismoFirma = "Firma manuscrita digital"
         ).getOrNull()!!
 
         val lista = tramites.getProcedures().getOrNull()!!
         assertEquals(antes + 1, lista.size)
         assertEquals(creado.id, lista.first().id)
-        assertEquals(ProcedureStatus.PENDIENTE, creado.estado)
+        assertEquals(ProcedureStatus.ENVIADO, creado.estado)
         assertFalse(lista.map { it.id }.groupingBy { it }.eachCount().any { it.value > 1 })
     }
 }

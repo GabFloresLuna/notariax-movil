@@ -8,6 +8,7 @@ import cl.duoc.myapplication.model.DocumentoRequest
 import cl.duoc.myapplication.model.Procedure
 import cl.duoc.myapplication.model.ProcedureRequest
 import cl.duoc.myapplication.model.ProcedureResponse
+import cl.duoc.myapplication.model.TipoFirma
 import retrofit2.HttpException
 import java.io.IOException
 
@@ -23,7 +24,7 @@ class ProcedureRepositoryImpl(
         rut: String,
         nombreCompleto: String,
         tipoPersona: String,
-        tipoFirma: String,
+        tipoFirma: TipoFirma,
         direccion: String,
         representante: String,
         documentos: List<Documento>,
@@ -38,7 +39,7 @@ class ProcedureRepositoryImpl(
                     rut = rut,
                     nombreCompleto = nombreCompleto,
                     tipoPersona = tipoPersona,
-                    tipoFirma = tipoFirma,
+                    tipoFirma = tipoFirma.etiqueta,
                     direccion = direccion,
                     representante = representante,
                     mecanismoFirma = mecanismoFirma

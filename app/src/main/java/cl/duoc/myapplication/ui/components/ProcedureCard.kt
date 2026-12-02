@@ -14,6 +14,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import cl.duoc.myapplication.model.Procedure
+import cl.duoc.myapplication.ui.format.formatearFechaHora
 
 /**
  * Tarjeta que resume un trámite: a quién pertenece, su tipo de firma,
@@ -52,7 +53,7 @@ fun ProcedureCard(
             )
 
             Text(
-                text = "${procedure.tipoPersona} · Firma ${procedure.tipoFirma.lowercase()}",
+                text = "${procedure.tipoPersona} · Firma ${procedure.tipoFirma.etiqueta.lowercase()}",
                 style = MaterialTheme.typography.bodyMedium
             )
 
@@ -65,9 +66,9 @@ fun ProcedureCard(
 
             Text(
                 text = if (procedure.documentosCargados) {
-                    "Documentos: ${procedure.documentos.size} · Creado: ${procedure.fechaCreacion}"
+                    "Documentos: ${procedure.documentos.size} · Creado: ${formatearFechaHora(procedure.creadoEn)}"
                 } else {
-                    "Creado: ${procedure.fechaCreacion}"
+                    "Creado: ${formatearFechaHora(procedure.creadoEn)}"
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant

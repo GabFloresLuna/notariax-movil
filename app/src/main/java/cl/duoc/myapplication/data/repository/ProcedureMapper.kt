@@ -7,9 +7,7 @@ import cl.duoc.myapplication.model.DocumentoResponse
 import cl.duoc.myapplication.model.Procedure
 import cl.duoc.myapplication.model.ProcedureResponse
 import cl.duoc.myapplication.model.ProcedureStatus
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+import cl.duoc.myapplication.model.TipoFirma
 
 // Conversiones entre lo que responde Xano, lo que se guarda en Room y el modelo de la app
 
@@ -35,23 +33,14 @@ internal fun DocumentoResponse.toEntity(procedureId: Int) =
 internal fun DocumentoEntity.toDomain() = Documento(uri = uri, nombre = nombre)
 
 internal fun ProcedureEntity.toDomain(documentos: List<Documento>): Procedure {
-    val estadoConocido = try {
-        ProcedureStatus.valueOf(estado)
-    } catch (e: IllegalArgumentException) {
-        ProcedureStatus.PENDIENTE
-    }
-    val fecha = createdAt?.let {
-        SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date(it))
-    } ?: ""
-
     return Procedure(
         id = id.toString(),
         rut = rut,
         nombreCompleto = nombreCompleto,
         tipoPersona = tipoPersona,
-        tipoFirma = tipoFirma,
-        estado = estadoConocido,
-        fechaCreacion = fecha,
+        tipoFirma = TipoFirma.desdeTexto(tipoFirma),
+        estado = ProcedureStatus.desdeServidor(estado),
+        creadoEn = createdAt,
         direccion = direccion,
         representante = representante,
         documentos = documentos,

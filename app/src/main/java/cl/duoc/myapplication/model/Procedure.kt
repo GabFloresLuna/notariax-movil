@@ -1,30 +1,55 @@
 package cl.duoc.myapplication.model
 
 /**
- * Representa un trámite notarial real (ya guardado en el sistema).
+ * Representa un trámite notarial (ya guardado en el sistema).
+ * Las fechas son milisegundos desde 1970 (UTC); la UI las formatea con la zona America/Santiago.
  */
 data class Procedure(
     val id: String,
     val rut: String,
     val nombreCompleto: String, // Persona natural: nombre + apellido. Empresa: razón social
     val tipoPersona: String, // "Persona natural" o "Empresa"
-    val tipoFirma: String,   // "Simple" o "Avanzada"
-    val estado: ProcedureStatus, // Usamos un Enum para los estados
-    val fechaCreacion: String, // Podría ser un LocalDate si usas java.time
+    val tipoFirma: TipoFirma,
+    val estado: ProcedureStatus,
+    val creadoEn: Long?, // Fecha de creación (null si el servidor no la envió)
     val direccion: String = "", // Solo se completa para empresas
     val representante: String = "", // Solo se completa para empresas
     val documentos: List<Documento> = emptyList(), // Documentos adjuntos al trámite
     val mecanismoFirma: String = "", // Cómo se firmó (ej: firma manuscrita digital, e-token simulado)
     // false cuando viene de la lista sin pedir los documentos (se cargan al abrir el detalle)
-    val documentosCargados: Boolean = true
+    val documentosCargados: Boolean = true,
+    val actualizadoEn: Long? = null, // Último cambio de estado
+    val codigoVerificacion: String? = null // "NX-XXXXXX", se genera al finalizar
 )
 
 /**
- * Enum para manejar los estados posibles de un trámite.
+ * Estados del ciclo de vida de un trámite (ver docs/PLAN_MEJORA_NOTARIAX.md, sección 4.1).
+ * Las transiciones permitidas las decide [cl.duoc.myapplication.domain.ProcedureStateMachine].
  */
 enum class ProcedureStatus {
-    PENDIENTE,
+    BORRADOR,
+    PENDIENTE_FIRMA,
+    ENVIADO,
     EN_REVISION,
+    OBSERVADO,
     APROBADO,
-    RECHAZADO
+    FINALIZADO,
+    RECHAZADO,
+    CANCELADO;
+
+    /** true si el trámite ya terminó su ciclo (va al historial). */
+    val esFinal: Boolean
+        get() = this in setOf(APROBADO, FINALIZADO, RECHAZADO, CANCELADO)
+
+    companion object {
+        /**
+         * Convierte el texto que guarda el servidor. El estado legado "PENDIENTE" (antes de la
+         * Fase 2 significaba "firmado y esperando al notario") pasa a ENVIADO; uno desconocido también.
+         */
+        fun desdeServidor(texto: String?): ProcedureStatus {
+            val limpio = texto?.trim()?.uppercase().orEmpty()
+            if (limpio == "PENDIENTE") return ENVIADO
+            return entries.firstOrNull { it.name == limpio } ?: ENVIADO
+        }
+    }
 }

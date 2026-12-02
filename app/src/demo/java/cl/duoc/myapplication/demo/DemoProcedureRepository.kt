@@ -5,6 +5,7 @@ import cl.duoc.myapplication.data.repository.SesionExpiradaException
 import cl.duoc.myapplication.model.Documento
 import cl.duoc.myapplication.model.Procedure
 import cl.duoc.myapplication.model.ProcedureStatus
+import cl.duoc.myapplication.model.TipoFirma
 import kotlinx.coroutines.delay
 
 /** Trámites de demostración: viven en memoria y parten con datos ficticios en todos los estados. */
@@ -19,7 +20,7 @@ class DemoProcedureRepository(
         rut: String,
         nombreCompleto: String,
         tipoPersona: String,
-        tipoFirma: String,
+        tipoFirma: TipoFirma,
         direccion: String,
         representante: String,
         documentos: List<Documento>,
@@ -34,8 +35,9 @@ class DemoProcedureRepository(
             nombreCompleto = nombreCompleto,
             tipoPersona = tipoPersona,
             tipoFirma = tipoFirma,
-            estado = ProcedureStatus.PENDIENTE,
-            fechaCreacion = DemoData.fechaHaceDias(0),
+            // Se crea ya firmado: queda enviado al notario
+            estado = ProcedureStatus.ENVIADO,
+            creadoEn = System.currentTimeMillis(),
             direccion = direccion,
             representante = representante,
             documentos = documentos,

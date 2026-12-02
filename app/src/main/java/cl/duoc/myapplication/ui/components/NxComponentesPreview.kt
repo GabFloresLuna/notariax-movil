@@ -2,6 +2,8 @@ package cl.duoc.myapplication.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -19,6 +21,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import cl.duoc.myapplication.model.Procedure
 import cl.duoc.myapplication.model.ProcedureStatus
+import cl.duoc.myapplication.model.TipoFirma
 import cl.duoc.myapplication.ui.theme.Dimens
 import cl.duoc.myapplication.ui.theme.NotariaxmovilTheme
 import cl.duoc.myapplication.ui.theme.NxTheme
@@ -60,18 +63,22 @@ private fun PreviewCampos() = EnAmbosTemas {
     }
 }
 
-@Preview(showBackground = true, heightDp = 480)
+@OptIn(ExperimentalLayoutApi::class)
+@Preview(showBackground = true, heightDp = 560)
 @Composable
 private fun PreviewTarjetaYChips() = EnAmbosTemas {
     Column(verticalArrangement = Arrangement.spacedBy(Dimens.EspacioS)) {
         ProcedureCard(
             procedure = Procedure(
                 id = "1", rut = "11111111-1", nombreCompleto = "Ana Demostración",
-                tipoPersona = "Persona natural", tipoFirma = "Simple", estado = ProcedureStatus.EN_REVISION,
-                fechaCreacion = "02/12/2026"
+                tipoPersona = "Persona natural", tipoFirma = TipoFirma.SIMPLE, estado = ProcedureStatus.EN_REVISION,
+                creadoEn = 1_764_700_000_000L
             )
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(Dimens.EspacioS)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(Dimens.EspacioS),
+            verticalArrangement = Arrangement.spacedBy(Dimens.EspacioS)
+        ) {
             ProcedureStatus.entries.forEach { StatusChip(estado = it) }
         }
         val colores = NxTheme.estados

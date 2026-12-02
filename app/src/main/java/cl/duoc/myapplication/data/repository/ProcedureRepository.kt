@@ -2,6 +2,7 @@ package cl.duoc.myapplication.data.repository
 
 import cl.duoc.myapplication.model.Documento
 import cl.duoc.myapplication.model.Procedure
+import cl.duoc.myapplication.model.TipoFirma
 
 interface ProcedureRepository {
 
@@ -13,7 +14,7 @@ interface ProcedureRepository {
         rut: String,
         nombreCompleto: String,
         tipoPersona: String,
-        tipoFirma: String,
+        tipoFirma: TipoFirma,
         direccion: String = "",
         representante: String = "",
         documentos: List<Documento> = emptyList(),

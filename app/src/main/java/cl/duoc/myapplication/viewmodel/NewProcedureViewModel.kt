@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import cl.duoc.myapplication.data.repository.ProcedureRepository
 import cl.duoc.myapplication.model.Documento
 import cl.duoc.myapplication.model.ProcedureUiState
+import cl.duoc.myapplication.model.TipoFirma
 import cl.duoc.myapplication.model.TipoPersona
 import cl.duoc.myapplication.validation.Validators
 import kotlinx.coroutines.launch
@@ -16,7 +17,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 
 sealed interface NuevoTramiteEvento {
     /** El formulario es válido: hay que pasar a la pantalla de firma. */
-    data class IrAFirmar(val tipoFirma: String) : NuevoTramiteEvento
+    data class IrAFirmar(val tipoFirma: TipoFirma) : NuevoTramiteEvento
 }
 
 class NewProcedureViewModel(
@@ -63,7 +64,7 @@ class NewProcedureViewModel(
         _uiState.value = _uiState.value.copy(representante = representante, representanteError = null)
     }
 
-    fun onTipoFirmaChange(firma: String) {
+    fun onTipoFirmaChange(firma: TipoFirma) {
         _uiState.value = _uiState.value.copy(tipoFirma = firma)
     }
 

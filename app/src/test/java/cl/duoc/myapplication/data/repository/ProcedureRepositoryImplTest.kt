@@ -63,7 +63,8 @@ class ProcedureRepositoryImplTest {
         val tramites = repository.getProcedures().getOrNull()!!
 
         assertEquals(listOf("3", "2", "1"), tramites.map { it.id })
-        assertEquals(ProcedureStatus.PENDIENTE, tramites[0].estado)
+        // El estado legado "PENDIENTE" se lee como ENVIADO (mapeo de la Fase 2)
+        assertEquals(ProcedureStatus.ENVIADO, tramites[0].estado)
         assertFalse(tramites[0].documentosCargados)
     }
 

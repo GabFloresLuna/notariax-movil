@@ -6,10 +6,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Draw
+import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.HourglassTop
-import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.ReportProblem
+import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -56,17 +61,27 @@ fun StatusChip(
 fun StatusChip(estado: ProcedureStatus, modifier: Modifier = Modifier) {
     val colores = NxTheme.estados
     val (par, icono) = when (estado) {
-        ProcedureStatus.PENDIENTE -> colores.pendiente to Icons.Filled.Schedule
+        ProcedureStatus.BORRADOR -> colores.neutro to Icons.Filled.EditNote
+        ProcedureStatus.PENDIENTE_FIRMA -> colores.pendiente to Icons.Filled.Draw
+        ProcedureStatus.ENVIADO -> colores.enProceso to Icons.AutoMirrored.Filled.Send
         ProcedureStatus.EN_REVISION -> colores.enProceso to Icons.Filled.HourglassTop
+        ProcedureStatus.OBSERVADO -> colores.atencion to Icons.Filled.ReportProblem
         ProcedureStatus.APROBADO -> colores.exito to Icons.Filled.CheckCircle
+        ProcedureStatus.FINALIZADO -> colores.dorado to Icons.Filled.Verified
         ProcedureStatus.RECHAZADO -> colores.peligro to Icons.Filled.Cancel
+        ProcedureStatus.CANCELADO -> colores.neutro to Icons.Filled.Block
     }
     StatusChip(texto = estado.etiqueta(), colores = par, modifier = modifier, icono = icono)
 }
 
 fun ProcedureStatus.etiqueta(): String = when (this) {
-    ProcedureStatus.PENDIENTE -> "Pendiente"
+    ProcedureStatus.BORRADOR -> "Borrador"
+    ProcedureStatus.PENDIENTE_FIRMA -> "Pendiente de firma"
+    ProcedureStatus.ENVIADO -> "Enviado"
     ProcedureStatus.EN_REVISION -> "En revisión"
+    ProcedureStatus.OBSERVADO -> "Observado"
     ProcedureStatus.APROBADO -> "Aprobado"
+    ProcedureStatus.FINALIZADO -> "Finalizado"
     ProcedureStatus.RECHAZADO -> "Rechazado"
+    ProcedureStatus.CANCELADO -> "Cancelado"
 }

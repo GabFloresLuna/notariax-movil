@@ -5,6 +5,7 @@ import cl.duoc.myapplication.data.repository.SesionExpiradaException
 import cl.duoc.myapplication.data.repository.SinConexionException
 import cl.duoc.myapplication.model.Procedure
 import cl.duoc.myapplication.model.ProcedureStatus
+import cl.duoc.myapplication.model.TipoFirma
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -33,14 +34,14 @@ class StatusViewModelTest {
 
     private fun tramite(id: String, estado: ProcedureStatus) = Procedure(
         id = id, rut = "11111111-1", nombreCompleto = "Demo Prueba", tipoPersona = "Persona natural",
-        tipoFirma = "Simple", estado = estado, fechaCreacion = "01/01/2026"
+        tipoFirma = TipoFirma.SIMPLE, estado = estado, creadoEn = 0L
     )
 
     @Test
     fun conInternet_muestraSoloLosTramitesEnCursoDelServidor() {
         val repositorio = FakeProcedureRepository(
             remoto = Result.success(
-                listOf(tramite("1", ProcedureStatus.PENDIENTE), tramite("2", ProcedureStatus.APROBADO))
+                listOf(tramite("1", ProcedureStatus.ENVIADO), tramite("2", ProcedureStatus.APROBADO))
             )
         )
 
@@ -90,7 +91,7 @@ class StatusViewModelTest {
     fun historial_muestraSoloLosTramitesFinalizados() {
         val repositorio = FakeProcedureRepository(
             remoto = Result.success(
-                listOf(tramite("1", ProcedureStatus.PENDIENTE), tramite("2", ProcedureStatus.RECHAZADO))
+                listOf(tramite("1", ProcedureStatus.ENVIADO), tramite("2", ProcedureStatus.RECHAZADO))
             )
         )
 
@@ -102,11 +103,11 @@ class StatusViewModelTest {
     @Test
     fun refrescar_conInternet_reemplazaLaListaYTerminaElIndicador() {
         val repositorio = FakeProcedureRepository(
-            remoto = Result.success(listOf(tramite("1", ProcedureStatus.PENDIENTE)))
+            remoto = Result.success(listOf(tramite("1", ProcedureStatus.ENVIADO)))
         )
         val viewModel = StatusViewModel(repositorio)
         repositorio.remoto = Result.success(
-            listOf(tramite("1", ProcedureStatus.PENDIENTE), tramite("3", ProcedureStatus.EN_REVISION))
+            listOf(tramite("1", ProcedureStatus.ENVIADO), tramite("3", ProcedureStatus.EN_REVISION))
         )
 
         viewModel.refrescar()
@@ -120,7 +121,7 @@ class StatusViewModelTest {
     @Test
     fun refrescar_sinInternet_mantieneLaListaVisibleConAviso() {
         val repositorio = FakeProcedureRepository(
-            remoto = Result.success(listOf(tramite("1", ProcedureStatus.PENDIENTE)))
+            remoto = Result.success(listOf(tramite("1", ProcedureStatus.ENVIADO)))
         )
         val viewModel = StatusViewModel(repositorio)
         repositorio.remoto = Result.failure(SinConexionException())
@@ -141,7 +142,7 @@ class StatusViewModelTest {
         )
         val viewModel = OldStatusViewModel(repositorio)
         repositorio.remoto = Result.success(
-            listOf(tramite("2", ProcedureStatus.APROBADO), tramite("4", ProcedureStatus.PENDIENTE))
+            listOf(tramite("2", ProcedureStatus.APROBADO), tramite("4", ProcedureStatus.ENVIADO))
         )
 
         viewModel.refrescar()
