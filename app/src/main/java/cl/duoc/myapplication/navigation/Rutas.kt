@@ -1,0 +1,27 @@
+package cl.duoc.myapplication.navigation
+
+import kotlinx.serialization.Serializable
+
+// Rutas tipadas de la app: cada pantalla y cada grafo es una clase u objeto @Serializable.
+// Si una ruta necesita datos (ej: el id de un trámite), se agregan como propiedades de la clase.
+
+// --- Sueltas ---
+@Serializable data object Splash
+@Serializable data object MainMenu
+
+// --- Autenticación ---
+@Serializable data object AuthGraph
+@Serializable data object Login
+@Serializable data object Register
+@Serializable data object ForgotPassword
+
+// --- Cliente ---
+@Serializable data object ClienteGraph
+@Serializable data object Status
+@Serializable data object OldStatus
+
+// --- Nuevo trámite (sub-grafo del cliente) ---
+@Serializable data object NuevoTramiteGraph
+@Serializable data object NuevoTramite
+@Serializable data object FirmaSimple
+@Serializable data object FirmaAvanzada
