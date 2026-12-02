@@ -92,3 +92,14 @@ Los endpoints PATCH y DELETE de `procedure`, y DELETE de `documento`, existen en
 ## Pruebas unitarias
 - `ValidatorsTest` y `ProcedureRepositoryImplTest` (JUnit + MockK 1.14.12).
 - Ejecutar: `./gradlew testDebugUnitTest`.
+
+## Mejora opcional: documentos anidados en `GET procedure` (F0-T4)
+
+La app ya pide la lista de trámites con **una sola petición** y los documentos solo al abrir un trámite.
+Si quieres que la lista también muestre la cantidad de documentos sin peticiones extra:
+
+1. En el endpoint `GET procedure` agrega un **Add-on** sobre la tabla `documento` (relación `procedure_id`) que devuelva una lista.
+2. Nómbralo `documentos` y asegúrate de que cada elemento incluya `id`, `nombre` y `uri`.
+3. Respuesta esperada por trámite: `{ "id": 1, ..., "documentos": [ { "id": 10, "nombre": "hoja.pdf", "uri": "..." } ] }`.
+
+No hace falta cambiar la app: si el campo `documentos` llega, lo usa; si no llega, sigue funcionando como hasta ahora.
