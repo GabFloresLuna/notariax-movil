@@ -185,7 +185,7 @@ Cada uno con 3–6 campos (`CampoFormato`) y su tipo de firma permitido.
 - [x] **F0-T0 · Archivo de contexto para agentes.** Crear `CLAUDE.md` (y/o `AGENTS.md`) en la raíz con: descripción del proyecto, comandos (`./gradlew testDebugUnitTest`, `assembleDebug`), estructura de carpetas, convenciones (español, MVVM, UiState inmutable, datos ficticios) y enlace a este plan.
   *Aceptación:* el archivo existe y resume las reglas de la sección 0.
 
-- [ ] **F0-T1 · Ordenar dependencias.** Mover todas las dependencias sueltas al catálogo `libs.versions.toml`; alinear `lifecycle-viewmodel-compose` con `lifecycleRuntimeKtx`; agregar `kotlinx-coroutines-test`, `turbine` (tests de Flow), OkHttp + `logging-interceptor`.
+- [x] **F0-T1 · Ordenar dependencias.** Mover todas las dependencias sueltas al catálogo `libs.versions.toml`; alinear `lifecycle-viewmodel-compose` con `lifecycleRuntimeKtx`; agregar `kotlinx-coroutines-test`, `turbine` (tests de Flow), OkHttp + `logging-interceptor`.
   *Aceptación:* `build.gradle.kts` no tiene strings de versión; compila y pasan los tests.
 
 - [ ] **F0-T2 · Inyección de dependencias.** Introducir **Hilt** (recomendado; si el curso no lo permite ❓, usar un `AppContainer` manual en una clase `NotariaXApp : Application`). Eliminar los `= AppDatabase.instancia!!` y `= ProcedureRepositoryImpl()` como valores por defecto. Los ViewModels reciben repositorios por constructor.
