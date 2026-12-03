@@ -7,6 +7,8 @@ import cl.duoc.myapplication.data.archivos.ArchivosRepository
 import cl.duoc.myapplication.domain.CodigoVerificacion
 import cl.duoc.myapplication.domain.ValidadorArchivos
 import cl.duoc.myapplication.model.ComentarioRequest
+import cl.duoc.myapplication.model.ApiError
+import com.google.gson.Gson
 import cl.duoc.myapplication.domain.Formato
 import cl.duoc.myapplication.model.DatosTramite
 import cl.duoc.myapplication.model.Documento
@@ -72,7 +74,7 @@ class ProcedureRepositoryImpl(
                     formatoId = formatoId?.toIntOrNull(),
                     datosFormato = datosFormato.takeIf { formatoId != null }
                 )
-            )
+            ).confirmada()
 
             // 2. Cada documento adjunto se guarda asociado al trámite
             adjuntar(creado.id, subidos)
@@ -83,6 +85,8 @@ class ProcedureRepositoryImpl(
             Result.failure(errorHttp(e))
         } catch (e: IOException) {
             Result.failure(SinConexionException())
+        } catch (e: ServidorSinConfirmarException) {
+            Result.failure(e)
         }
     }
 
@@ -100,16 +104,18 @@ class ProcedureRepositoryImpl(
                         datosFormato = datos.datosFormato.takeIf { datos.formatoId != null },
                         estado = ProcedureStatus.BORRADOR.name
                     )
-                )
+                ).confirmada()
             } else {
                 val idNumerico = id.toIntOrNull() ?: return Result.failure(Exception("Id de trámite inválido"))
-                api.patchProcedure(idNumerico, datos.comoPatch())
+                api.patchProcedure(idNumerico, datos.comoPatch()).confirmada()
             }
             Result.success(respuesta.toEntity().toDomain(documentosAnidados(respuesta)))
         } catch (e: HttpException) {
             Result.failure(errorHttp(e))
         } catch (e: IOException) {
             Result.failure(SinConexionException())
+        } catch (e: ServidorSinConfirmarException) {
+            Result.failure(e)
         }
     }
 
@@ -176,6 +182,8 @@ class ProcedureRepositoryImpl(
             Result.failure(errorHttp(e))
         } catch (e: IOException) {
             Result.failure(SinConexionException())
+        } catch (e: ServidorSinConfirmarException) {
+            Result.failure(e)
         }
     }
 
@@ -191,6 +199,8 @@ class ProcedureRepositoryImpl(
             Result.failure(errorHttp(e))
         } catch (e: IOException) {
             Result.failure(SinConexionException())
+        } catch (e: ServidorSinConfirmarException) {
+            Result.failure(e)
         }
     }
 
@@ -214,6 +224,8 @@ class ProcedureRepositoryImpl(
             Result.failure(errorHttp(e))
         } catch (e: IOException) {
             Result.failure(SinConexionException())
+        } catch (e: ServidorSinConfirmarException) {
+            Result.failure(e)
         }
     }
 
@@ -250,7 +262,7 @@ class ProcedureRepositoryImpl(
                 adjuntar(idNumerico, listOf(subido.copy(version = reemplazo.version)))
             }
             datos?.let { api.patchProcedure(idNumerico, it.comoPatch()) }
-            val respuesta = api.reenviar(idNumerico, ComentarioRequest(resumen))
+            val respuesta = api.reenviar(idNumerico, ComentarioRequest(resumen)).confirmada()
             procedureDao.insertarTramites(listOf(respuesta.toEntity()))
         }
         return reenviado.fold(onSuccess = { getProcedure(id) }, onFailure = { Result.failure(it) })
@@ -290,6 +302,8 @@ class ProcedureRepositoryImpl(
             else Result.failure(errorHttp(e))
         } catch (e: IOException) {
             Result.failure(SinConexionException())
+        } catch (e: ServidorSinConfirmarException) {
+            Result.failure(e)
         }
     }
 
@@ -319,13 +333,15 @@ class ProcedureRepositoryImpl(
             Result.failure(errorHttp(e))
         } catch (e: IOException) {
             Result.failure(SinConexionException())
+        } catch (e: ServidorSinConfirmarException) {
+            Result.failure(e)
         }
     }
 
     // Acción que cambia el estado: el servidor responde el trámite actualizado y se guarda en la caché
     private suspend fun accion(id: String, llamada: suspend (Int) -> ProcedureResponse): Result<Procedure> =
         conSesion(id) { idNumerico ->
-            val respuesta = llamada(idNumerico)
+            val respuesta = llamada(idNumerico).confirmada()
             procedureDao.insertarTramites(listOf(respuesta.toEntity()))
             respuesta.toEntity().toDomain(documentosAnidados(respuesta))
         }
@@ -345,6 +361,15 @@ class ProcedureRepositoryImpl(
         procedureDao.borrarDocumentosHuerfanos()
     }
 
+    /**
+     * Si una regla del servidor falla pero responde 200 (un "Throw Error" de Xano mal configurado),
+     * el cuerpo no es un trámite: no se acepta como si el cambio se hubiera hecho.
+     */
+    private fun ProcedureResponse.confirmada(): ProcedureResponse {
+        if (id == 0 || estado.isNullOrBlank()) throw ServidorSinConfirmarException()
+        return this
+    }
+
     // Igual que Xano cuando el estado actual no permite el cambio
     private fun conflicto() = HttpException(Response.error<Unit>(409, "".toResponseBody(null)))
 
@@ -357,12 +382,17 @@ class ProcedureRepositoryImpl(
         respuesta.documentos.orEmpty().map { it.toDomain() }
 
     // Si Xano responde 401 el token ya no sirve (AuthInterceptor ya cerró la sesión guardada)
+    private fun mensajeDelServidor(e: HttpException): String? = runCatching {
+        e.response()?.errorBody()?.string()?.let { Gson().fromJson(it, ApiError::class.java)?.message }
+    }.getOrNull()?.takeIf { it.isNotBlank() }
+
     private fun errorHttp(e: HttpException): Exception {
         return when (e.code()) {
             401 -> SesionExpiradaException()
             403 -> SinPermisoException()
             404 -> NoEncontradoException()
-            409 -> Exception("El trámite ya no permite este cambio en su estado actual")
+            // Xano no tiene 409: una regla de negocio que bloquea el cambio llega como 400 con su mensaje
+            400, 409 -> Exception(mensajeDelServidor(e) ?: "El trámite ya no permite este cambio en su estado actual")
             else -> Exception("Error del servidor (${e.code()})")
         }
     }

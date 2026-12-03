@@ -293,3 +293,16 @@ No requiere cambios en Xano. Pruebas: `CorreccionTramiteViewModelTest`, `Borrado
 # F3-T7 — Perfil
 
 `GET auth/me` (ya pedido en `docs/prompt-xano-agent.md`) debe responder `id, name, apellidos, rut, email, role, tipo` (nunca `password`). La app lo usa en la pestaña Perfil (`AuthRepository.getPerfil`). Si `role` o `tipo` faltan, se muestran como Cliente / Persona natural. Las preferencias (tema, notificaciones, desbloqueo biométrico simulado) se guardan solo en el teléfono (DataStore), no en Xano.
+
+---
+
+# Prueba completa del workspace nuevo (03-12-2026) — `https://x8ki-letl-twmt.n7.xano.io/api:notariax`
+
+Probado por API (script con pausas: el plan gratuito permite **10 peticiones cada 20 s**).
+
+✅ Funciona: login de los 4 usuarios demo (clave `demo1234`); `auth/me` con `role` y `tipo`; 12 formatos con campos; `POST procedure` (queda ENVIADO con 3 eventos en orden); borrador (POST con `estado=BORRADOR`, PATCH, DELETE); documentos (POST, GET, DELETE en OBSERVADO, versión 2); ciclo notario completo (bandeja → tomar → observar → reenviar con observaciones resueltas → tomar → aprobar → FINALIZADO con `NX-…`); verificador público sin datos personales; 403 cliente aprobando; 404 trámite/código inexistente; 400 correo repetido en signup.
+
+❌ Pendiente en Xano:
+1. `POST documento/archivo` falla con `Unable to locate input: archivo.mime` (el input `archivo` debe ser de tipo *file resource*). Sin esto no se puede crear un trámite con documentos desde la versión xano.
+2. Las reglas que bloquean un cambio (borrar un trámite no borrador, transición inválida) responden **200** con `{"payload": "...", "statement": "Throw Error"}`. Deben responder **400** con `message` (Xano no tiene 409). La app ya se defiende: no acepta un 200 sin trámite (`ServidorSinConfirmarException`) y muestra el `message` de un 400.
+3. (Menor) `GET procedure` no trae `documentos` anidados; la app los pide al abrir el detalle.
