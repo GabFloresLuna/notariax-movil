@@ -1,5 +1,6 @@
 package cl.duoc.myapplication.data.archivos
 
+import cl.duoc.myapplication.domain.ContenidoDocumento
 import cl.duoc.myapplication.model.Documento
 import java.io.File
 
@@ -29,4 +30,10 @@ interface ArchivosRepository {
      * servidor o, en la demo (demo://), genera un PDF ficticio de 5 páginas.
      */
     suspend fun abrirLocal(documento: Documento): File
+
+    /**
+     * Genera el PDF de un trámite armado desde formato (F3-T4) y lo guarda dentro de la app;
+     * devuelve el documento listo para adjuntar al trámite.
+     */
+    suspend fun generarDocumentoFormato(contenido: ContenidoDocumento): Documento
 }

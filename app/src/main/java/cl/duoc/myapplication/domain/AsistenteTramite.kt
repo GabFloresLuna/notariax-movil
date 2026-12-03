@@ -39,6 +39,8 @@ object AsistenteTramite {
 
         PasoAsistente.DOCUMENTOS -> buildList {
             if (estado.origen == OrigenTramite.PROPIO && estado.documentos.isEmpty()) add("adjuntar al menos un documento")
+            val maximo = maximoAdjuntos(estado)
+            if (estado.documentos.size > maximo) add("dejar como máximo $maximo documentos adjuntos")
         }
 
         PasoAsistente.FIRMA -> buildList {
@@ -52,6 +54,13 @@ object AsistenteTramite {
             if (!estado.declaracionAceptada) add("aceptar la declaración")
         }
     }
+
+    /**
+     * Cuántos archivos puede adjuntar el usuario: con un formato, NotariaX agrega el PDF del
+     * formato (F3-T4), que ocupa uno de los cupos del trámite.
+     */
+    fun maximoAdjuntos(estado: ProcedureUiState): Int =
+        ValidadorArchivos.MAX_POR_TRAMITE - if (estado.origen == OrigenTramite.FORMATO) 1 else 0
 
     /** Errores de los datos del solicitante, por nombre visible del campo ("RUT" → mensaje). */
     fun erroresSolicitante(estado: ProcedureUiState): Map<String, String> {

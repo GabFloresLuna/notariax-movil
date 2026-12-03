@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import cl.duoc.myapplication.data.archivos.ArchivosRepository
 import cl.duoc.myapplication.data.repository.ProcedureRepository
 import cl.duoc.myapplication.domain.AsistenteTramite
+import cl.duoc.myapplication.domain.DocumentoFormato
 import cl.duoc.myapplication.domain.Formato
 import cl.duoc.myapplication.domain.OrigenTramite
 import cl.duoc.myapplication.domain.PasoAsistente
@@ -152,7 +153,7 @@ class NewProcedureViewModel(
         val aceptados = mutableListOf<Documento>()
         nuevos.filter { nuevo -> actuales.none { it.uri == nuevo.uri } }.forEach { documento ->
             val error = ValidadorArchivos.validar(documento.nombre, documento.mimeType, documento.tamanoBytes)
-                ?: ValidadorArchivos.validarCantidad(actuales.size + aceptados.size, 1)
+                ?: ValidadorArchivos.validarCantidad(actuales.size + aceptados.size, 1, AsistenteTramite.maximoAdjuntos(_uiState.value))
             if (error == null) aceptados += documento else if (error !in errores) errores += error
         }
 
@@ -248,9 +249,16 @@ class NewProcedureViewModel(
                     erroresFormato = AsistenteTramite.erroresFormato(estado)
                 )
             }
-            PasoAsistente.DOCUMENTOS -> conMarca.copy(
-                documentosError = if (estado.documentos.isEmpty()) "Adjunta o fotografía al menos un documento" else estado.documentosError
-            )
+            PasoAsistente.DOCUMENTOS -> {
+                val maximo = AsistenteTramite.maximoAdjuntos(estado)
+                conMarca.copy(
+                    documentosError = when {
+                        estado.origen == OrigenTramite.PROPIO && estado.documentos.isEmpty() -> "Adjunta o fotografía al menos un documento"
+                        estado.documentos.size > maximo -> "Con un formato puedes adjuntar hasta $maximo documentos de respaldo; quita alguno"
+                        else -> estado.documentosError
+                    }
+                )
+            }
             PasoAsistente.RESUMEN -> conMarca.copy(
                 declaracionError = if (estado.declaracionAceptada) null else "Debes aceptar la declaración para continuar"
             )
@@ -269,6 +277,20 @@ class NewProcedureViewModel(
             val nombreCompleto = if (esEmpresa) estado.razonSocial else "${estado.nombre} ${estado.apellido}"
             val formato = estado.formato.takeIf { estado.origen == OrigenTramite.FORMATO }
 
+            // Con formato, NotariaX arma el PDF con los datos del paso 2 y lo deja como primer documento
+            val documentos = if (formato == null) {
+                estado.documentos
+            } else {
+                val generado = DocumentoFormato.armar(estado)?.let { contenido ->
+                    runCatching { archivos.generarDocumentoFormato(contenido) }.getOrNull()
+                }
+                if (generado == null) {
+                    _uiState.update { it.copy(isLoading = false, errorMessage = "No se pudo generar el documento del formato. Intenta de nuevo.") }
+                    return@launch
+                }
+                listOf(generado) + estado.documentos
+            }
+
             val result = repository.createProcedure(
                 rut = estado.rut,
                 nombreCompleto = nombreCompleto.trim(),
@@ -276,7 +298,7 @@ class NewProcedureViewModel(
                 tipoFirma = estado.tipoFirma,
                 direccion = estado.direccion,
                 representante = estado.representante,
-                documentos = estado.documentos,
+                documentos = documentos,
                 mecanismoFirma = mecanismoFirma,
                 formatoId = formato?.id,
                 // Solo los campos del formato, sin espacios sobrantes ni campos opcionales vacíos

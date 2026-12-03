@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.provider.OpenableColumns
+import cl.duoc.myapplication.domain.ContenidoDocumento
 import cl.duoc.myapplication.domain.ValidadorArchivos
 import cl.duoc.myapplication.model.Documento
 import kotlinx.coroutines.Dispatchers
@@ -111,6 +112,18 @@ class ArchivosAndroid(context: Context) : ArchivosRepository {
                 destino
             }
         }
+    }
+
+    override suspend fun generarDocumentoFormato(contenido: ContenidoDocumento): Documento = withContext(Dispatchers.IO) {
+        val carpeta = File(appContext.filesDir, "documentos").apply { mkdirs() }
+        val destino = File(carpeta, "${System.currentTimeMillis()}_${contenido.nombreArchivo}")
+        GeneradorDocumentoFormato.generar(contenido, destino)
+        Documento(
+            uri = Uri.fromFile(destino).toString(),
+            nombre = contenido.nombreArchivo,
+            mimeType = "application/pdf",
+            tamanoBytes = destino.length()
+        )
     }
 
     private fun descargar(url: String, destino: File) {

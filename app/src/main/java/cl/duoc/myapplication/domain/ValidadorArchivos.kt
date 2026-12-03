@@ -37,8 +37,8 @@ object ValidadorArchivos {
     }
 
     /** Error si al agregar [nuevos] archivos se pasa del máximo por trámite. */
-    fun validarCantidad(actuales: Int, nuevos: Int): String? =
-        if (actuales + nuevos > MAX_POR_TRAMITE) "Puedes adjuntar hasta $MAX_POR_TRAMITE documentos por trámite" else null
+    fun validarCantidad(actuales: Int, nuevos: Int, maximo: Int = MAX_POR_TRAMITE): String? =
+        if (actuales + nuevos > maximo) "Puedes adjuntar hasta $maximo documentos por trámite" else null
 
     /**
      * Potencia de 2 por la que dividir el ancho y el alto al decodificar una foto para que su

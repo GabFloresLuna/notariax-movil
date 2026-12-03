@@ -265,7 +265,7 @@ Cada uno con 3–6 campos (`CampoFormato`) y su tipo de firma permitido.
   5. **Resumen y confirmación:** todo lo ingresado, editable por sección, aceptación de "Declaro que los datos son ficticios (demo)" → firmar.
   *Aceptación:* no se puede avanzar con errores; el botón indica qué falta; volver atrás no pierde datos.
 
-- [ ] **F3-T4 · Generación de documento desde formato.** Con los datos del paso 2, generar un PDF simple del formato (`android.graphics.pdf.PdfDocument`) con encabezado NotariaX, cuerpo con los campos y espacio de firma; adjuntarlo automáticamente.
+- [x] **F3-T4 · Generación de documento desde formato.** Con los datos del paso 2, generar un PDF simple del formato (`android.graphics.pdf.PdfDocument`) con encabezado NotariaX, cuerpo con los campos y espacio de firma; adjuntarlo automáticamente.
   *Aceptación:* el PDF generado se ve en el visor y queda como documento del trámite.
 
 - [ ] **F3-T5 · Borradores y continuidad.** Guardado automático del asistente como BORRADOR (local + servidor). Al reabrir la app: "Tienes un trámite sin terminar — Continuar". Como el borrador vive en el servidor, se puede **continuar desde otro dispositivo** (requisito 2.2 del caso).

@@ -48,8 +48,9 @@ class NuevoTramiteAsistenteTest {
     private val viaje = poder.copy(id = "3", codigo = "AUT-VIAJE", nombre = "Autorización de viaje", tiposFirmaPermitidos = setOf(TipoFirma.NOTARIADA))
 
     private val repositorio = FakeProcedureRepository(formatos = Result.success(listOf(poder, viaje)))
+    private val archivos = FakeArchivos()
     // Se crea después de fijar el dispatcher: el ViewModel carga el catálogo al nacer
-    private val vm by lazy { NewProcedureViewModel(repositorio, FakeArchivos()) }
+    private val vm by lazy { NewProcedureViewModel(repositorio, archivos) }
 
     private fun completarSolicitante() {
         vm.onRutChange("11.111.111-1")
@@ -252,5 +253,64 @@ class NuevoTramiteAsistenteTest {
         vm.onTramiteConfirmado()
         assertEquals(PasoAsistente.ORIGEN, vm.uiState.value.paso)
         assertEquals(2, vm.uiState.value.formatos.size) // el catálogo no se vuelve a pedir
+    }
+    @Test
+    fun alFirmarConFormato_generaElPdfYLoAdjuntaComoPrimerDocumento() {
+        repositorio.respuestaCrear = Result.success(
+            Procedure("9", "11111111-1", "Cliente Demo", TipoPersona.NATURAL, TipoFirma.SIMPLE, ProcedureStatus.ENVIADO, 0L)
+        )
+        vm.onFormatoElegido(poder)
+        completarSolicitante()
+        vm.onCampoFormatoChange("mandatario", "Mandatario Demo")
+        vm.onArchivosElegidos(listOf("content://doc/respaldo.pdf"))
+
+        vm.onFirmaCompletada("Firma manuscrita digital")
+
+        assertEquals("Poder simple", archivos.generados.single().titulo)
+        assertEquals(listOf("Poder simple.pdf", "respaldo.pdf"), repositorio.creados.single().documentos.map { it.nombre })
+    }
+
+    @Test
+    fun documentosPropios_noGeneranPdf() {
+        vm.onOrigenElegido(OrigenTramite.PROPIO)
+        completarSolicitante()
+        vm.onArchivosElegidos(listOf("content://doc/hoja.pdf"))
+
+        vm.onFirmaCompletada("Firma manuscrita digital")
+
+        assertTrue(archivos.generados.isEmpty())
+        assertEquals(listOf("hoja.pdf"), repositorio.creados.single().documentos.map { it.nombre })
+    }
+
+    @Test
+    fun siNoSePuedeGenerarElPdf_noCreaElTramiteYAvisa() {
+        archivos.falloAlGenerar = true
+        vm.onFormatoElegido(poder)
+        completarSolicitante()
+
+        vm.onFirmaCompletada("Firma manuscrita digital")
+
+        assertTrue(repositorio.creados.isEmpty())
+        assertEquals("No se pudo generar el documento del formato. Intenta de nuevo.", vm.uiState.value.errorMessage)
+        assertFalse(vm.uiState.value.isLoading)
+    }
+
+    @Test
+    fun conFormato_elPdfOcupaUnCupo_soloSeAdjuntanDos() {
+        vm.onFormatoElegido(poder)
+        vm.onArchivosElegidos(listOf("content://doc/a.pdf", "content://doc/b.pdf", "content://doc/c.pdf"))
+
+        assertEquals(listOf("a.pdf", "b.pdf"), vm.uiState.value.documentos.map { it.nombre })
+        assertEquals("Puedes adjuntar hasta 2 documentos por trámite", vm.uiState.value.documentosError)
+    }
+
+    @Test
+    fun pasarAFormatoConTresAdjuntos_pideQuitarUnoAntesDeAvanzar() {
+        vm.onOrigenElegido(OrigenTramite.PROPIO)
+        vm.onArchivosElegidos(listOf("content://doc/a.pdf", "content://doc/b.pdf", "content://doc/c.pdf"))
+        vm.onFormatoElegido(poder)
+
+        val estado = vm.uiState.value.copy(paso = PasoAsistente.DOCUMENTOS)
+        assertEquals(listOf("dejar como máximo 2 documentos adjuntos"), AsistenteTramite.pendientes(estado))
     }
 }

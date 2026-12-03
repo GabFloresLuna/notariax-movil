@@ -1,5 +1,6 @@
 package cl.duoc.myapplication.data.archivos
 
+import cl.duoc.myapplication.domain.ContenidoDocumento
 import cl.duoc.myapplication.model.Documento
 import java.io.File
 
@@ -29,4 +30,14 @@ class FakeArchivos(
     var resultadoAbrir: (Documento) -> File = { File(it.nombre) }
 
     override suspend fun abrirLocal(documento: Documento): File = resultadoAbrir(documento)
+
+    /** Documentos de formato pedidos; si [falloAlGenerar], la generación lanza un error. */
+    val generados = mutableListOf<ContenidoDocumento>()
+    var falloAlGenerar = false
+
+    override suspend fun generarDocumentoFormato(contenido: ContenidoDocumento): Documento {
+        if (falloAlGenerar) throw java.io.IOException("Sin espacio")
+        generados += contenido
+        return Documento(uri = "file://generados/${contenido.nombreArchivo}", nombre = contenido.nombreArchivo, mimeType = "application/pdf", tamanoBytes = 2_000)
+    }
 }
