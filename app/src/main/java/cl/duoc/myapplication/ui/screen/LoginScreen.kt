@@ -124,7 +124,7 @@ fun LoginScreen(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     CustomButton(
-                        text = "¿Olivdó su contraseña?",
+                        text = "¿Olvidó su contraseña?",
                         onClick = onNavigateToForgotPassword,
                         type = ButtonType.TEXT
                     )
