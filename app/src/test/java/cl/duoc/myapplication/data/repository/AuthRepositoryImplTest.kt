@@ -38,11 +38,25 @@ class AuthRepositoryImplTest {
     @Test
     fun login_correcto_guardaLaSesionConElToken() = runBlocking {
         coEvery { api.login(LoginRequest("a@a.cl", "clave1234")) } returns AuthResponse("tok")
+        // Si auth/me falla, la sesión queda abierta igual, como cliente
+        coEvery { api.me() } throws errorHttp(500)
 
         val resultado = repository.login("a@a.cl", "clave1234")
 
         assertTrue(resultado.isSuccess)
         assertEquals("tok", sesion.token)
+        assertEquals(Rol.CLIENTE, sesion.rol)
+    }
+
+    @Test
+    fun login_guardaElRolQueEntregaAuthMe() = runBlocking {
+        coEvery { api.login(any()) } returns AuthResponse("tok")
+        coEvery { api.me() } returns MeResponse("notario.demo@notariax.test", 3, "Notario", "Demo", "22.222.222-2", "NOTARIO", "PERSONA")
+
+        repository.login("notario.demo@notariax.test", "demo1234")
+
+        assertEquals(Rol.NOTARIO, sesion.rol)
+        assertEquals("Notario Demo", sesion.nombre)
     }
 
     @Test

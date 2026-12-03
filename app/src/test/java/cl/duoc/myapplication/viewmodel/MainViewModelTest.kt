@@ -48,6 +48,17 @@ class MainViewModelTest {
     }
 
     @Test
+    fun notario_veSuInicioSinCargarTramitesDeCliente() {
+        val sesion = FakeSessionManager("t").apply { rol = cl.duoc.myapplication.model.Rol.NOTARIO }
+        val vm = MainViewModel(auth("notario.demo@notariax.test"), FakeProcedureRepository(), sesion, FakeBorradorLocal())
+
+        vm.cargarSesion()
+
+        assertEquals(cl.duoc.myapplication.model.Rol.NOTARIO, vm.uiState.value.rol)
+        assertEquals(0, vm.uiState.value.resumen.total)
+    }
+
+    @Test
     fun sinSesion_noCargaTramites() {
         val vm = MainViewModel(auth(null), FakeProcedureRepository(), FakeSessionManager(), FakeBorradorLocal())
 

@@ -297,7 +297,9 @@ Cada uno con 3–6 campos (`CampoFormato`) y su tipo de firma permitido.
 
 ### FASE 5 — Experiencia del notario (y admin)
 
-- [ ] **F5-T1 · Enrutamiento por rol.** Tras el login, según `user.role`: CLIENTE → `clienteGraph`; NOTARIO → `notarioGraph`; ADMIN → `adminGraph`. Usuarios demo para cada rol (ver F8-T2).
+> **Cambio de orden (03-12-2026, decidido con el equipo):** la Fase 5 en versión simple (notario + aviso para el admin) se hace **antes** que la Fase 4, porque el caso exige que el notario revise, apruebe u observe (3.1) y hoy eso no existe en la app. Después se retoma la Fase 4.
+
+- [x] **F5-T1 · Enrutamiento por rol.** Tras el login, según `user.role`: CLIENTE → `clienteGraph`; NOTARIO → `notarioGraph`; ADMIN → `adminGraph`. Usuarios demo para cada rol (ver F8-T2).
 
 - [ ] **F5-T2 · Bandeja del notario.** Lista de trámites ENVIADOS / EN_REVISION / OBSERVADOS (esperando corrección) / reenviados (marcados "Corregido"). Indicadores: pendientes hoy, tiempo promedio de revisión, aprobados/observados de la semana (usar skill **dataviz** para los gráficos). Filtros por tipo de firma y antigüedad; los más antiguos primero.
 

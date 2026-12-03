@@ -33,6 +33,8 @@ class AuthRepositoryImpl(
             val respuesta = api.login(LoginRequest(email = correo, password = password))
             // Guardamos la sesión abierta y el token (la contraseña no se guarda)
             sessionManager.iniciarSesion(correo, respuesta.authToken)
+            // F5-T1: con el token ya guardado se pregunta quién es (rol y nombre) para elegir sus pantallas
+            guardarRol(correo, respuesta.authToken)
             tokenValidado = true
             Result.success(Unit)
         } catch (e: HttpException) {
@@ -86,7 +88,9 @@ class AuthRepositoryImpl(
         if (tokenValidado) return usuario.correo
 
         return try {
-            api.me()
+            val yo = api.me()
+            // Sesiones guardadas antes de F5-T1 no tenían el rol: se actualiza aquí
+            sessionManager.iniciarSesion(usuario.correo, usuario.token, yo.aPerfil().rol, yo.aPerfil().nombreCompleto)
             tokenValidado = true
             usuario.correo
         } catch (e: HttpException) {
@@ -111,6 +115,16 @@ class AuthRepositoryImpl(
             Result.failure(if (e.code() == 401) SesionExpiradaException() else Exception("No se pudo cargar tu perfil (${mensajeDelServidor(e)})"))
         } catch (e: IOException) {
             Result.failure(SinConexionException())
+        }
+    }
+
+    // Si auth/me falla, la sesión sigue abierta como cliente (se corrige al validar el token)
+    private suspend fun guardarRol(correo: String, token: String) {
+        try {
+            val perfil = api.me().aPerfil()
+            sessionManager.iniciarSesion(correo, token, perfil.rol, perfil.nombreCompleto)
+        } catch (_: HttpException) {
+        } catch (_: IOException) {
         }
     }
 

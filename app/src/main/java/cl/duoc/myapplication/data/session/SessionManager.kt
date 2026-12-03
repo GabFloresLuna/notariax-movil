@@ -21,14 +21,12 @@ interface SessionManager {
     /** true si hay una sesión abierta. Seguro de llamar desde cualquier corrutina. */
     suspend fun haySesion(): Boolean
 
-    suspend fun iniciarSesion(correo: String, token: String)
+    /** Guarda la sesión. [rol] y [nombre] salen de auth/me (F5-T1); si no se conocen, es un cliente. */
+    suspend fun iniciarSesion(correo: String, token: String, rol: Rol = Rol.CLIENTE, nombre: String = "")
 
     suspend fun cerrarSesion()
 
-    /**
-     * Rol del usuario con sesión abierta. Mientras Xano no entregue `role` en auth/me
-     * (F2-T2, F5-T1), la sesión real se considera de un cliente.
-     */
+    /** Rol del usuario con sesión abierta (CLIENTE si no se conoce). */
     suspend fun rolActual(): Rol = Rol.CLIENTE
 
     /** Nombre para mostrar en el historial del trámite (ej: "Notario Demo"). */

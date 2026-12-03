@@ -1,5 +1,6 @@
 package cl.duoc.myapplication.data.session
 
+import cl.duoc.myapplication.model.Rol
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -19,9 +20,16 @@ class FakeSessionManager(var token: String? = null) : SessionManager {
 
     override suspend fun haySesion(): Boolean = token != null
 
-    override suspend fun iniciarSesion(correo: String, token: String) {
+    var rol: Rol = Rol.CLIENTE
+    var nombre: String = ""
+
+    override suspend fun iniciarSesion(correo: String, token: String, rol: Rol, nombre: String) {
         this.token = token
+        this.rol = rol
+        this.nombre = nombre
     }
+
+    override suspend fun rolActual(): Rol = rol
 
     override suspend fun cerrarSesion() {
         token = null

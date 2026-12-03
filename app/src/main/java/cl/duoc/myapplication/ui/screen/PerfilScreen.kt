@@ -92,6 +92,7 @@ fun PerfilScreen(
     onPestana: (PestanaCliente) -> Unit,
     onIniciarSesion: () -> Unit,
     onSesionCerrada: () -> Unit,
+    onNavigateBack: () -> Unit = {},
     viewModel: PerfilViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
@@ -132,9 +133,11 @@ fun PerfilScreen(
         onCerrarSesion = { confirmarCierre = true }
     )
 
+    // F5-T1: el notario y el admin no tienen las pestañas del cliente; vuelven a su inicio con la flecha
+    val esCliente = estado.perfil?.rol?.let { it == Rol.CLIENTE } ?: true
     Scaffold(
-        topBar = { NxTopBar(title = "Perfil") },
-        bottomBar = { NxBottomBar(seleccionada = PestanaCliente.PERFIL, onSeleccionar = onPestana) }
+        topBar = { NxTopBar(title = "Perfil", onBackClick = if (esCliente) null else onNavigateBack) },
+        bottomBar = { if (esCliente) NxBottomBar(seleccionada = PestanaCliente.PERFIL, onSeleccionar = onPestana) }
     ) { relleno ->
         Box(Modifier.padding(relleno).fillMaxSize()) {
             ContenidoPerfil(estado = estado, version = versionDeLaApp(), acciones = acciones)

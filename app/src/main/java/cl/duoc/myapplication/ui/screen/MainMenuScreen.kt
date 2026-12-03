@@ -63,6 +63,7 @@ import cl.duoc.myapplication.di.AppViewModelProvider
 import cl.duoc.myapplication.domain.GrupoTramites
 import cl.duoc.myapplication.domain.ResumenInicio
 import cl.duoc.myapplication.model.MainMenuUiState
+import cl.duoc.myapplication.model.Rol
 import cl.duoc.myapplication.model.Procedure
 import cl.duoc.myapplication.model.ProcedureStatus
 import cl.duoc.myapplication.model.TipoFirma
@@ -103,6 +104,15 @@ fun mainMenuScreen(
 
     // Se recarga cada vez que se vuelve al inicio, así los contadores quedan al día
     LaunchedEffect(Unit) { viewModel.cargarSesion() }
+
+    // F5-T1: cada rol tiene su propio inicio
+    if (uiState.estaLogueado) {
+        when (uiState.rol) {
+            Rol.NOTARIO -> return InicioNotario(nombre = uiState.nombreUsuario, onPerfil = onPerfil)
+            Rol.ADMIN -> return InicioAdmin(nombre = uiState.nombreUsuario, onPerfil = onPerfil)
+            else -> Unit
+        }
+    }
 
     InicioContenido(
         estado = uiState,

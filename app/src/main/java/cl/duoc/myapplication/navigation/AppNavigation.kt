@@ -153,7 +153,8 @@ fun appNavigation(inicio: DestinoInicial) {
                     PerfilScreen(
                         onPestana = { navController.irAPestana(it) },
                         onIniciarSesion = { navController.navigate(Login) },
-                        onSesionCerrada = { navController.volverAlMenu() }
+                        onSesionCerrada = { navController.volverAlMenu() },
+                        onNavigateBack = { navController.volverAlMenu() }
                     )
                 }
 

@@ -23,7 +23,8 @@ class DemoSessionManager(
 
     override suspend fun haySesion(): Boolean = token != null
 
-    override suspend fun iniciarSesion(correo: String, token: String) {
+    // En la demo el rol sale del correo (ver rolActual), no de lo que se entregue aquí
+    override suspend fun iniciarSesion(correo: String, token: String, rol: Rol, nombre: String) {
         correoActual = correo
         this.token = token
     }

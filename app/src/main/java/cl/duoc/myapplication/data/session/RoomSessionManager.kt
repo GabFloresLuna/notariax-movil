@@ -3,6 +3,7 @@ package cl.duoc.myapplication.data.session
 import cl.duoc.myapplication.data.local.ProcedureDao
 import cl.duoc.myapplication.data.local.UsuarioDao
 import cl.duoc.myapplication.data.local.UsuarioEntity
+import cl.duoc.myapplication.model.Rol
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -39,9 +40,11 @@ class RoomSessionManager(
 
     override suspend fun haySesion(): Boolean = withContext(Dispatchers.IO) { tokenActual() != null }
 
-    override suspend fun iniciarSesion(correo: String, token: String) {
+    override suspend fun iniciarSesion(correo: String, token: String, rol: Rol, nombre: String) {
         // La contraseña nunca se guarda
-        usuarioDao.insertar(UsuarioEntity(correo = correo, password = "", logueado = true, token = token))
+        usuarioDao.insertar(
+            UsuarioEntity(correo = correo, password = "", logueado = true, token = token, rol = rol.name, nombre = nombre)
+        )
         this.token = token
         cargado = true
     }
@@ -54,6 +57,14 @@ class RoomSessionManager(
         token = null
         cargado = true
     }
+
+    override suspend fun rolActual(): Rol {
+        val guardado = usuarioDao.obtenerLogueado()?.rol
+        return Rol.entries.firstOrNull { it.name == guardado } ?: Rol.CLIENTE
+    }
+
+    override suspend fun nombreActual(): String =
+        usuarioDao.obtenerLogueado()?.nombre?.takeIf { it.isNotBlank() } ?: "Cliente"
 
     override suspend fun expirarSesion(notificar: Boolean) {
         cerrarSesion()

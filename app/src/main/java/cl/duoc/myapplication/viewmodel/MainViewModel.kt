@@ -8,6 +8,7 @@ import cl.duoc.myapplication.data.repository.ProcedureRepository
 import cl.duoc.myapplication.data.session.SessionManager
 import cl.duoc.myapplication.domain.ResumenInicio
 import cl.duoc.myapplication.model.MainMenuUiState
+import cl.duoc.myapplication.model.Rol
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -40,15 +41,19 @@ class MainViewModel(
                 _uiState.value = MainMenuUiState()
                 return@launch
             }
+            val rol = sessionManager.rolActual()
             _uiState.update {
                 it.copy(
                     estaLogueado = true,
                     correoUsuario = correo,
                     nombreUsuario = nombreParaSaludo(correo),
+                    rol = rol,
                     // F3-T5: trámite sin terminar en este teléfono ("Continuar")
-                    borradorPendiente = borradorLocal.leer()
+                    borradorPendiente = borradorLocal.leer().takeIf { rol == Rol.CLIENTE }
                 )
             }
+            // F5-T1: el resumen de "mis trámites" es solo del cliente
+            if (rol != Rol.CLIENTE) return@launch
             cargarConCache(procedureRepository, incluir = { true }) { lista ->
                 _uiState.update {
                     it.copy(
