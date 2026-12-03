@@ -15,6 +15,7 @@ import cl.duoc.myapplication.viewmodel.MisTramitesViewModel
 import cl.duoc.myapplication.viewmodel.NewProcedureViewModel
 import cl.duoc.myapplication.viewmodel.OnboardingViewModel
 import cl.duoc.myapplication.viewmodel.PerfilViewModel
+import cl.duoc.myapplication.viewmodel.BandejaNotarioViewModel
 import cl.duoc.myapplication.viewmodel.RegisterViewModel
 import cl.duoc.myapplication.viewmodel.VisorDocumentoViewModel
 
@@ -42,6 +43,7 @@ object AppViewModelProvider {
         initializer { VisorDocumentoViewModel(contenedor().archivos) }
         initializer { DetalleTramiteViewModel(contenedor().procedureRepository, contenedor().sessionManager) }
         initializer { PerfilViewModel(contenedor().authRepository, contenedor().preferenciasApp) }
+        initializer { BandejaNotarioViewModel(contenedor().procedureRepository) }
         initializer { CorreccionTramiteViewModel(contenedor().procedureRepository, contenedor().archivos) }
     }
 }

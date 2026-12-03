@@ -108,7 +108,7 @@ fun mainMenuScreen(
     // F5-T1: cada rol tiene su propio inicio
     if (uiState.estaLogueado) {
         when (uiState.rol) {
-            Rol.NOTARIO -> return InicioNotario(nombre = uiState.nombreUsuario, onPerfil = onPerfil)
+            Rol.NOTARIO -> return BandejaNotarioScreen(onPerfil = onPerfil, onAbrirTramite = onAbrirTramite)
             Rol.ADMIN -> return InicioAdmin(nombre = uiState.nombreUsuario, onPerfil = onPerfil)
             else -> Unit
         }

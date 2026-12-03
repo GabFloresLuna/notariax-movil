@@ -161,6 +161,10 @@ Pruebas tras F3-T7: 221 (xano) y 244 (demo), 0 fallos; `assembleDebug` OK.
 
 Pruebas tras F5-T1: 226 (xano) y 249 (demo), 0 fallos; `assembleDebug` OK. Falta probarlo en el teléfono (no estaba conectado).
 
+| F5-T2 | Bandeja del notario (versión simple acordada): `BandejaNotarioScreen` es el inicio del notario (`BandejaNotarioViewModel` + `domain/BandejaNotario`). Contadores tocables (por revisar, en revisión, observados) y "recibidos hoy" en hora de Chile; filtros por estado y tipo de firma; los más antiguos primero, con "Hace N días" y marca "prioritario" desde 3 días. Tocar una tarjeta abre el detalle del trámite (la pantalla de revisión con acciones es F5-T3). **No incluido** (fuera del alcance simple): tiempo promedio de revisión, gráficos semanales y la etiqueta "Corregido" (el servidor no la entrega en la bandeja). |
+
+Pruebas tras F5-T2: 233 (xano) y 256 (demo), 0 fallos; `assembleDebug` OK. Falta probarlo en el teléfono.
+
 Fases 4 a 8 y el resto de la 3: pendientes, ver el plan.
 
 ### 3.1 F1-T3: lo que está en el disco del dueño, sin commit
@@ -190,7 +194,7 @@ Criterio de aceptación de F1-T3: el onboarding se ve una sola vez y tiene "Salt
 
 1. ~~F1-T3~~ y ~~F1-T4~~ hechas.
 2. ~~F1-T5~~ hecha. **Fase 1 completa.**
-2b. ~~Fase 2~~ completa (F2-T1 a F2-T5). Fase 3: ~~F3-T1~~ y ~~F3-T2~~ hechas. ~~F3-T3~~ a ~~F3-T7~~ hechas: **Fase 3 completa**. Se adelanta la Fase 5 simple: ~~F5-T1~~ hecha; siguiente F5-T2 (bandeja del notario), luego F5-T3 y después Fase 4 (F4-T1), tras el push del usuario.
+2b. ~~Fase 2~~ completa (F2-T1 a F2-T5). Fase 3: ~~F3-T1~~ y ~~F3-T2~~ hechas. ~~F3-T3~~ a ~~F3-T7~~ hechas: **Fase 3 completa**. Se adelanta la Fase 5 simple: ~~F5-T1~~ y ~~F5-T2~~ hechas; siguiente F5-T3 (revisión con aprobar/observar/rechazar) y después Fase 4 (F4-T1), tras el push del usuario.
 3. (F1-T5 hecha; la transición compartida tarjeta → detalle pasó a F2-T5.)
 4. **Fase 2 — Ciclo de vida del trámite** (máquina de estados con BORRADOR, PENDIENTE_FIRMA, ENVIADO, EN_REVISION, OBSERVADO, APROBADO/FINALIZADO, RECHAZADO, CANCELADO; historial de cambios; cambios en Xano). Los colores de chip `atencion` (observado) y `dorado` (finalizado) ya existen en `ColoresDeEstado`. Extender `StatusChip` y los datos del flavor demo cuando se agreguen estados.
 5. Fases 3 a 8 según el plan. Al terminar la Fase 1 completa corresponde un aviso de push.

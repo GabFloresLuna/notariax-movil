@@ -10,7 +10,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.AdminPanelSettings
-import androidx.compose.material.icons.filled.Inbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -26,27 +25,6 @@ import cl.duoc.myapplication.ui.components.NxTopBar
 import cl.duoc.myapplication.ui.components.SimulationBanner
 import cl.duoc.myapplication.ui.theme.Dimens
 import cl.duoc.myapplication.ui.theme.NotariaxmovilTheme
-
-/**
- * Inicio del notario (F5-T1). La bandeja de revisión llega en F5-T2; por ahora se ve su lugar
- * y el acceso al perfil.
- */
-@Composable
-fun InicioNotario(nombre: String, onPerfil: () -> Unit) {
-    Scaffold(topBar = { NxTopBar(title = "Bandeja de revisión", actions = { BotonPerfil(onPerfil) }) }) { relleno ->
-        Column(
-            modifier = Modifier.padding(relleno).fillMaxSize().padding(Dimens.EspacioM),
-            verticalArrangement = Arrangement.spacedBy(Dimens.EspacioM)
-        ) {
-            Text("Hola, $nombre", style = MaterialTheme.typography.headlineMedium)
-            EmptyState(
-                icono = Icons.Filled.Inbox,
-                titulo = "Muy pronto",
-                mensaje = "Aquí verás los trámites enviados por los clientes para revisarlos, aprobarlos u observarlos."
-            )
-        }
-    }
-}
 
 /**
  * Inicio del administrador (F5-T1). El panel completo es opcional en el plan (F5-T4): por ahora
@@ -87,15 +65,11 @@ fun InicioAdmin(nombre: String, onPerfil: () -> Unit) {
 }
 
 @Composable
-private fun BotonPerfil(onPerfil: () -> Unit) {
+internal fun BotonPerfil(onPerfil: () -> Unit) {
     IconButton(onClick = onPerfil) {
         Icon(Icons.Filled.AccountCircle, contentDescription = "Mi perfil", tint = MaterialTheme.colorScheme.primary)
     }
 }
-
-@Preview(name = "Inicio notario oscuro")
-@Composable
-private fun PreviewInicioNotario() = NotariaxmovilTheme(darkTheme = true) { InicioNotario("Notario Demo", onPerfil = {}) }
 
 @Preview(name = "Inicio admin claro", heightDp = 900)
 @Composable
