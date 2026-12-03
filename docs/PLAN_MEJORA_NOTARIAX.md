@@ -417,5 +417,5 @@ Instalación típica en el proyecto: copiar la carpeta de la skill a `.claude/sk
 2. ~~Cambio de paquete~~ → **no por ahora**; se mantiene `cl.duoc.myapplication` (decidido 02-12-2026).
 3. Hilt vs contenedor manual según lo permitido en DSY1105 (F0-T2).
 4. `BiometricPrompt` real como candado o solo simulación (F6-T3).
-5. Límites del plan gratuito de Xano para archivos y peticiones (F2-T3, F0-T4).
+5. ~~Límites del plan gratuito de Xano para archivos y peticiones~~ → el plan Free no permite guardar archivos: **opción A**, base64 en la tabla `archivo`, máximo 2 MB por archivo; peticiones: 10 cada 20 s (decidido 03-12-2026).
 6. ¿Notario revisa los tres tipos de firma o solo la notariada? (Recomendación MVP: **todos pasan por revisión**, para demostrar el flujo que pide el caso; la notariada además exige verificación de identidad simulada.)
