@@ -21,6 +21,11 @@ import kotlinx.serialization.Serializable
 @Serializable data object OldStatus
 @Serializable data class DetalleTramite(val id: String)
 
+// --- Pestañas aún en construcción (F6-T1 verificar, F3-T7 perfil, F3-T3 catálogo de formatos) ---
+@Serializable data object Verificar
+@Serializable data object Perfil
+@Serializable data object Formatos
+
 // --- Nuevo trámite (sub-grafo del cliente) ---
 @Serializable data object NuevoTramiteGraph
 @Serializable data object NuevoTramite

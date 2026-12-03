@@ -36,6 +36,9 @@ import cl.duoc.myapplication.ui.screen.RegisterScreen
 import cl.duoc.myapplication.ui.screen.StatusScreen
 import cl.duoc.myapplication.ui.screen.mainMenuScreen
 import cl.duoc.myapplication.ui.screen.OnboardingScreen
+import cl.duoc.myapplication.ui.screen.ProximamenteScreen
+import cl.duoc.myapplication.ui.components.NxBottomBar
+import cl.duoc.myapplication.ui.components.PestanaCliente
 import cl.duoc.myapplication.viewmodel.DestinoInicial
 import cl.duoc.myapplication.viewmodel.NewProcedureViewModel
 
@@ -46,7 +49,8 @@ private const val DURACION_TRANSICION = 300
  * las pantallas solo avisan que se tocó algo mediante sus callbacks.
  *
  * Estructura (rutas tipadas en Rutas.kt):
- * - Onboarding (solo la primera vez) y MainMenu, sueltas.
+ * - Onboarding (solo la primera vez) y MainMenu (inicio con barra inferior), sueltas.
+ * - Pestañas de la barra inferior: Status (Mis trámites), Verificar y Perfil, siempre sobre el inicio.
  * - AuthGraph: Login, Register y ForgotPassword.
  * - ClienteGraph: Status, OldStatus y el sub-grafo NuevoTramiteGraph
  *   (formulario + firma simple/avanzada, que comparten un mismo NewProcedureViewModel).
@@ -113,11 +117,43 @@ fun appNavigation(inicio: DestinoInicial) {
                 }
 
                 composable<MainMenu> {
-                    mainMenuScreen(
-                        onNavigateToLoginScreen = { navController.navigate(AuthGraph) },
-                        onNavigateToNewProcedureScreen = { navController.navigate(NuevoTramiteGraph) },
-                        onNavigateToStatusScreen = { navController.navigate(Status) },
-                        onNavigateToOldStatusScreen = { navController.navigate(OldStatus) }
+                    DestinoAnimado {
+                        mainMenuScreen(
+                            onNavigateToLoginScreen = { navController.navigate(AuthGraph) },
+                            onNuevoTramite = { navController.irAPestana(PestanaCliente.NUEVO) },
+                            onMisTramites = { navController.irAPestana(PestanaCliente.MIS_TRAMITES) },
+                            onVerificar = { navController.irAPestana(PestanaCliente.VERIFICAR) },
+                            onFormatos = { navController.navigate(Formatos) },
+                            onPerfil = { navController.irAPestana(PestanaCliente.PERFIL) },
+                            onAbrirTramite = { navController.navigate(DetalleTramite(it)) }
+                        )
+                    }
+                }
+
+                // Pestañas provisionales: se reemplazan en F6-T1 (Verificar) y F3-T7 (Perfil)
+                composable<Verificar> {
+                    ProximamenteScreen(
+                        titulo = "Verificar documento",
+                        mensaje = "Aquí podrás comprobar si un documento NotariaX es válido con su código NX o su QR.",
+                        pestana = PestanaCliente.VERIFICAR,
+                        onPestana = { navController.irAPestana(it) }
+                    )
+                }
+
+                composable<Perfil> {
+                    ProximamenteScreen(
+                        titulo = "Perfil",
+                        mensaje = "Aquí verás tus datos y preferencias. Por ahora puedes cerrar sesión desde el ícono de cuenta del inicio.",
+                        pestana = PestanaCliente.PERFIL,
+                        onPestana = { navController.irAPestana(it) }
+                    )
+                }
+
+                composable<Formatos> {
+                    ProximamenteScreen(
+                        titulo = "Formatos",
+                        mensaje = "Aquí estará el catálogo de formatos notariales para crear un trámite en pocos pasos.",
+                        onNavigateBack = { navController.popBackStack() }
                     )
                 }
 
@@ -160,8 +196,14 @@ fun appNavigation(inicio: DestinoInicial) {
                     composable<Status> {
                         DestinoAnimado {
                             StatusScreen(
-                                onNavigateBack = { navController.popBackStack() },
-                                onAbrirTramite = { navController.navigate(DetalleTramite(it)) }
+                                onNavigateBack = null,
+                                onAbrirTramite = { navController.navigate(DetalleTramite(it)) },
+                                bottomBar = {
+                                    NxBottomBar(
+                                        seleccionada = PestanaCliente.MIS_TRAMITES,
+                                        onSeleccionar = { navController.irAPestana(it) }
+                                    )
+                                }
                             )
                         }
                     }
@@ -228,6 +270,28 @@ fun appNavigation(inicio: DestinoInicial) {
 // Abre el visor de un documento adjunto
 internal fun NavController.abrirVisor(documento: Documento) {
     navigate(VisorDocumento(uri = documento.uri, nombre = documento.nombre, mimeType = documento.mimeType))
+}
+
+/**
+ * Cambia de pestaña de la barra inferior. Las pestañas no se apilan: siempre quedan sobre el
+ * inicio, así "atrás" desde cualquiera vuelve al inicio. "Nuevo" abre el asistente encima.
+ */
+private fun NavController.irAPestana(pestana: PestanaCliente) {
+    when (pestana) {
+        PestanaCliente.INICIO -> volverAlMenu()
+        PestanaCliente.NUEVO -> navigate(NuevoTramiteGraph)
+        else -> {
+            val destino: Any = when (pestana) {
+                PestanaCliente.MIS_TRAMITES -> Status
+                PestanaCliente.VERIFICAR -> Verificar
+                else -> Perfil
+            }
+            navigate(destino) {
+                popUpTo<MainMenu> { inclusive = false }
+                launchSingleTop = true
+            }
+        }
+    }
 }
 
 // Vuelve al menú principal sacando del historial todo lo que se abrió después de él

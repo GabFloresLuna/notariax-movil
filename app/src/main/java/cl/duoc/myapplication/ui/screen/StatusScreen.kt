@@ -34,17 +34,19 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 @Composable
 fun StatusScreen(
     viewModel: StatusViewModel = viewModel(factory = AppViewModelProvider.Factory),
-    onNavigateBack: () -> Unit,
+    onNavigateBack: (() -> Unit)?,
     onAbrirTramite: (String) -> Unit = {},
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    bottomBar: @Composable () -> Unit = {}
 ) {
     val state = viewModel.uiState.collectAsStateWithLifecycle().value
     val vibracion = LocalHapticFeedback.current
 
     Scaffold(
         topBar = {
-            AppHeader(title = "Estado de trámites", onBackClick = onNavigateBack)
+            AppHeader(title = "Mis trámites", onBackClick = onNavigateBack)
         },
+        bottomBar = bottomBar,
         modifier = modifier
     ) { paddingValues ->
         // Deslizar hacia abajo para actualizar, con una vibración suave al soltar
@@ -86,7 +88,7 @@ fun StatusScreen(
 
                 state.procedures.isEmpty() -> {
                     Text(
-                        text = "No tienes trámites en curso. Ingresa uno desde el menú principal.",
+                        text = "No tienes trámites en curso. Crea uno con el botón «+» de abajo.",
                         modifier = Modifier
                             .align(Alignment.Center)
                             .padding(24.dp),

@@ -1,9 +1,16 @@
 package cl.duoc.myapplication.model
+
+import cl.duoc.myapplication.domain.ResumenInicio
+
 /**
- * Estado de la interfaz para el Menú Principal.
+ * Estado de la pantalla de inicio (dashboard del cliente).
  */
 data class MainMenuUiState(
-    val nombreUsuario: String = "", // Correo del usuario logueado
-    val estaLogueado: Boolean = false, // Para mostrar "Cerrar sesión" en el perfil
-    val isLoading: Boolean = false
+    val nombreUsuario: String = "",      // Nombre para el saludo (o el inicio del correo)
+    val correoUsuario: String = "",      // Correo de la sesión, para el menú de perfil
+    val estaLogueado: Boolean = false,
+    val isLoading: Boolean = false,      // Primera carga sin nada que mostrar
+    val resumen: ResumenInicio = ResumenInicio(),
+    val errorMessage: String? = null,    // Falló la carga y no hay lista guardada
+    val aviso: String? = null            // Hay datos visibles, pero no son los últimos (ej: sin conexión)
 )

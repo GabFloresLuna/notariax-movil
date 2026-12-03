@@ -30,7 +30,9 @@ object AppViewModelProvider {
         initializer { LoginViewModel(contenedor().authRepository) }
         initializer { RegisterViewModel(contenedor().authRepository) }
         initializer { ForgotPasswordViewModel(contenedor().authRepository) }
-        initializer { MainViewModel(contenedor().authRepository) }
+        initializer {
+            MainViewModel(contenedor().authRepository, contenedor().procedureRepository, contenedor().sessionManager)
+        }
         initializer { StatusViewModel(contenedor().procedureRepository) }
         initializer { OldStatusViewModel(contenedor().procedureRepository) }
         initializer { NewProcedureViewModel(contenedor().procedureRepository, contenedor().archivos) }
