@@ -7,6 +7,7 @@ import cl.duoc.myapplication.data.archivos.ArchivosRepository
 import cl.duoc.myapplication.domain.CodigoVerificacion
 import cl.duoc.myapplication.domain.ValidadorArchivos
 import cl.duoc.myapplication.model.ComentarioRequest
+import cl.duoc.myapplication.model.NuevaObservacion
 import cl.duoc.myapplication.model.ApiError
 import com.google.gson.Gson
 import cl.duoc.myapplication.domain.Formato
@@ -281,6 +282,13 @@ class ProcedureRepositoryImpl(
         val textos = observaciones.map { it.trim() }.filter { it.isNotEmpty() }
         if (textos.isEmpty()) return Result.failure(IllegalArgumentException("Agrega al menos una observación"))
         return accion(id) { api.observar(it, ObservarRequest(textos)) }
+    }
+
+    override suspend fun devolver(id: String, observaciones: List<NuevaObservacion>): Result<Procedure> {
+        val validas = observaciones.map { it.copy(texto = it.texto.trim()) }.filter { it.texto.isNotEmpty() }
+        if (validas.isEmpty()) return Result.failure(IllegalArgumentException("Agrega al menos una observación"))
+        val documentos = validas.map { it.documentoNombre }.takeIf { lista -> lista.any { it != null } }
+        return accion(id) { api.observar(it, ObservarRequest(validas.map { o -> o.texto }, documentos)) }
     }
 
     override suspend fun rechazar(id: String, motivo: String): Result<Procedure> {

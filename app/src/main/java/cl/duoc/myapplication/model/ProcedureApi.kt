@@ -112,7 +112,9 @@ data class ComentarioRequest(
 
 // Cuerpo de POST procedure/{id}/observar
 data class ObservarRequest(
-    val observaciones: List<String>
+    val observaciones: List<String>,
+    // F5-T3: documento al que se refiere cada observación (mismo orden; null = ninguno). Opcional en Xano.
+    val documentos: List<String?>? = null
 )
 
 // Respuesta pública de GET verificar/{codigo}

@@ -4,6 +4,7 @@ import cl.duoc.myapplication.data.repository.SinPermisoException
 import cl.duoc.myapplication.domain.CodigoVerificacion
 import cl.duoc.myapplication.domain.ProcedureStateMachine
 import cl.duoc.myapplication.domain.TransicionInvalidaException
+import cl.duoc.myapplication.model.NuevaObservacion
 import cl.duoc.myapplication.model.ProcedureStatus
 import cl.duoc.myapplication.model.Rol
 import kotlinx.coroutines.runBlocking
@@ -112,6 +113,20 @@ class DemoCicloDeVidaTest {
 
         assertEquals(ProcedureStatus.ENVIADO, reenviado.estado)
         assertTrue(tramites.getObservaciones(enRevision).getOrThrow().all { it.resuelta })
+    }
+
+    @Test
+    fun devolverConDocumento_elClienteVeAQueDocumentoSeRefiere() = runBlocking {
+        entrarComo("notario")
+        tramites.devolver(
+            enRevision,
+            listOf(NuevaObservacion("La página 2 no se lee", "respaldo.pdf"), NuevaObservacion("Falta la fecha"))
+        ).getOrThrow()
+
+        entrarComo("cliente")
+        val pendientes = tramites.getObservaciones(enRevision).getOrThrow().filter { !it.resuelta }
+        assertEquals(listOf("respaldo.pdf", null), pendientes.map { it.documentoNombre })
+        assertEquals(ProcedureStatus.OBSERVADO, tramites.getProcedure(enRevision).getOrThrow().estado)
     }
 
     @Test

@@ -306,3 +306,16 @@ Probado por API (script con pausas: el plan gratuito permite **10 peticiones cad
 1. `POST documento/archivo` falla con `Unable to locate input: archivo.mime` (el input `archivo` debe ser de tipo *file resource*). Sin esto no se puede crear un trámite con documentos desde la versión xano.
 2. Las reglas que bloquean un cambio (borrar un trámite no borrador, transición inválida) responden **200** con `{"payload": "...", "statement": "Throw Error"}`. Deben responder **400** con `message` (Xano no tiene 409). La app ya se defiende: no acepta un 200 sin trámite (`ServidorSinConfirmarException`) y muestra el `message` de un 400.
 3. (Menor) `GET procedure` no trae `documentos` anidados; la app los pide al abrir el detalle.
+
+
+---
+
+# F5-T3 — Revisión del notario
+
+`POST procedure/{id}/observar` acepta ahora un campo **opcional** `documentos`: lista del mismo largo que `observaciones` con el nombre del documento al que se refiere cada una (`null` = ninguno). Ejemplo: `{"observaciones": ["La página 2 no se lee", "Falta la fecha"], "documentos": ["poder.pdf", null]}`. Solo se envía si al menos una observación tiene documento.
+- **Pendiente en Xano (opcional):** guardar cada valor en `observacion.documento_nombre`. Mientras no exista, Xano ignora el campo y todo sigue funcionando; solo se pierde la asociación (el cliente no ve a qué documento se refiere).
+
+## Re-prueba del workspace nuevo (03-12-2026)
+- ✅ Reglas de negocio responden **400** con `message` (DELETE de no borrador, cancelar un FINALIZADO).
+- ✅ `GET procedure` trae `documentos` anidados.
+- ❌ `POST documento/archivo` sigue con `Unable to locate input: archivo.mime` (500). La app envía el campo multipart `archivo`.

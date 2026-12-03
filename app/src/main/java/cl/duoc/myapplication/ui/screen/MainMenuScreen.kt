@@ -98,7 +98,8 @@ fun mainMenuScreen(
     onVerificar: () -> Unit = {},
     onFormatos: () -> Unit = {},
     onPerfil: () -> Unit = {},
-    onAbrirTramite: (String) -> Unit = {}
+    onAbrirTramite: (String) -> Unit = {},
+    onRevisarTramite: (String) -> Unit = {} // F5-T3: el notario abre la revisión
 ) {
     val uiState = viewModel.uiState.collectAsStateWithLifecycle().value
 
@@ -108,7 +109,7 @@ fun mainMenuScreen(
     // F5-T1: cada rol tiene su propio inicio
     if (uiState.estaLogueado) {
         when (uiState.rol) {
-            Rol.NOTARIO -> return BandejaNotarioScreen(onPerfil = onPerfil, onAbrirTramite = onAbrirTramite)
+            Rol.NOTARIO -> return BandejaNotarioScreen(onPerfil = onPerfil, onAbrirTramite = onRevisarTramite)
             Rol.ADMIN -> return InicioAdmin(nombre = uiState.nombreUsuario, onPerfil = onPerfil)
             else -> Unit
         }

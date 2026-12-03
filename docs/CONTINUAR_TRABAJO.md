@@ -165,6 +165,10 @@ Pruebas tras F5-T1: 226 (xano) y 249 (demo), 0 fallos; `assembleDebug` OK. Falta
 
 Pruebas tras F5-T2: 233 (xano) y 256 (demo), 0 fallos; `assembleDebug` OK. Falta probarlo en el teléfono.
 
+| F5-T3 | Revisión del notario: `RevisionTramiteScreen` (ruta `RevisarTramite`, se abre desde la bandeja) con `RevisionTramiteViewModel` y `domain/RevisionTramite`. Muestra antecedentes (con los campos del formato), documentos (visor), observaciones anteriores e historial. ENVIADO → "Comenzar revisión" (`tomar`). EN_REVISION → verificación según el trámite (RUT, representante si es empresa, formato, documentos, firma, identidad simulada si es notariada) y tres acciones: **Aprobar** (solo con la verificación completa; diálogo con comentario opcional; finaliza con código NX), **Devolver con observaciones** (editor de una o varias, cada una opcionalmente asociada a un documento; mínimo una con texto) y **Rechazar** (motivo obligatorio, mínimo 10 caracteres). Nueva acción de repositorio `devolver(id, List<NuevaObservacion>)`; en Xano envía `documentos` opcional junto a `observaciones`. |
+
+Pruebas tras F5-T3: 247 (xano) y 271 (demo), 0 fallos; `assembleDebug` OK. Falta probarlo en el teléfono.
+
 Fases 4 a 8 y el resto de la 3: pendientes, ver el plan.
 
 ### 3.1 F1-T3: lo que está en el disco del dueño, sin commit
@@ -194,7 +198,7 @@ Criterio de aceptación de F1-T3: el onboarding se ve una sola vez y tiene "Salt
 
 1. ~~F1-T3~~ y ~~F1-T4~~ hechas.
 2. ~~F1-T5~~ hecha. **Fase 1 completa.**
-2b. ~~Fase 2~~ completa (F2-T1 a F2-T5). Fase 3: ~~F3-T1~~ y ~~F3-T2~~ hechas. ~~F3-T3~~ a ~~F3-T7~~ hechas: **Fase 3 completa**. Se adelanta la Fase 5 simple: ~~F5-T1~~ y ~~F5-T2~~ hechas; siguiente F5-T3 (revisión con aprobar/observar/rechazar) y después Fase 4 (F4-T1), tras el push del usuario.
+2b. ~~Fase 2~~ completa (F2-T1 a F2-T5). Fase 3: ~~F3-T1~~ y ~~F3-T2~~ hechas. ~~F3-T3~~ a ~~F3-T7~~ hechas: **Fase 3 completa**. Se adelanta la Fase 5 simple: ~~F5-T1~~, ~~F5-T2~~ y ~~F5-T3~~ hechas (F5-T4, panel admin, opcional); siguiente: Fase 4 (F4-T1) y después Fase 4 (F4-T1), tras el push del usuario.
 3. (F1-T5 hecha; la transición compartida tarjeta → detalle pasó a F2-T5.)
 4. **Fase 2 — Ciclo de vida del trámite** (máquina de estados con BORRADOR, PENDIENTE_FIRMA, ENVIADO, EN_REVISION, OBSERVADO, APROBADO/FINALIZADO, RECHAZADO, CANCELADO; historial de cambios; cambios en Xano). Los colores de chip `atencion` (observado) y `dorado` (finalizado) ya existen en `ColoresDeEstado`. Extender `StatusChip` y los datos del flavor demo cuando se agreguen estados.
 5. Fases 3 a 8 según el plan. Al terminar la Fase 1 completa corresponde un aviso de push.

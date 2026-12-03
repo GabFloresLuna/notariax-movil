@@ -20,6 +20,9 @@ import kotlinx.serialization.Serializable
 // grupo: nombre de un GrupoTramites para abrir esa pestaña (null = En curso)
 @Serializable data class MisTramites(val grupo: String? = null)
 @Serializable data class DetalleTramite(val id: String)
+
+// F5-T3: revisión del notario (se abre desde la bandeja)
+@Serializable data class RevisarTramite(val id: String)
 // F3-T6: corregir un trámite OBSERVADO y reenviarlo
 @Serializable data class CorregirTramite(val id: String)
 

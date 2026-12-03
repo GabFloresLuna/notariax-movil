@@ -22,6 +22,7 @@ import androidx.navigation.NavController
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import cl.duoc.myapplication.ui.screen.VisorDocumentoScreen
+import cl.duoc.myapplication.ui.screen.RevisionTramiteScreen
 import cl.duoc.myapplication.model.Documento
 import androidx.navigation.toRoute
 import androidx.navigation.compose.composable
@@ -134,7 +135,8 @@ fun appNavigation(inicio: DestinoInicial) {
                             // El catálogo de formatos es el paso 1 del asistente
                             onFormatos = { navController.irAPestana(PestanaCliente.NUEVO) },
                             onPerfil = { navController.irAPestana(PestanaCliente.PERFIL) },
-                            onAbrirTramite = { navController.navigate(DetalleTramite(it)) }
+                            onAbrirTramite = { navController.navigate(DetalleTramite(it)) },
+                            onRevisarTramite = { navController.navigate(RevisarTramite(it)) }
                         )
                     }
                 }
@@ -218,6 +220,16 @@ fun appNavigation(inicio: DestinoInicial) {
                                 onCorregir = { id -> navController.navigate(CorregirTramite(id)) },
                                 tramiteCorregido = corregido,
                                 onCorreccionVista = { entrada.savedStateHandle[TRAMITE_CORREGIDO] = false },
+                                onVerDocumento = { navController.abrirVisor(it) }
+                            )
+                        }
+                    }
+
+                    composable<RevisarTramite> { entrada ->
+                        DestinoAnimado {
+                            RevisionTramiteScreen(
+                                procedureId = entrada.toRoute<RevisarTramite>().id,
+                                onNavigateBack = { navController.popBackStack() },
                                 onVerDocumento = { navController.abrirVisor(it) }
                             )
                         }

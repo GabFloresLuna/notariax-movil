@@ -5,6 +5,7 @@ import cl.duoc.myapplication.model.DatosTramite
 import cl.duoc.myapplication.model.Documento
 import cl.duoc.myapplication.model.EventoTramite
 import cl.duoc.myapplication.model.Observacion
+import cl.duoc.myapplication.model.NuevaObservacion
 import cl.duoc.myapplication.model.Procedure
 import cl.duoc.myapplication.model.ReemplazoDocumento
 import cl.duoc.myapplication.model.ProcedureStatus
@@ -119,6 +120,12 @@ class FakeProcedureRepository(
     override suspend fun aprobar(id: String, comentario: String?) = registrar("aprobar:$id")
 
     override suspend fun observar(id: String, observaciones: List<String>) = registrar("observar:$id")
+
+    val devoluciones = mutableListOf<Pair<String, List<NuevaObservacion>>>()
+    override suspend fun devolver(id: String, observaciones: List<NuevaObservacion>): Result<Procedure> {
+        devoluciones += id to observaciones
+        return registrar("devolver:$id")
+    }
 
     override suspend fun rechazar(id: String, motivo: String) = registrar("rechazar:$id")
 

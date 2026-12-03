@@ -13,6 +13,9 @@ data class EventoTramite(
 )
 
 /** Observación del notario que el cliente debe corregir antes de reenviar. */
+/** Observación que el notario está por enviar (F5-T3); puede referirse a un documento. */
+data class NuevaObservacion(val texto: String, val documentoNombre: String? = null)
+
 data class Observacion(
     val id: String,
     val procedureId: String,

@@ -13,6 +13,7 @@ import cl.duoc.myapplication.domain.ValidadorArchivos
 import cl.duoc.myapplication.model.DatosTramite
 import cl.duoc.myapplication.model.Documento
 import cl.duoc.myapplication.model.EventoTramite
+import cl.duoc.myapplication.model.NuevaObservacion
 import cl.duoc.myapplication.model.Observacion
 import cl.duoc.myapplication.model.Procedure
 import cl.duoc.myapplication.model.ReemplazoDocumento
@@ -258,15 +259,22 @@ class DemoProcedureRepository(
         }
     }
 
-    override suspend fun observar(id: String, observaciones: List<String>): Result<Procedure> {
-        val textos = observaciones.map { it.trim() }.filter { it.isNotEmpty() }
-        if (textos.isEmpty()) return Result.failure(IllegalArgumentException("Agrega al menos una observación"))
-        val resumen = if (textos.size == 1) "1 observación" else "${textos.size} observaciones"
+    override suspend fun observar(id: String, observaciones: List<String>): Result<Procedure> =
+        devolver(id, observaciones.map { NuevaObservacion(it) })
+
+    // F5-T3: cada observación puede quedar asociada a un documento
+    override suspend fun devolver(id: String, observaciones: List<NuevaObservacion>): Result<Procedure> {
+        val validas = observaciones.map { it.copy(texto = it.texto.trim()) }.filter { it.texto.isNotEmpty() }
+        if (validas.isEmpty()) return Result.failure(IllegalArgumentException("Agrega al menos una observación"))
+        val resumen = if (validas.size == 1) "1 observación" else "${validas.size} observaciones"
         return cambiarEstado(id, ProcedureStatus.OBSERVADO, "Devuelto con $resumen") {
             val momento = ahora()
-            textos.forEach { texto ->
+            validas.forEach { nueva ->
                 this.observaciones.add(
-                    Observacion(id = (siguienteObservacion++).toString(), procedureId = id, texto = texto, creadoEn = momento)
+                    Observacion(
+                        id = (siguienteObservacion++).toString(), procedureId = id, texto = nueva.texto,
+                        documentoNombre = nueva.documentoNombre, creadoEn = momento
+                    )
                 )
             }
         }

@@ -10,6 +10,8 @@ import cl.duoc.myapplication.model.Documento
 import cl.duoc.myapplication.model.DocumentoResponse
 import cl.duoc.myapplication.model.EventoResponse
 import cl.duoc.myapplication.model.FormatoResponse
+import cl.duoc.myapplication.model.NuevaObservacion
+import cl.duoc.myapplication.model.ObservarRequest
 import cl.duoc.myapplication.model.ProcedureResponse
 import cl.duoc.myapplication.model.ProcedureStatus
 import cl.duoc.myapplication.model.Rol
@@ -90,6 +92,28 @@ class ProcedureRepositorySeguimientoTest {
         assertEquals(ProcedureStatus.ENVIADO, eventos[0].estadoNuevo) // "PENDIENTE" legado
         assertEquals(Rol.NOTARIO, eventos[1].actorRol)
         assertNull(eventos[1].comentario) // texto vacío = sin comentario
+    }
+
+    @Test
+    fun devolver_enviaLosDocumentosAsociadosEnElMismoOrden() = runBlocking {
+        coEvery { api.observar(7, any()) } returns respuesta(7, "OBSERVADO")
+
+        val resultado = repository.devolver(
+            "7",
+            listOf(NuevaObservacion(" Falta la firma ", "poder.pdf"), NuevaObservacion("  "), NuevaObservacion("Revisa el RUT"))
+        )
+
+        assertEquals(ProcedureStatus.OBSERVADO, resultado.getOrThrow().estado)
+        coVerify { api.observar(7, ObservarRequest(listOf("Falta la firma", "Revisa el RUT"), listOf("poder.pdf", null))) }
+    }
+
+    @Test
+    fun devolver_sinDocumentos_noEnviaLaLista() = runBlocking {
+        coEvery { api.observar(7, any()) } returns respuesta(7, "OBSERVADO")
+
+        repository.devolver("7", listOf(NuevaObservacion("Revisa el RUT")))
+
+        coVerify { api.observar(7, ObservarRequest(listOf("Revisa el RUT"), null)) }
     }
 
     @Test

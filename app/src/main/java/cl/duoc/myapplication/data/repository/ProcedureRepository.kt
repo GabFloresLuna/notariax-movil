@@ -6,6 +6,7 @@ import cl.duoc.myapplication.model.Documento
 import cl.duoc.myapplication.model.EventoTramite
 import cl.duoc.myapplication.model.Observacion
 import cl.duoc.myapplication.model.ResultadoVerificacion
+import cl.duoc.myapplication.model.NuevaObservacion
 import cl.duoc.myapplication.model.Procedure
 import cl.duoc.myapplication.model.ReemplazoDocumento
 import cl.duoc.myapplication.model.TipoFirma
@@ -86,6 +87,13 @@ interface ProcedureRepository {
 
     /** Devuelve al cliente con una o varias observaciones (al menos una). */
     suspend fun observar(id: String, observaciones: List<String>): Result<Procedure>
+
+    /**
+     * F5-T3: devuelve con observaciones que pueden referirse a un documento (así el cliente sabe
+     * qué reemplazar). Por defecto envía solo los textos.
+     */
+    suspend fun devolver(id: String, observaciones: List<NuevaObservacion>): Result<Procedure> =
+        observar(id, observaciones.map { it.texto })
 
     /** Rechaza; el motivo es obligatorio. */
     suspend fun rechazar(id: String, motivo: String): Result<Procedure>
