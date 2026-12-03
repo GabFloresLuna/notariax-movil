@@ -307,7 +307,7 @@ internal fun PasoAntecedentes(estado: ProcedureUiState, acciones: AccionesAsiste
 /** Campo del formulario dinámico: el teclado, el ícono y la ayuda dependen del tipo. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun CampoDinamico(campo: CampoFormato, valor: String, error: String?, onCambio: (String) -> Unit) {
+internal fun CampoDinamico(campo: CampoFormato, valor: String, error: String?, onCambio: (String) -> Unit) {
     val etiqueta = if (campo.obligatorio) campo.etiqueta else "${campo.etiqueta} (opcional)"
     if (campo.tipo == TipoCampo.SELECCION) {
         Column(verticalArrangement = Arrangement.spacedBy(Dimens.EspacioXs)) {

@@ -16,6 +16,7 @@ import cl.duoc.myapplication.model.ObservarRequest
 import cl.duoc.myapplication.model.ResultadoVerificacion
 import cl.duoc.myapplication.model.DocumentoRequest
 import cl.duoc.myapplication.model.Procedure
+import cl.duoc.myapplication.model.ReemplazoDocumento
 import cl.duoc.myapplication.model.ProcedurePatchRequest
 import cl.duoc.myapplication.model.ProcedureRequest
 import cl.duoc.myapplication.model.ProcedureResponse
@@ -133,7 +134,7 @@ class ProcedureRepositoryImpl(
             ProcedureStatus.BORRADOR ->
                 api.patchProcedure(idNumerico, datos.comoPatch(estado = ProcedureStatus.PENDIENTE_FIRMA))
             ProcedureStatus.PENDIENTE_FIRMA -> api.patchProcedure(idNumerico, datos.comoPatch())
-            else -> throw HttpException(Response.error<Unit>(409, "".toResponseBody(null)))
+            else -> throw conflicto()
         }
         if (actual == ProcedureStatus.BORRADOR || api.getDocumentos(idNumerico).isEmpty()) adjuntar(idNumerico, subidos)
         api.patchProcedure(
@@ -230,6 +231,31 @@ class ProcedureRepositoryImpl(
     override suspend fun reenviar(id: String, comentario: String?): Result<Procedure> =
         accion(id) { api.reenviar(it, ComentarioRequest(comentario)) }
 
+    override suspend fun reenviarCorregido(
+        id: String,
+        datos: DatosTramite?,
+        reemplazos: List<ReemplazoDocumento>,
+        resumen: String
+    ): Result<Procedure> {
+        val reenviado = conSesion(id) { idNumerico ->
+            if (ProcedureStatus.desdeServidor(api.getProcedure(idNumerico).estado) != ProcedureStatus.OBSERVADO) throw conflicto()
+            // Primero se suben todos: si una subida falla, el trámite queda como estaba
+            val subidos = reemplazos.map { it to subirOConservar(it.nuevo) }
+            for ((reemplazo, subido) in subidos) {
+                // Se borra antes de adjuntar el nuevo para no pasar del máximo de documentos
+                reemplazo.anterior.id?.toIntOrNull()?.let { idDocumento ->
+                    val respuesta = api.deleteDocumento(idDocumento)
+                    if (!respuesta.isSuccessful) throw HttpException(respuesta)
+                }
+                adjuntar(idNumerico, listOf(subido.copy(version = reemplazo.version)))
+            }
+            datos?.let { api.patchProcedure(idNumerico, it.comoPatch()) }
+            val respuesta = api.reenviar(idNumerico, ComentarioRequest(resumen))
+            procedureDao.insertarTramites(listOf(respuesta.toEntity()))
+        }
+        return reenviado.fold(onSuccess = { getProcedure(id) }, onFailure = { Result.failure(it) })
+    }
+
     override suspend fun getBandejaNotario(): Result<List<Procedure>> = conSesion(SIN_ID) {
         api.getBandejaNotario().map { it.toEntity().toDomain(emptyList()) }
     }
@@ -318,6 +344,9 @@ class ProcedureRepositoryImpl(
         )
         procedureDao.borrarDocumentosHuerfanos()
     }
+
+    // Igual que Xano cuando el estado actual no permite el cambio
+    private fun conflicto() = HttpException(Response.error<Unit>(409, "".toResponseBody(null)))
 
     private companion object {
         // La bandeja no lleva id de trámite; conSesion solo necesita un número válido

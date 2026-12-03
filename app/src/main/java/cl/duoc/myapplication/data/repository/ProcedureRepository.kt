@@ -7,6 +7,7 @@ import cl.duoc.myapplication.model.EventoTramite
 import cl.duoc.myapplication.model.Observacion
 import cl.duoc.myapplication.model.ResultadoVerificacion
 import cl.duoc.myapplication.model.Procedure
+import cl.duoc.myapplication.model.ReemplazoDocumento
 import cl.duoc.myapplication.model.TipoFirma
 
 interface ProcedureRepository {
@@ -61,6 +62,17 @@ interface ProcedureRepository {
 
     /** Reenvía un trámite OBSERVADO ya corregido (vuelve a ENVIADO y marca las observaciones resueltas). */
     suspend fun reenviar(id: String, comentario: String? = null): Result<Procedure>
+
+    /**
+     * F3-T6: corrige un trámite OBSERVADO y lo reenvía. Reemplaza documentos (versión + 1), guarda
+     * los datos editados (null = sin cambios) y reenvía con [resumen] como comentario del historial.
+     */
+    suspend fun reenviarCorregido(
+        id: String,
+        datos: DatosTramite?,
+        reemplazos: List<ReemplazoDocumento>,
+        resumen: String
+    ): Result<Procedure>
 
     // --- Acciones del notario (el servidor responde 403 si el usuario no es notario) ---
 

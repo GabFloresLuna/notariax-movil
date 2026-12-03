@@ -271,7 +271,7 @@ Cada uno con 3–6 campos (`CampoFormato`) y su tipo de firma permitido.
 - [x] **F3-T5 · Borradores y continuidad.** Guardado automático del asistente como BORRADOR (local + servidor). Al reabrir la app: "Tienes un trámite sin terminar — Continuar". Como el borrador vive en el servidor, se puede **continuar desde otro dispositivo** (requisito 2.2 del caso).
   *Aceptación:* matar la app en el paso 3 y reabrir recupera el paso 3 con los datos.
 
-- [ ] **F3-T6 · Corrección tras observaciones.** En un trámite OBSERVADO: lista de observaciones con su documento asociado; el cliente reemplaza el documento o edita el campo, marca cada observación como atendida y **reenvía** (estado → ENVIADO, versión del documento +1, evento en historial).
+- [x] **F3-T6 · Corrección tras observaciones.** En un trámite OBSERVADO: lista de observaciones con su documento asociado; el cliente reemplaza el documento o edita el campo, marca cada observación como atendida y **reenvía** (estado → ENVIADO, versión del documento +1, evento en historial).
   *Aceptación:* no se puede reenviar con observaciones sin atender; el notario ve qué cambió.
 
 - [ ] **F3-T7 · Perfil.** Datos del usuario, tipo (persona/empresa), preferencias (tema claro/oscuro/sistema, notificaciones, desbloqueo biométrico simulado), "Acerca de / Aviso MVP académico", ayuda/FAQ (adaptado de la web), contacto, cerrar sesión con confirmación.

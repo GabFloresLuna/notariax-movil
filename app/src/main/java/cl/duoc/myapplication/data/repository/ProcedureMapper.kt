@@ -44,7 +44,10 @@ internal fun ProcedureResponse.toEntity() = ProcedureEntity(
 )
 
 internal fun DocumentoResponse.toDomain() =
-    Documento(uri = uri ?: "", nombre = nombre ?: "", mimeType = mimeType, tamanoBytes = tamanoBytes, version = version ?: 1)
+    Documento(
+        uri = uri ?: "", nombre = nombre ?: "", mimeType = mimeType, tamanoBytes = tamanoBytes,
+        version = version ?: 1, id = id.toString()
+    )
 
 internal fun DocumentoResponse.toEntity(procedureId: Int) =
     DocumentoEntity(

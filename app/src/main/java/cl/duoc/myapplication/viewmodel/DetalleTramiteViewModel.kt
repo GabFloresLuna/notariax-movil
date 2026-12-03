@@ -121,7 +121,11 @@ class DetalleTramiteViewModel(
 
     fun cancelar(motivo: String? = null) = ejecutar("Trámite cancelado") { repository.cancelar(it, motivo) }
 
-    fun reenviar() = ejecutar("Trámite reenviado al notario") { repository.reenviar(it) }
+    /** Volvió de la pantalla de corrección ya reenviado (F3-T6): se avisa y se recarga. */
+    fun onTramiteCorregido() {
+        viewModelScope.launch { _eventos.send(DetalleEvento.Mensaje("Trámite corregido y reenviado al notario")) }
+        recargar()
+    }
 
     // Acción que cambia el estado: al terminar se recarga para traer el nuevo evento del historial
     private fun ejecutar(exito: String, accion: suspend (String) -> Result<Procedure>) {

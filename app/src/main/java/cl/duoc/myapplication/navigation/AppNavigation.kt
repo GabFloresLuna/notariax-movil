@@ -6,7 +6,10 @@ import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.runtime.CompositionLocalProvider
 import cl.duoc.myapplication.ui.components.DestinoAnimado
 import cl.duoc.myapplication.ui.components.LocalAlcanceCompartido
+import cl.duoc.myapplication.ui.screen.CorreccionTramiteScreen
 import cl.duoc.myapplication.ui.screen.DetalleTramiteScreen
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.animation.core.tween
 import android.widget.Toast
 import androidx.compose.runtime.Composable
@@ -43,6 +46,9 @@ import cl.duoc.myapplication.viewmodel.DestinoInicial
 import cl.duoc.myapplication.viewmodel.NewProcedureViewModel
 
 private const val DURACION_TRANSICION = 300
+
+// Resultado que la corrección deja en el detalle del trámite (F3-T6)
+private const val TRAMITE_CORREGIDO = "tramiteCorregido"
 
 /**
  * Grafo de navegación de la app. Aquí se decide a qué pantalla va cada botón;
@@ -201,11 +207,30 @@ fun appNavigation(inicio: DestinoInicial) {
                     }
 
                     composable<DetalleTramite> { entrada ->
+                        // La corrección (F3-T6) avisa aquí que reenvió, para recargar y mostrar el mensaje
+                        val corregido by entrada.savedStateHandle.getStateFlow(TRAMITE_CORREGIDO, false).collectAsStateWithLifecycle()
                         DestinoAnimado {
                             DetalleTramiteScreen(
                                 procedureId = entrada.toRoute<DetalleTramite>().id,
                                 onNavigateBack = { navController.popBackStack() },
                                 onContinuarBorrador = { id -> navController.navigate(NuevoTramiteGraph(idBorrador = id)) },
+                                onCorregir = { id -> navController.navigate(CorregirTramite(id)) },
+                                tramiteCorregido = corregido,
+                                onCorreccionVista = { entrada.savedStateHandle[TRAMITE_CORREGIDO] = false },
+                                onVerDocumento = { navController.abrirVisor(it) }
+                            )
+                        }
+                    }
+
+                    composable<CorregirTramite> { entrada ->
+                        DestinoAnimado {
+                            CorreccionTramiteScreen(
+                                procedureId = entrada.toRoute<CorregirTramite>().id,
+                                onNavigateBack = { navController.popBackStack() },
+                                onReenviado = {
+                                    navController.previousBackStackEntry?.savedStateHandle?.set(TRAMITE_CORREGIDO, true)
+                                    navController.popBackStack()
+                                },
                                 onVerDocumento = { navController.abrirVisor(it) }
                             )
                         }

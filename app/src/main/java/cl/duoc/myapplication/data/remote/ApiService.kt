@@ -70,6 +70,10 @@ interface ApiService {
     suspend fun createDocumento(@Body request: DocumentoRequest): DocumentoResponse
 
     // F2-T3: sube el archivo al almacenamiento de Xano (campo "archivo", multipart)
+    // F3-T6: al reemplazar un documento observado se borra el anterior (Xano lo permite en OBSERVADO)
+    @DELETE("documento/{id}")
+    suspend fun deleteDocumento(@Path("id") id: Int): Response<ResponseBody>
+
     @Multipart
     @POST("documento/archivo")
     suspend fun subirArchivo(@Part archivo: MultipartBody.Part): ArchivoResponse

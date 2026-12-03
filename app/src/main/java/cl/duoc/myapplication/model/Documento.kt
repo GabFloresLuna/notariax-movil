@@ -9,11 +9,13 @@ package cl.duoc.myapplication.model
  * @param mimeType Tipo del archivo (application/pdf, image/jpeg o image/png), si se conoce.
  * @param tamanoBytes Peso del archivo, si se conoce.
  * @param version Sube en 1 cada vez que el cliente reemplaza el documento tras una observación.
+ * @param id Id del documento en el servidor (null si aún no se sube o viene de la caché).
  */
 data class Documento(
     val uri: String,
     val nombre: String,
     val mimeType: String? = null,
     val tamanoBytes: Long? = null,
-    val version: Int = 1
+    val version: Int = 1,
+    val id: String? = null
 )

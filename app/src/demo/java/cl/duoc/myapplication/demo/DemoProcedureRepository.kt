@@ -15,6 +15,7 @@ import cl.duoc.myapplication.model.Documento
 import cl.duoc.myapplication.model.EventoTramite
 import cl.duoc.myapplication.model.Observacion
 import cl.duoc.myapplication.model.Procedure
+import cl.duoc.myapplication.model.ReemplazoDocumento
 import cl.duoc.myapplication.model.ProcedureStatus
 import cl.duoc.myapplication.model.ResultadoVerificacion
 import cl.duoc.myapplication.model.Rol
@@ -202,6 +203,31 @@ class DemoProcedureRepository(
             // Al reenviar, las observaciones quedan atendidas
             observaciones.replaceAll { if (it.procedureId == id) it.copy(resuelta = true) else it }
         }
+
+    override suspend fun reenviarCorregido(
+        id: String,
+        datos: DatosTramite?,
+        reemplazos: List<ReemplazoDocumento>,
+        resumen: String
+    ): Result<Procedure> {
+        if (!sesion.haySesion()) return Result.failure(SesionExpiradaException())
+        if (sesion.rolActual() != Rol.CLIENTE) return Result.failure(SinPermisoException())
+        val copias = reemplazos.map { it to (archivos?.guardarCopiaLocal(it.nuevo) ?: it.nuevo) }
+        val error: Exception? = synchronized(candado) {
+            val tramite = tramites.firstOrNull { it.id == id } ?: return@synchronized NoEncontradoException()
+            if (tramite.estado != ProcedureStatus.OBSERVADO) return@synchronized Exception(NO_EDITABLE)
+            val documentos = tramite.documentos.map { documento ->
+                copias.firstOrNull { it.first.anterior == documento }
+                    ?.let { (reemplazo, copia) -> copia.copy(version = reemplazo.version) }
+                    ?: documento
+            }
+            val corregido = datos?.let { tramite.conDatos(it, ahora()) } ?: tramite
+            reemplazar(corregido.copy(documentos = documentos))
+            null
+        }
+        if (error != null) return Result.failure(error)
+        return reenviar(id, resumen)
+    }
 
     override suspend fun getBandejaNotario(): Result<List<Procedure>> {
         if (!sesion.haySesion()) return Result.failure(SesionExpiradaException())

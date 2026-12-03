@@ -5,6 +5,8 @@ import cl.duoc.myapplication.data.local.FakeProcedureDao
 import cl.duoc.myapplication.data.remote.ApiService
 import cl.duoc.myapplication.data.session.FakeSessionManager
 import cl.duoc.myapplication.model.ArchivoResponse
+import cl.duoc.myapplication.model.ComentarioRequest
+import cl.duoc.myapplication.model.ReemplazoDocumento
 import cl.duoc.myapplication.model.DatosTramite
 import cl.duoc.myapplication.model.Documento
 import cl.duoc.myapplication.model.DocumentoResponse
@@ -108,6 +110,41 @@ class BorradorRepositorioTest {
 
         assertTrue(resultado.isFailure)
         coVerify(exactly = 0) { api.patchProcedure(any(), any()) }
+    }
+
+    @Test
+    fun reenviarCorregido_reemplazaElDocumentoConVersion2_editaYReenvia() = runBlocking {
+        val anterior = Documento("https://xano.test/a.pdf", "a.pdf", "application/pdf", 10, version = 1, id = "31")
+        coEvery { api.getProcedure(50) } returnsMany listOf(respuesta(50, "OBSERVADO"), respuesta(50, "ENVIADO"))
+        coEvery { api.subirArchivo(any()) } returns ArchivoResponse("https://xano.test/b.pdf")
+        coEvery { api.deleteDocumento(31) } returns Response.success("".toResponseBody(null))
+        coEvery { api.createDocumento(any()) } returns DocumentoResponse(33, "b.pdf", "https://xano.test/b.pdf", version = 2)
+        coEvery { api.patchProcedure(50, any()) } returns respuesta(50, "OBSERVADO")
+        coEvery { api.reenviar(50, any()) } returns respuesta(50, "ENVIADO")
+        coEvery { api.getDocumentos(50) } returns listOf(DocumentoResponse(33, "b.pdf", "https://xano.test/b.pdf", version = 2))
+
+        val reenviado = repository.reenviarCorregido(
+            "50", datos, listOf(ReemplazoDocumento(anterior, Documento("file:///b.pdf", "b.pdf", "application/pdf", 10))), "Resumen"
+        ).getOrThrow()
+
+        assertEquals(ProcedureStatus.ENVIADO, reenviado.estado)
+        assertEquals(2, reenviado.documentos.single().version)
+        coVerifyOrder {
+            api.deleteDocumento(31)
+            api.createDocumento(match { it.version == 2 && it.uri == "https://xano.test/b.pdf" })
+            api.patchProcedure(50, match { it.estado == null })
+            api.reenviar(50, ComentarioRequest("Resumen"))
+        }
+    }
+
+    @Test
+    fun reenviarCorregido_siYaNoEstaObservado_noTocaNada() = runBlocking {
+        coEvery { api.getProcedure(50) } returns respuesta(50, "EN_REVISION")
+
+        val resultado = repository.reenviarCorregido("50", null, emptyList(), "Resumen")
+
+        assertEquals("El trámite ya no permite este cambio en su estado actual", resultado.exceptionOrNull()?.message)
+        coVerify(exactly = 0) { api.reenviar(any(), any()) }
     }
 
     @Test

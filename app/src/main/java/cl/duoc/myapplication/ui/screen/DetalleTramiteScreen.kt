@@ -73,7 +73,7 @@ import cl.duoc.myapplication.viewmodel.DetalleTramiteViewModel
 
 /**
  * Detalle del trámite: cabecera (código, estado, firma), secciones colapsables y las acciones
- * que la máquina de estados permite al rol actual (cancelar, reenviar, compartir código).
+ * que la máquina de estados permite al rol actual (cancelar, corregir y reenviar, compartir código).
  */
 @Composable
 fun DetalleTramiteScreen(
@@ -81,9 +81,19 @@ fun DetalleTramiteScreen(
     onNavigateBack: () -> Unit,
     onVerDocumento: (Documento) -> Unit,
     onContinuarBorrador: (String) -> Unit = {},
+    onCorregir: (String) -> Unit = {},
+    tramiteCorregido: Boolean = false,
+    onCorreccionVista: () -> Unit = {},
     viewModel: DetalleTramiteViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
     LaunchedEffect(procedureId) { viewModel.cargar(procedureId) }
+    // Al volver de corregir (F3-T6): se recarga para mostrar el estado ENVIADO y el nuevo evento
+    LaunchedEffect(tramiteCorregido) {
+        if (tramiteCorregido) {
+            onCorreccionVista()
+            viewModel.onTramiteCorregido()
+        }
+    }
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val vibracion = LocalHapticFeedback.current
@@ -130,7 +140,7 @@ fun DetalleTramiteScreen(
                     estado = estado,
                     onVerDocumento = onVerDocumento,
                     onCancelar = { confirmarCancelacion = true },
-                    onReenviar = viewModel::reenviar,
+                    onCorregir = { onCorregir(tramite.id) },
                     onContinuarBorrador = { onContinuarBorrador(tramite.id) }
                 )
             }
@@ -144,7 +154,7 @@ private fun ContenidoDetalle(
     estado: DetalleTramiteUiState,
     onVerDocumento: (Documento) -> Unit,
     onCancelar: () -> Unit,
-    onReenviar: () -> Unit,
+    onCorregir: () -> Unit,
     onContinuarBorrador: () -> Unit
 ) {
     val contexto = LocalContext.current
@@ -236,10 +246,11 @@ private fun ContenidoDetalle(
             NxPrimaryButton(text = "Continuar borrador", onClick = onContinuarBorrador, icon = Icons.Filled.EditNote)
         }
         if (estado.puedeReenviar) {
+            // F3-T6: se corrige en su propia pantalla; ahí no se puede reenviar con observaciones sin atender
             NxPrimaryButton(
-                text = "Reenviar corregido",
-                onClick = onReenviar,
-                isLoading = estado.accionEnCurso,
+                text = "Corregir y reenviar",
+                onClick = onCorregir,
+                enabled = !estado.accionEnCurso,
                 icon = Icons.AutoMirrored.Filled.Send
             )
         }

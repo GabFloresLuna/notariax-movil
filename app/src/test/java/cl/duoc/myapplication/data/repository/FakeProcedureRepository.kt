@@ -6,6 +6,7 @@ import cl.duoc.myapplication.model.Documento
 import cl.duoc.myapplication.model.EventoTramite
 import cl.duoc.myapplication.model.Observacion
 import cl.duoc.myapplication.model.Procedure
+import cl.duoc.myapplication.model.ReemplazoDocumento
 import cl.duoc.myapplication.model.ProcedureStatus
 import cl.duoc.myapplication.model.ResultadoVerificacion
 import cl.duoc.myapplication.model.TipoFirma
@@ -96,6 +97,20 @@ class FakeProcedureRepository(
     override suspend fun cancelar(id: String, motivo: String?) = registrar("cancelar:$id")
 
     override suspend fun reenviar(id: String, comentario: String?) = registrar("reenviar:$id")
+
+    // F3-T6: lo que se pidió al reenviar corregido (id, datos, reemplazos, resumen)
+    data class Correccion(val id: String, val datos: DatosTramite?, val reemplazos: List<ReemplazoDocumento>, val resumen: String)
+    val correcciones = mutableListOf<Correccion>()
+
+    override suspend fun reenviarCorregido(
+        id: String,
+        datos: DatosTramite?,
+        reemplazos: List<ReemplazoDocumento>,
+        resumen: String
+    ): Result<Procedure> {
+        correcciones += Correccion(id, datos, reemplazos, resumen)
+        return respuestaAccion
+    }
 
     override suspend fun getBandejaNotario(): Result<List<Procedure>> = remoto
 

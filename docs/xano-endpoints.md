@@ -274,3 +274,16 @@ El asistente "Nuevo trámite" guarda su avance en el teléfono (`filesDir/borrad
 Los documentos adjuntos **no** viajan con el borrador: se suben al firmar. Si se continúa desde otro dispositivo, se adjuntan de nuevo (el PDF del formato se genera solo).
 
 Pruebas: `BorradorRepositorioTest` (xano, MockK), `BorradorTramiteTest` (ViewModel) y `DemoBorradoresTest` (demo).
+
+---
+
+# F3-T6 — Corrección tras observaciones (usa endpoints ya existentes)
+
+En un trámite `OBSERVADO`, la pantalla "Corregir trámite" deja reemplazar documentos, editar datos y marcar cada observación como atendida; solo con todas atendidas se puede reenviar. Al reenviar, `ProcedureRepositoryImpl.reenviarCorregido` hace:
+
+1. `GET procedure/{id}`: si ya no está `OBSERVADO`, se detiene (409).
+2. Por cada documento reemplazado: `POST documento/archivo` (subida) → `DELETE documento/{documento_id}` del anterior → `POST documento` con `version = anterior + 1`. Se borra antes de adjuntar para no pasar del máximo de 3.
+3. Si cambió algún dato: `PATCH procedure/{id}` sin `estado` (Xano lo permite en OBSERVADO).
+4. `POST procedure/{id}/reenviar` con `comentario` = resumen de los cambios (ej. "Corregido por el cliente. Reemplazó «Anexo.pdf» por «Anexo firmado.pdf» (versión 2). Editó: Dirección. Observaciones atendidas: 2."). Ese texto queda en el evento OBSERVADO → ENVIADO: es lo que el notario lee para saber qué cambió.
+
+No requiere cambios en Xano. Pruebas: `CorreccionTramiteViewModelTest`, `BorradorRepositorioTest` (casos `reenviarCorregido_*`) y `DemoCorreccionTest`.
