@@ -46,7 +46,7 @@ class NuevoTramiteDocumentosTest {
 
         assertEquals(listOf("ok.pdf"), viewModel.uiState.value.documentos.map { it.nombre })
         assertEquals(
-            "\"grande.pdf\" pesa 6 MB; el máximo es 5 MB\n\"carta.docx\" no es PDF, JPG ni PNG",
+            "\"grande.pdf\" pesa 6 MB; el máximo es 2 MB\n\"carta.docx\" no es PDF, JPG ni PNG",
             viewModel.uiState.value.documentosError
         )
     }

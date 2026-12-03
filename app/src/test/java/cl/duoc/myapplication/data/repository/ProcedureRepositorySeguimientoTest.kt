@@ -4,12 +4,14 @@ import cl.duoc.myapplication.data.archivos.FakeArchivos
 import cl.duoc.myapplication.data.local.FakeProcedureDao
 import cl.duoc.myapplication.data.remote.ApiService
 import cl.duoc.myapplication.data.session.FakeSessionManager
-import cl.duoc.myapplication.model.ArchivoResponse
+import cl.duoc.myapplication.model.ArchivoGuardadoResponse
 import cl.duoc.myapplication.model.ComentarioRequest
 import cl.duoc.myapplication.model.Documento
 import cl.duoc.myapplication.model.DocumentoResponse
 import cl.duoc.myapplication.model.EventoResponse
 import cl.duoc.myapplication.model.FormatoResponse
+import cl.duoc.myapplication.domain.FirmaManuscrita
+import cl.duoc.myapplication.domain.ValidadorArchivos
 import cl.duoc.myapplication.model.NuevaObservacion
 import cl.duoc.myapplication.model.ObservarRequest
 import cl.duoc.myapplication.model.ProcedureResponse
@@ -158,8 +160,8 @@ class ProcedureRepositorySeguimientoTest {
     // --- F2-T3: subida de archivos ---
 
     @Test
-    fun crearTramite_subeLosArchivosYGuardaLaUrlDelServidor() = runBlocking {
-        coEvery { api.subirArchivo(any()) } returns ArchivoResponse("https://xano.test/vault/hoja.pdf")
+    fun crearTramite_subeLosArchivosEnBase64YGuardaSuIdDelServidor() = runBlocking {
+        coEvery { api.subirArchivo(any()) } returns ArchivoGuardadoResponse(43)
         coEvery { api.createProcedure(any()) } returns respuesta(9, "ENVIADO")
         coEvery { api.createDocumento(any()) } returns DocumentoResponse(1, "hoja.pdf", "https://xano.test/vault/hoja.pdf")
         coEvery { api.getProcedure(9) } returns respuesta(9, "ENVIADO")
@@ -170,7 +172,59 @@ class ProcedureRepositorySeguimientoTest {
             documentos = listOf(Documento("content://hoja", "hoja.pdf", "application/pdf", 10))
         ).getOrThrow()
 
-        coVerify { api.createDocumento(match { it.uri == "https://xano.test/vault/hoja.pdf" && it.mimeType == "application/pdf" }) }
+        coVerify {
+            api.subirArchivo(match {
+                it.nombre == "hoja.pdf" && it.mimeType == "application/pdf" && it.tamanoBytes == 10L &&
+                    it.contenido == java.util.Base64.getEncoder().encodeToString(ByteArray(10))
+            })
+        }
+        coVerify { api.createDocumento(match { it.uri == "xano-archivo://43" && it.mimeType == "application/pdf" }) }
+    }
+
+    @Test
+    fun crearTramite_conLaFirmaManuscrita_noCuentaParaElMaximoDe3() = runBlocking {
+        coEvery { api.subirArchivo(any()) } returns ArchivoGuardadoResponse(50)
+        coEvery { api.createProcedure(any()) } returns respuesta(9, "ENVIADO")
+        coEvery { api.createDocumento(any()) } returns DocumentoResponse(1, "x", "xano-archivo://50")
+        coEvery { api.getProcedure(9) } returns respuesta(9, "ENVIADO")
+        coEvery { api.getDocumentos(9) } returns emptyList()
+        val documentos = (1..3).map { Documento("content://$it", "$it.pdf", "application/pdf", 10) } +
+            Documento("file:///firma.png", FirmaManuscrita.NOMBRE_ARCHIVO, "image/png", 10)
+
+        val resultado = repository.createProcedure("11111111-1", "Demo", "Persona natural", TipoFirma.SIMPLE, documentos = documentos)
+
+        assertTrue(resultado.isSuccess)
+        coVerify(exactly = 4) { api.createDocumento(any()) }
+    }
+
+    @Test
+    fun unArchivoYaGuardadoEnElServidor_noSeVuelveASubir() = runBlocking {
+        coEvery { api.createProcedure(any()) } returns respuesta(9, "ENVIADO")
+        coEvery { api.createDocumento(any()) } returns DocumentoResponse(1, "hoja.pdf", "xano-archivo://7")
+        coEvery { api.getProcedure(9) } returns respuesta(9, "ENVIADO")
+        coEvery { api.getDocumentos(9) } returns emptyList()
+
+        repository.createProcedure(
+            "11111111-1", "Demo", "Persona natural", TipoFirma.SIMPLE,
+            documentos = listOf(Documento("xano-archivo://7", "hoja.pdf", "application/pdf", 10))
+        ).getOrThrow()
+
+        coVerify(exactly = 0) { api.subirArchivo(any()) }
+        coVerify { api.createDocumento(match { it.uri == "xano-archivo://7" }) }
+    }
+
+    @Test
+    fun archivoDeMasDe2Mb_noSeSubeYSeExplica() = runBlocking {
+        val archivosGrandes = FakeArchivos().apply { bytes = ByteArray((ValidadorArchivos.MAX_BYTES + 1).toInt()) }
+        val repo = ProcedureRepositoryImpl(api, sesion, FakeProcedureDao(), archivosGrandes)
+
+        val resultado = repo.createProcedure(
+            "11111111-1", "Demo", "Persona natural", TipoFirma.SIMPLE,
+            documentos = listOf(Documento("content://grande", "grande.pdf", "application/pdf", 10))
+        )
+
+        assertEquals("\"grande.pdf\" pesa más de lo que acepta el servidor (2 MB)", resultado.exceptionOrNull()?.message)
+        coVerify(exactly = 0) { api.createProcedure(any()) }
     }
 
     @Test

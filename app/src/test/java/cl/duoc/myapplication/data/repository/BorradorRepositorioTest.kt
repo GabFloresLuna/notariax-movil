@@ -4,7 +4,7 @@ import cl.duoc.myapplication.data.archivos.FakeArchivos
 import cl.duoc.myapplication.data.local.FakeProcedureDao
 import cl.duoc.myapplication.data.remote.ApiService
 import cl.duoc.myapplication.data.session.FakeSessionManager
-import cl.duoc.myapplication.model.ArchivoResponse
+import cl.duoc.myapplication.model.ArchivoGuardadoResponse
 import cl.duoc.myapplication.model.ComentarioRequest
 import cl.duoc.myapplication.model.ReemplazoDocumento
 import cl.duoc.myapplication.model.DatosTramite
@@ -85,7 +85,7 @@ class BorradorRepositorioTest {
     fun enviarBorrador_pasaAPendienteFirma_adjuntaYQuedaEnviado() = runBlocking {
         coEvery { api.getProcedure(50) } returnsMany listOf(respuesta(50, "BORRADOR"), respuesta(50, "ENVIADO"))
         coEvery { api.patchProcedure(50, any()) } returns respuesta(50, "PENDIENTE_FIRMA")
-        coEvery { api.subirArchivo(any()) } returns ArchivoResponse("https://xano.test/a.pdf")
+        coEvery { api.subirArchivo(any()) } returns ArchivoGuardadoResponse(41)
         coEvery { api.createDocumento(any()) } returns DocumentoResponse(1, "a.pdf", "https://xano.test/a.pdf")
         coEvery { api.getDocumentos(50) } returns listOf(DocumentoResponse(1, "a.pdf", "https://xano.test/a.pdf"))
 
@@ -96,7 +96,7 @@ class BorradorRepositorioTest {
         assertEquals(ProcedureStatus.ENVIADO, enviado.estado)
         coVerifyOrder {
             api.patchProcedure(50, match { it.estado == "PENDIENTE_FIRMA" })
-            api.createDocumento(match { it.procedureId == 50 && it.uri == "https://xano.test/a.pdf" })
+            api.createDocumento(match { it.procedureId == 50 && it.uri == "xano-archivo://41" })
             api.patchProcedure(50, match { it.estado == "ENVIADO" && it.mecanismoFirma == "Firma manuscrita digital" })
         }
     }
@@ -104,7 +104,7 @@ class BorradorRepositorioTest {
     @Test
     fun enviarUnBorradorYaEnviado_fallaSinTocarlo() = runBlocking {
         coEvery { api.getProcedure(50) } returns respuesta(50, "ENVIADO")
-        coEvery { api.subirArchivo(any()) } returns ArchivoResponse(null)
+        coEvery { api.subirArchivo(any()) } returns ArchivoGuardadoResponse(null)
 
         val resultado = repository.enviarBorrador("50", datos, emptyList(), "x")
 
@@ -116,7 +116,7 @@ class BorradorRepositorioTest {
     fun reenviarCorregido_reemplazaElDocumentoConVersion2_editaYReenvia() = runBlocking {
         val anterior = Documento("https://xano.test/a.pdf", "a.pdf", "application/pdf", 10, version = 1, id = "31")
         coEvery { api.getProcedure(50) } returnsMany listOf(respuesta(50, "OBSERVADO"), respuesta(50, "ENVIADO"))
-        coEvery { api.subirArchivo(any()) } returns ArchivoResponse("https://xano.test/b.pdf")
+        coEvery { api.subirArchivo(any()) } returns ArchivoGuardadoResponse(42)
         coEvery { api.deleteDocumento(31) } returns Response.success("".toResponseBody(null))
         coEvery { api.createDocumento(any()) } returns DocumentoResponse(33, "b.pdf", "https://xano.test/b.pdf", version = 2)
         coEvery { api.patchProcedure(50, any()) } returns respuesta(50, "OBSERVADO")
@@ -131,7 +131,7 @@ class BorradorRepositorioTest {
         assertEquals(2, reenviado.documentos.single().version)
         coVerifyOrder {
             api.deleteDocumento(31)
-            api.createDocumento(match { it.version == 2 && it.uri == "https://xano.test/b.pdf" })
+            api.createDocumento(match { it.version == 2 && it.uri == "xano-archivo://42" })
             api.patchProcedure(50, match { it.estado == null })
             api.reenviar(50, ComentarioRequest("Resumen"))
         }

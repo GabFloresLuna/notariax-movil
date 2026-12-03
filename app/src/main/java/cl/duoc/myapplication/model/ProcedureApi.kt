@@ -66,9 +66,26 @@ data class DocumentoRequest(
     val version: Int? = null
 )
 
-// Respuesta de POST documento/archivo: dónde quedó guardado el archivo en Xano
-data class ArchivoResponse(
-    val url: String?
+// Opción A: archivo en base64 para POST archivo (tabla "archivo" de Xano)
+data class ArchivoRequest(
+    val nombre: String,
+    @SerializedName("mime_type") val mimeType: String,
+    @SerializedName("tamano_bytes") val tamanoBytes: Long,
+    val contenido: String
+)
+
+// Respuesta de POST archivo: sin el contenido, solo con qué id quedó
+data class ArchivoGuardadoResponse(
+    val id: Int?,
+    val nombre: String? = null
+)
+
+// Respuesta de GET archivo/{id}
+data class ArchivoContenidoResponse(
+    val id: Int?,
+    val nombre: String?,
+    @SerializedName("mime_type") val mimeType: String?,
+    val contenido: String?
 )
 
 // Documento tal como lo devuelve Xano

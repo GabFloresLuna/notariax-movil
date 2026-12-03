@@ -2,11 +2,13 @@ package cl.duoc.myapplication.domain
 
 /**
  * Reglas de los archivos adjuntos (decisión del equipo, 02-12-2026): solo PDF, JPG y PNG,
- * máximo 5 MB cada uno y 3 por trámite. Si el plan de Xano permite otra cosa, se cambian aquí.
+ * máximo 2 MB cada uno y 3 por trámite (más la firma manuscrita, que no cuenta).
+ * 03-12-2026: se bajó de 5 a 2 MB porque el plan gratuito de Xano no guarda archivos y estos se
+ * guardan como texto base64 en una tabla (opción A).
  */
 object ValidadorArchivos {
 
-    const val MAX_BYTES: Long = 5L * 1024 * 1024
+    const val MAX_BYTES: Long = 2L * 1024 * 1024
     const val MAX_POR_TRAMITE = 3
 
     /** Lado mayor (en píxeles) al que se reducen las fotos de la cámara antes de subirlas. */
@@ -35,6 +37,9 @@ object ValidadorArchivos {
         if (tamanoBytes == 0L) return "\"$nombre\" está vacío"
         return null
     }
+
+    /** Documentos que cuentan para el máximo: la firma manuscrita (F4-T1) no es un adjunto del cliente. */
+    fun cuentanParaElMaximo(nombres: List<String>): Int = nombres.count { it != FirmaManuscrita.NOMBRE_ARCHIVO }
 
     /** Error si al agregar [nuevos] archivos se pasa del máximo por trámite. */
     fun validarCantidad(actuales: Int, nuevos: Int, maximo: Int = MAX_POR_TRAMITE): String? =

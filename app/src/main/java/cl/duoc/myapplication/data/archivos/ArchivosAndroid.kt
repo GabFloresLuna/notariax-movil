@@ -21,8 +21,16 @@ import okhttp3.Request
 import java.io.File
 import java.io.IOException
 
-/** Implementación real con ContentResolver; todo el trabajo con archivos corre fuera del hilo principal. */
-class ArchivosAndroid(context: Context) : ArchivosRepository {
+/**
+ * Implementación real con ContentResolver; todo el trabajo con archivos corre fuera del hilo principal.
+ *
+ * @param descargarDelServidor Bytes de un archivo guardado en Xano (opción A, "xano-archivo://id").
+ *   La demo no lo usa.
+ */
+class ArchivosAndroid(
+    context: Context,
+    private val descargarDelServidor: (suspend (Int) -> ByteArray)? = null
+) : ArchivosRepository {
 
     private val appContext = context.applicationContext
     private val resolver = appContext.contentResolver
@@ -82,6 +90,7 @@ class ArchivosAndroid(context: Context) : ArchivosRepository {
     }
 
     override suspend fun leerBytes(documento: Documento): ByteArray = withContext(Dispatchers.IO) {
+        if (ArchivoServidor.esDelServidor(documento.uri)) return@withContext abrirLocal(documento).readBytes()
         resolver.openInputStream(Uri.parse(documento.uri))?.use { it.readBytes() }
             ?: throw IOException("No se pudo leer \"${documento.nombre}\"")
     }
@@ -110,6 +119,17 @@ class ArchivosAndroid(context: Context) : ArchivosRepository {
             }
             "http", "https" -> {
                 if (!destino.exists()) descargar(documento.uri, destino)
+                destino
+            }
+            ArchivoServidor.ESQUEMA -> {
+                // Se descarga una vez y queda en caché: el id del servidor no cambia de contenido
+                if (!destino.exists()) {
+                    val id = ArchivoServidor.idDe(documento.uri) ?: throw IOException("Documento inválido")
+                    val descargar = descargarDelServidor ?: throw IOException("Este documento está en el servidor")
+                    val temporal = File(carpeta, destino.name + ".parcial")
+                    temporal.writeBytes(descargar(id))
+                    temporal.renameTo(destino)
+                }
                 destino
             }
             else -> {

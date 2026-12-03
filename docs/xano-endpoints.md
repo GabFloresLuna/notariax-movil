@@ -1,6 +1,6 @@
 # Endpoints Xano – NotariaX (Tarea 2)
 
-Base: `https://x8ki-letl-twmt.n7.xano.io/api:m4gqBliW/`
+Base: `https://x8ki-letl-twmt.n7.xano.io/api:notariax/` (workspace nuevo desde el 03-12-2026; el anterior `api:m4gqBliW` está en otra cuenta y ya no se usa). Plan gratuito: **10 peticiones cada 20 s**.
 Todos los endpoints con 🔒 llevan `Authorization: Bearer <authToken>` y activan **Authentication → tabla `user`** en el endpoint.
 
 ## Tablas (Database → Add Table)
@@ -323,3 +323,23 @@ Probado por API (script con pausas: el plan gratuito permite **10 peticiones cad
 
 ## Subida de archivos en el plan gratuito (03-12-2026) — ❓ decisión pendiente
 Revisado en Run & Debug del workspace nuevo: en el plan **Free** de Xano, `Create Attachment` responde `ERROR_CODE_ACCESS_DENIED` ("Not supported. Please upgrade your Xano instance") y el input de archivo llega como un texto cifrado sin `name`, `size`, `type` ni `mime`. **`POST documento/archivo` no puede funcionar en este plan**, sin importar cómo se escriba. Es la decisión ❓ 5 del plan (límites del plan gratuito para archivos): opciones en el aviso al equipo.
+
+
+---
+
+# Archivos — opción A: base64 en la tabla `archivo` (03-12-2026, decidido por el equipo)
+
+El plan Free no permite `Create Attachment`, así que los archivos se guardan como texto base64. `POST documento/archivo` (multipart) queda sin uso.
+
+**Tabla `archivo`:** `id`, `created_at`, `user_id`, `nombre`, `mime_type`, `tamano_bytes`, `contenido` (base64).
+
+| Endpoint | Auth | Cuerpo / respuesta | Errores |
+|---|---|---|---|
+| `POST archivo` | sí | `{nombre, mime_type, tamano_bytes, contenido}` → `{id, nombre, mime_type, tamano_bytes}` (sin contenido) | 400 tipo no permitido, vacío o > 2 MB |
+| `GET archivo/{archivo_id}` | sí | `{id, nombre, mime_type, tamano_bytes, contenido}` | 403 si no es el dueño ni NOTARIO/ADMIN · 404 |
+
+`POST documento`: máximo **4** documentos por trámite (3 del cliente + `Firma manuscrita.png`), 400 "Máximo 4 documentos por trámite".
+
+**Cómo lo usa la app:** `ProcedureRepositoryImpl.subirOConservar` lee el archivo, rechaza más de 2 MB (`ArchivoMuyGrandeException`), lo sube con `POST archivo` y guarda en el documento `uri = "xano-archivo://{id}"` (`ArchivoServidor`). Uno que ya tiene esa uri no se vuelve a subir. Al abrirlo, `ArchivosAndroid.abrirLocal` lo descarga con `GET archivo/{id}` (decodifica base64) y lo deja en caché. Límite de la app bajado de 5 a 2 MB (`ValidadorArchivos.MAX_BYTES`); la firma manuscrita no cuenta para el máximo de 3.
+
+**Probado por API (03-12-2026):** subida y descarga íntegra de 500 KB, 1 MB y 2 MB (≈2 s, 3,6 s y 6,2 s); el notario puede leer, otro cliente recibe 403; sin token 401; inexistente 404; `text/plain`, vacío y > 2 MB dan 400; el 5.º documento da 400.

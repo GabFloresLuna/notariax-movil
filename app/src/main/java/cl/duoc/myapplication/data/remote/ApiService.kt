@@ -1,6 +1,8 @@
 package cl.duoc.myapplication.data.remote
 
-import cl.duoc.myapplication.model.ArchivoResponse
+import cl.duoc.myapplication.model.ArchivoContenidoResponse
+import cl.duoc.myapplication.model.ArchivoGuardadoResponse
+import cl.duoc.myapplication.model.ArchivoRequest
 import cl.duoc.myapplication.model.AuthResponse
 import cl.duoc.myapplication.model.ComentarioRequest
 import cl.duoc.myapplication.model.EventoResponse
@@ -18,14 +20,11 @@ import cl.duoc.myapplication.model.ProcedureResponse
 import cl.duoc.myapplication.model.RecoverRequest
 import cl.duoc.myapplication.model.RecoverResponse
 import cl.duoc.myapplication.model.SignupRequest
-import okhttp3.MultipartBody
 import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.PATCH
-import retrofit2.http.Multipart
-import retrofit2.http.Part
 import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.Path
@@ -69,14 +68,17 @@ interface ApiService {
     @POST("documento")
     suspend fun createDocumento(@Body request: DocumentoRequest): DocumentoResponse
 
-    // F2-T3: sube el archivo al almacenamiento de Xano (campo "archivo", multipart)
     // F3-T6: al reemplazar un documento observado se borra el anterior (Xano lo permite en OBSERVADO)
     @DELETE("documento/{id}")
     suspend fun deleteDocumento(@Path("id") id: Int): Response<ResponseBody>
 
-    @Multipart
-    @POST("documento/archivo")
-    suspend fun subirArchivo(@Part archivo: MultipartBody.Part): ArchivoResponse
+    // Opción A (03-12-2026): el plan gratuito de Xano no guarda archivos, así que van como texto
+    // base64 en la tabla "archivo". El documento queda con uri "xano-archivo://{id}".
+    @POST("archivo")
+    suspend fun subirArchivo(@Body request: ArchivoRequest): ArchivoGuardadoResponse
+
+    @GET("archivo/{id}")
+    suspend fun getArchivo(@Path("id") id: Int): ArchivoContenidoResponse
 
     // --- Fase 2 (F2-T2): cada acción valida la transición y registra un evento en el servidor ---
 

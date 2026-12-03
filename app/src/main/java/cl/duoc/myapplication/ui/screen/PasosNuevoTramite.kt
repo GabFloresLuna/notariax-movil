@@ -59,6 +59,7 @@ import cl.duoc.myapplication.domain.CatalogoFirmas
 import cl.duoc.myapplication.domain.Formato
 import cl.duoc.myapplication.domain.OrigenTramite
 import cl.duoc.myapplication.domain.AsistenteTramite
+import cl.duoc.myapplication.domain.ValidadorArchivos
 import cl.duoc.myapplication.domain.PasoAsistente
 import cl.duoc.myapplication.domain.TipoCampo
 import cl.duoc.myapplication.domain.formatearPesos
@@ -345,7 +346,7 @@ internal fun PasoDocumentos(estado: ProcedureUiState, acciones: AccionesAsistent
                 } else {
                     ItemChecklist("Al menos un documento del trámite", cumplido = estado.documentos.isNotEmpty())
                 }
-                Ayuda("PDF, JPG o PNG; hasta ${AsistenteTramite.maximoAdjuntos(estado)} archivos de 5 MB. Usa solo documentos de prueba, sin datos reales.")
+                Ayuda("PDF, JPG o PNG; hasta ${AsistenteTramite.maximoAdjuntos(estado)} archivos de ${ValidadorArchivos.MAX_BYTES / (1024 * 1024)} MB. Usa solo documentos de prueba, sin datos reales.")
             }
         }
 

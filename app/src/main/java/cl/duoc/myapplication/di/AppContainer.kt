@@ -42,7 +42,26 @@ class DefaultAppContainer(context: Context) : AppContainer {
 
     override val preferenciasApp: PreferenciasApp by lazy { DataStorePreferenciasApp(appContext) }
 
-    override val archivos: ArchivosRepository by lazy { ArchivosAndroid(appContext) }
+    // Opción A: los documentos guardados en Xano (base64) se descargan con GET archivo/{id}
+    override val archivos: ArchivosRepository by lazy {
+        ArchivosAndroid(appContext) { id ->
+            val respuesta = try {
+                api.getArchivo(id)
+            } catch (e: retrofit2.HttpException) {
+                // El visor muestra el mensaje tal cual
+                throw java.io.IOException(
+                    when (e.code()) {
+                        401 -> "Tu sesión expiró, inicia sesión nuevamente"
+                        403 -> "No tienes permiso para ver este documento"
+                        404 -> "El documento ya no está en el servidor"
+                        else -> "No se pudo descargar el documento (${e.code()})"
+                    }
+                )
+            }
+            val contenido = respuesta.contenido?.takeIf { it.isNotBlank() } ?: throw java.io.IOException("El documento llegó vacío")
+            java.util.Base64.getDecoder().decode(contenido)
+        }
+    }
 
     override val borradorLocal: BorradorLocal by lazy { BorradorEnArchivo(appContext) }
 

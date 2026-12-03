@@ -24,7 +24,10 @@ class FakeArchivos(
         return documento.copy(uri = documento.uri + "?comprimida", mimeType = "image/jpeg", tamanoBytes = 500_000)
     }
 
-    override suspend fun leerBytes(documento: Documento): ByteArray = ByteArray(10)
+    /** Contenido que devuelve [leerBytes] para cualquier documento. */
+    var bytes: ByteArray = ByteArray(10)
+
+    override suspend fun leerBytes(documento: Documento): ByteArray = bytes
 
     override suspend fun guardarCopiaLocal(documento: Documento): Documento = documento
 

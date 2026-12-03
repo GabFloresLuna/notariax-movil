@@ -7,6 +7,9 @@ import cl.duoc.myapplication.data.archivos.ArchivosRepository
 import cl.duoc.myapplication.domain.CodigoVerificacion
 import cl.duoc.myapplication.domain.ValidadorArchivos
 import cl.duoc.myapplication.model.ComentarioRequest
+import cl.duoc.myapplication.model.ArchivoRequest
+import cl.duoc.myapplication.data.archivos.ArchivoServidor
+import java.util.Base64
 import cl.duoc.myapplication.model.NuevaObservacion
 import cl.duoc.myapplication.model.ApiError
 import com.google.gson.Gson
@@ -25,9 +28,6 @@ import cl.duoc.myapplication.model.ProcedureRequest
 import cl.duoc.myapplication.model.ProcedureResponse
 import cl.duoc.myapplication.model.ProcedureStatus
 import cl.duoc.myapplication.model.TipoFirma
-import okhttp3.MediaType.Companion.toMediaTypeOrNull
-import okhttp3.MultipartBody
-import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.ResponseBody.Companion.toResponseBody
 import retrofit2.Response
 import retrofit2.HttpException
@@ -56,7 +56,7 @@ class ProcedureRepositoryImpl(
         datosFormato: Map<String, String>
     ): Result<Procedure> {
         if (!sessionManager.haySesion()) return Result.failure(SesionExpiradaException())
-        ValidadorArchivos.validarCantidad(0, documentos.size)?.let { return Result.failure(IllegalArgumentException(it)) }
+        ValidadorArchivos.validarCantidad(0, ValidadorArchivos.cuentanParaElMaximo(documentos.map { it.nombre }))?.let { return Result.failure(IllegalArgumentException(it)) }
 
         return try {
             // 0. Se suben los archivos antes de crear el trámite, para no dejarlo a medias si falla una subida
@@ -86,7 +86,7 @@ class ProcedureRepositoryImpl(
             Result.failure(errorHttp(e))
         } catch (e: IOException) {
             Result.failure(SinConexionException())
-        } catch (e: ServidorSinConfirmarException) {
+        } catch (e: ErrorParaUsuario) {
             Result.failure(e)
         }
     }
@@ -115,7 +115,7 @@ class ProcedureRepositoryImpl(
             Result.failure(errorHttp(e))
         } catch (e: IOException) {
             Result.failure(SinConexionException())
-        } catch (e: ServidorSinConfirmarException) {
+        } catch (e: ErrorParaUsuario) {
             Result.failure(e)
         }
     }
@@ -126,7 +126,7 @@ class ProcedureRepositoryImpl(
         documentos: List<Documento>,
         mecanismoFirma: String
     ): Result<Procedure> {
-        ValidadorArchivos.validarCantidad(0, documentos.size)?.let { return Result.failure(IllegalArgumentException(it)) }
+        ValidadorArchivos.validarCantidad(0, ValidadorArchivos.cuentanParaElMaximo(documentos.map { it.nombre }))?.let { return Result.failure(IllegalArgumentException(it)) }
         val enviado = conSesion(id) { idNumerico -> firmarBorrador(idNumerico, datos, documentos, mecanismoFirma) }
         return enviado.fold(onSuccess = { getProcedure(id) }, onFailure = { Result.failure(it) })
     }
@@ -183,7 +183,7 @@ class ProcedureRepositoryImpl(
             Result.failure(errorHttp(e))
         } catch (e: IOException) {
             Result.failure(SinConexionException())
-        } catch (e: ServidorSinConfirmarException) {
+        } catch (e: ErrorParaUsuario) {
             Result.failure(e)
         }
     }
@@ -200,7 +200,7 @@ class ProcedureRepositoryImpl(
             Result.failure(errorHttp(e))
         } catch (e: IOException) {
             Result.failure(SinConexionException())
-        } catch (e: ServidorSinConfirmarException) {
+        } catch (e: ErrorParaUsuario) {
             Result.failure(e)
         }
     }
@@ -225,7 +225,7 @@ class ProcedureRepositoryImpl(
             Result.failure(errorHttp(e))
         } catch (e: IOException) {
             Result.failure(SinConexionException())
-        } catch (e: ServidorSinConfirmarException) {
+        } catch (e: ErrorParaUsuario) {
             Result.failure(e)
         }
     }
@@ -310,7 +310,7 @@ class ProcedureRepositoryImpl(
             else Result.failure(errorHttp(e))
         } catch (e: IOException) {
             Result.failure(SinConexionException())
-        } catch (e: ServidorSinConfirmarException) {
+        } catch (e: ErrorParaUsuario) {
             Result.failure(e)
         }
     }
@@ -319,13 +319,22 @@ class ProcedureRepositoryImpl(
      * Sube el archivo a Xano y devuelve el documento con la URL del servidor. Si el endpoint
      * documento/archivo aún no existe (404), se guarda como antes: solo la uri del teléfono.
      */
+    /**
+     * Sube el archivo como base64 (opción A) y devuelve el documento con uri "xano-archivo://{id}".
+     * Uno que ya está en el servidor no se vuelve a subir. Si el endpoint aún no existe (404) se
+     * conserva la uri local, como antes.
+     */
     private suspend fun subirOConservar(documento: Documento): Documento {
+        if (ArchivoServidor.esDelServidor(documento.uri)) return documento
         val bytes = archivos.leerBytes(documento)
-        val tipo = (documento.mimeType ?: "application/octet-stream").toMediaTypeOrNull()
-        val parte = MultipartBody.Part.createFormData("archivo", documento.nombre, bytes.toRequestBody(tipo))
+        if (bytes.size > ValidadorArchivos.MAX_BYTES) throw ArchivoMuyGrandeException(documento.nombre)
+        val tipo = ValidadorArchivos.tipoDe(documento.nombre, documento.mimeType) ?: "application/octet-stream"
         return try {
-            val url = api.subirArchivo(parte).url
-            if (url.isNullOrBlank()) documento else documento.copy(uri = url, tamanoBytes = documento.tamanoBytes ?: bytes.size.toLong())
+            val guardado = api.subirArchivo(
+                ArchivoRequest(documento.nombre, tipo, bytes.size.toLong(), Base64.getEncoder().encodeToString(bytes))
+            )
+            val id = guardado.id ?: return documento
+            documento.copy(uri = ArchivoServidor.uri(id), mimeType = tipo, tamanoBytes = bytes.size.toLong())
         } catch (e: HttpException) {
             if (e.code() == 404) documento else throw e
         }
@@ -341,7 +350,7 @@ class ProcedureRepositoryImpl(
             Result.failure(errorHttp(e))
         } catch (e: IOException) {
             Result.failure(SinConexionException())
-        } catch (e: ServidorSinConfirmarException) {
+        } catch (e: ErrorParaUsuario) {
             Result.failure(e)
         }
     }

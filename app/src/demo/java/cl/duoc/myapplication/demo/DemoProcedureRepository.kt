@@ -57,7 +57,7 @@ class DemoProcedureRepository(
         datosFormato: Map<String, String>
     ): Result<Procedure> {
         if (!sesion.haySesion()) return Result.failure(SesionExpiradaException())
-        ValidadorArchivos.validarCantidad(0, documentos.size)?.let { return Result.failure(IllegalArgumentException(it)) }
+        ValidadorArchivos.validarCantidad(0, ValidadorArchivos.cuentanParaElMaximo(documentos.map { it.nombre }))?.let { return Result.failure(IllegalArgumentException(it)) }
         delay(esperaMs)
         val guardados = documentos.map { archivos?.guardarCopiaLocal(it) ?: it }
 
@@ -122,7 +122,7 @@ class DemoProcedureRepository(
         mecanismoFirma: String
     ): Result<Procedure> {
         if (!sesion.haySesion()) return Result.failure(SesionExpiradaException())
-        ValidadorArchivos.validarCantidad(0, documentos.size)?.let { return Result.failure(IllegalArgumentException(it)) }
+        ValidadorArchivos.validarCantidad(0, ValidadorArchivos.cuentanParaElMaximo(documentos.map { it.nombre }))?.let { return Result.failure(IllegalArgumentException(it)) }
         delay(esperaMs)
         val guardados = documentos.map { archivos?.guardarCopiaLocal(it) ?: it }
         val momento = ahora()

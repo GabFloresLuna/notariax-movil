@@ -11,7 +11,7 @@ class ValidadorArchivosTest {
     @Test
     fun pdfJpgYPng_bajoElLimite_sonValidos() {
         assertNull(ValidadorArchivos.validar("a.pdf", "application/pdf", 1 * mb))
-        assertNull(ValidadorArchivos.validar("b.jpg", "image/jpeg", 5 * mb))
+        assertNull(ValidadorArchivos.validar("b.jpg", "image/jpeg", 2 * mb))
         assertNull(ValidadorArchivos.validar("c.png", "image/png", null))
     }
 
@@ -28,9 +28,9 @@ class ValidadorArchivosTest {
     }
 
     @Test
-    fun masDe5Mb_seRechazaIndicandoElPeso() {
+    fun masDe2Mb_seRechazaIndicandoElPeso() {
         assertEquals(
-            "\"grande.pdf\" pesa 7,5 MB; el máximo es 5 MB",
+            "\"grande.pdf\" pesa 7,5 MB; el máximo es 2 MB",
             ValidadorArchivos.validar("grande.pdf", "application/pdf", 7 * mb + mb / 2)
         )
     }
