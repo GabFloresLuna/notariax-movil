@@ -5,6 +5,10 @@ import cl.duoc.myapplication.data.remote.ApiService
 import cl.duoc.myapplication.data.session.SessionManager
 import cl.duoc.myapplication.model.ApiError
 import cl.duoc.myapplication.model.LoginRequest
+import cl.duoc.myapplication.model.MeResponse
+import cl.duoc.myapplication.model.PerfilUsuario
+import cl.duoc.myapplication.model.Rol
+import cl.duoc.myapplication.model.TipoCuenta
 import cl.duoc.myapplication.model.RecoverRequest
 import cl.duoc.myapplication.model.SignupRequest
 import com.google.gson.Gson
@@ -97,6 +101,27 @@ class AuthRepositoryImpl(
             usuario.correo
         }
     }
+
+    override suspend fun getPerfil(): Result<PerfilUsuario> {
+        if (!sessionManager.haySesion()) return Result.failure(SesionExpiradaException())
+        return try {
+            Result.success(api.me().aPerfil())
+        } catch (e: HttpException) {
+            // En un 401 AuthInterceptor ya cerró la sesión
+            Result.failure(if (e.code() == 401) SesionExpiradaException() else Exception("No se pudo cargar tu perfil (${mensajeDelServidor(e)})"))
+        } catch (e: IOException) {
+            Result.failure(SinConexionException())
+        }
+    }
+
+    private fun MeResponse.aPerfil() = PerfilUsuario(
+        nombre = name.orEmpty(),
+        apellidos = apellidos.orEmpty(),
+        rut = rut.orEmpty(),
+        correo = email.orEmpty(),
+        rol = Rol.entries.firstOrNull { it.name.equals(role, ignoreCase = true) } ?: Rol.CLIENTE,
+        tipo = TipoCuenta.desdeServidor(tipo)
+    )
 
     override suspend fun logout() {
         tokenValidado = false

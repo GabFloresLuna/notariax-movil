@@ -8,6 +8,8 @@ import cl.duoc.myapplication.data.session.FakeSessionManager
 import cl.duoc.myapplication.model.AuthResponse
 import cl.duoc.myapplication.model.LoginRequest
 import cl.duoc.myapplication.model.MeResponse
+import cl.duoc.myapplication.model.Rol
+import cl.duoc.myapplication.model.TipoCuenta
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.runBlocking
@@ -88,5 +90,42 @@ class AuthRepositoryImplTest {
         repository.logout()
 
         assertNull(sesion.token)
+    }
+
+    @Test
+    fun getPerfil_traeLosDatosDeAuthMe() = runBlocking {
+        sesion.token = "tok"
+        coEvery { api.me() } returns MeResponse(
+            email = "empresa.demo@notariax.test", id = 2, name = "Empresa Demo SpA", apellidos = "",
+            rut = "76123456-0", role = "CLIENTE", tipo = "EMPRESA"
+        )
+
+        val perfil = repository.getPerfil().getOrThrow()
+
+        assertEquals("Empresa Demo SpA", perfil.nombreCompleto)
+        assertEquals(TipoCuenta.EMPRESA, perfil.tipo)
+        assertEquals(Rol.CLIENTE, perfil.rol)
+        assertEquals("76123456-0", perfil.rut)
+    }
+
+    @Test
+    fun getPerfil_rolNotario_yServidorAntiguoSinTipo() = runBlocking {
+        sesion.token = "tok"
+        coEvery { api.me() } returns MeResponse(email = "notario.demo@notariax.test", name = "Notario", apellidos = "Demo", role = "notario")
+
+        val perfil = repository.getPerfil().getOrThrow()
+
+        assertEquals(Rol.NOTARIO, perfil.rol)
+        assertEquals(TipoCuenta.PERSONA, perfil.tipo)
+        assertEquals("ND", perfil.iniciales)
+    }
+
+    @Test
+    fun getPerfil_sinSesion_oToken401_esSesionExpirada() = runBlocking {
+        assertTrue(repository.getPerfil().exceptionOrNull() is SesionExpiradaException)
+
+        sesion.token = "tok"
+        coEvery { api.me() } throws errorHttp(401)
+        assertTrue(repository.getPerfil().exceptionOrNull() is SesionExpiradaException)
     }
 }

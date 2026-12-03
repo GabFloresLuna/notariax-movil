@@ -274,7 +274,7 @@ Cada uno con 3–6 campos (`CampoFormato`) y su tipo de firma permitido.
 - [x] **F3-T6 · Corrección tras observaciones.** En un trámite OBSERVADO: lista de observaciones con su documento asociado; el cliente reemplaza el documento o edita el campo, marca cada observación como atendida y **reenvía** (estado → ENVIADO, versión del documento +1, evento en historial).
   *Aceptación:* no se puede reenviar con observaciones sin atender; el notario ve qué cambió.
 
-- [ ] **F3-T7 · Perfil.** Datos del usuario, tipo (persona/empresa), preferencias (tema claro/oscuro/sistema, notificaciones, desbloqueo biométrico simulado), "Acerca de / Aviso MVP académico", ayuda/FAQ (adaptado de la web), contacto, cerrar sesión con confirmación.
+- [x] **F3-T7 · Perfil.** Datos del usuario, tipo (persona/empresa), preferencias (tema claro/oscuro/sistema, notificaciones, desbloqueo biométrico simulado), "Acerca de / Aviso MVP académico", ayuda/FAQ (adaptado de la web), contacto, cerrar sesión con confirmación.
 
 ### FASE 4 — Firmas (simuladas, pero creíbles)
 

@@ -1,5 +1,7 @@
 package cl.duoc.myapplication.data.repository
 
+import cl.duoc.myapplication.model.PerfilUsuario
+
 /**
  * Interfaz que define las operaciones de autenticación.
  * Usar una interfaz nos permite cambiar la implementación (ej: pasar de Mock a Firebase)
@@ -29,6 +31,9 @@ interface AuthRepository {
 
     // Devuelve el correo del usuario con sesión abierta, o null si no hay nadie
     suspend fun getUsuarioLogueado(): String?
+
+    /** F3-T7: datos del usuario con sesión abierta (nombre, RUT, rol, persona o empresa). */
+    suspend fun getPerfil(): Result<PerfilUsuario>
 
     // Cierra la sesión guardada en el teléfono
     suspend fun logout()

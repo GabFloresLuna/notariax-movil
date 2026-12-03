@@ -3,7 +3,11 @@ package cl.duoc.myapplication.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cl.duoc.myapplication.data.preferences.PreferenciasApp
+import cl.duoc.myapplication.model.PreferenciaTema
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
@@ -22,6 +26,11 @@ class InicioViewModel(
 
     private val _destino = MutableStateFlow<DestinoInicial?>(null)
     val destino: StateFlow<DestinoInicial?> = _destino.asStateFlow()
+
+    /** Tema elegido en el perfil (F3-T7). null mientras se lee: el splash espera para no parpadear. */
+    val tema: StateFlow<PreferenciaTema?> = preferencias.tema
+        .map<PreferenciaTema, PreferenciaTema?> { it }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     init {
         viewModelScope.launch {

@@ -57,7 +57,7 @@ Es el corazón del caso: que cada trámite avance por etapas claras y que quede 
 - **Pantalla de detalle:** al tocar un trámite de la lista se abre su ficha (con una animación en que la tarjeta "crece"): datos, documentos, firma, observaciones y la línea de tiempo con su historial. Desde ahí se puede cancelar, reenviar un trámite observado o compartir su código.
 - **Servidor:** se dejó escrita la "receta" de lo que el equipo debe crear en el servidor (Xano). Mientras no esté, la app sigue funcionando y avisa con un mensaje claro; la versión demo ya hace todo esto sin internet.
 
-## Fase 3 — La experiencia del cliente (en curso)
+## Fase 3 — La experiencia del cliente (terminada)
 
 - **Inicio útil (hecho):** en vez de tres botones, el inicio saluda por el nombre y muestra lo importante: qué trámites esperan una acción de la persona (por ejemplo, corregir lo que pidió el notario o firmar), cuántos trámites hay en curso, observados, en borrador o terminados, accesos rápidos y los últimos tres trámites. Si todavía no hay ninguno, invita a crear el primero.
 - **Barra de navegación abajo (hecho):** Inicio · Mis trámites · Nuevo (+) · Verificar · Perfil, como en las apps habituales. "Verificar" y "Perfil" muestran por ahora un aviso de "Muy pronto".
@@ -66,6 +66,7 @@ Es el corazón del caso: que cada trámite avance por etapas claras y que quede 
 - **Documento armado por NotariaX (hecho):** cuando se usa un formato, al firmar la app genera un PDF con el logo de NotariaX, los datos de quien solicita, los datos del formato y un espacio de firma, marcado como documento ficticio. Queda guardado como el primer documento del trámite y se puede abrir en el visor.
 - **Trámites sin terminar (hecho):** el asistente guarda solo el avance. Si la app se cierra a mitad de camino, al volver el inicio muestra "Tienes un trámite sin terminar — Continuar" y se retoma en el mismo paso con los mismos datos. Desde que se completan los datos del solicitante, el borrador también queda en el servidor, así que se puede continuar desde otro teléfono ("Mis trámites" › Borradores). También se puede empezar de nuevo, lo que borra el borrador.
 - **Corregir lo que pidió el notario (hecho):** en un trámite observado, "Corregir y reenviar" abre una pantalla con cada observación. El cliente reemplaza el documento (queda como versión 2) o corrige el dato, marca cada observación como atendida y recién ahí puede reenviar. En el historial queda escrito qué cambió, para que el notario lo vea.
+- **Perfil (hecho):** muestra tus datos (nombre, correo, RUT, si eres persona o empresa y tu rol), deja elegir el tema (oscuro, claro o el del sistema), activar o desactivar avisos y un desbloqueo biométrico simulado (no usa tu huella). Incluye preguntas frecuentes, un contacto de prueba, el aviso de que es un MVP académico y cerrar sesión con confirmación.
 
 ---
 
@@ -97,6 +98,6 @@ La forma más simple es instalar la versión **demo** en un celular o emulador y
 - ✅ Fase 0 completa.
 - ✅ Fase 1 completa (tema, piezas visuales, inicio y bienvenida, nombre e ícono, animaciones).
 - ✅ Fase 2 completa (etapas del trámite, historial, documentos con reglas, visor y pantalla de detalle). Falta que el equipo cree en Xano lo que está en la receta.
-- 🔄 Fase 3 en curso: inicio con resumen y barra de navegación, "Mis trámites" con pestañas, buscador y filtros, el asistente "Nuevo trámite" de 5 pasos con catálogo de formatos, el PDF que se arma solo desde el formato y el guardado automático como borrador.
+- ✅ Fase 3 terminada: inicio con resumen y barra de navegación, "Mis trámites" con pestañas, buscador y filtros, el asistente "Nuevo trámite" de 5 pasos con catálogo de formatos, el PDF que se arma solo desde el formato, el guardado automático como borrador, la corrección tras observaciones y el perfil.
 - ⏳ Fases 4 a 8: por hacer.
 - Detalle técnico y reglas de trabajo para quien continúe: ver `docs/CONTINUAR_TRABAJO.md`. El plan completo está en `docs/PLAN_MEJORA_NOTARIAX.md`.

@@ -153,7 +153,9 @@ Pruebas al cierre de la Fase 2: 131 (xano) y 147 (demo), 0 fallos; `assembleDebu
 
 | F3-T6 | Corrección tras observaciones: el detalle de un OBSERVADO lleva a `CorreccionTramiteScreen` (ruta `CorregirTramite(id)`, `CorreccionTramiteViewModel`). Lista las observaciones pendientes con "Marcar como atendida", deja reemplazar cada documento (`ReemplazoDocumento`, versión + 1; al reemplazar se marcan las observaciones de ese documento) y editar datos del solicitante y del formato (solo se validan los cambiados). El botón "Reenviar al notario" queda deshabilitado mientras falte atender alguna. `ProcedureRepository.reenviarCorregido`: en Xano verifica OBSERVADO, sube los nuevos, `DELETE documento/{id}` + `POST documento` con `version`, `PATCH procedure/{id}` si hubo cambios y `POST reenviar` con el resumen de `domain/CorreccionTramite` como comentario (el notario lo ve en el historial). `Documento.id` ahora viene del servidor. Al volver, el detalle recarga (resultado `tramiteCorregido` en el `savedStateHandle`). Probado en teléfono real con el trámite 9 de la demo |
 
-Pruebas tras F3-T6: 213 (xano) y 234 (demo), 0 fallos; `assembleDebug` OK.
+| F3-T7 | Perfil: `PerfilScreen` reemplaza la pantalla provisional de la pestaña Perfil (`PerfilViewModel`). Datos del usuario con `AuthRepository.getPerfil()` (`auth/me` ahora trae name, apellidos, rut, role y tipo → `PerfilUsuario`, `TipoCuenta`); la demo tiene perfiles ficticios para los 4 usuarios y para los registrados. Preferencias en DataStore (`PreferenciasApp`: `tema` OSCURO/CLARO/SISTEMA, `notificaciones`, `desbloqueoBiometrico` simulado); `MainActivity` aplica el tema vía `InicioViewModel.tema` (el splash espera a leerlo). Ayuda/FAQ, contacto ficticio (`soporte@notariax.test`) y "Acerca de" en `domain/AyudaNotariaX`. Cerrar sesión con confirmación (borra también el borrador local). **Falta probarlo en el teléfono** |
+
+Pruebas tras F3-T7: 221 (xano) y 244 (demo), 0 fallos; `assembleDebug` OK.
 
 Fases 4 a 8 y el resto de la 3: pendientes, ver el plan.
 
@@ -184,7 +186,7 @@ Criterio de aceptación de F1-T3: el onboarding se ve una sola vez y tiene "Salt
 
 1. ~~F1-T3~~ y ~~F1-T4~~ hechas.
 2. ~~F1-T5~~ hecha. **Fase 1 completa.**
-2b. ~~Fase 2~~ completa (F2-T1 a F2-T5). Fase 3: ~~F3-T1~~ y ~~F3-T2~~ hechas. ~~F3-T3~~, ~~F3-T4~~, ~~F3-T5~~ y ~~F3-T6~~ hechas. **Siguiente: F3-T7 (Perfil)**.
+2b. ~~Fase 2~~ completa (F2-T1 a F2-T5). Fase 3: ~~F3-T1~~ y ~~F3-T2~~ hechas. ~~F3-T3~~ a ~~F3-T7~~ hechas: **Fase 3 completa**. Siguiente: Fase 4 (F4-T1, firma simple mejorada), tras el push del usuario.
 3. (F1-T5 hecha; la transición compartida tarjeta → detalle pasó a F2-T5.)
 4. **Fase 2 — Ciclo de vida del trámite** (máquina de estados con BORRADOR, PENDIENTE_FIRMA, ENVIADO, EN_REVISION, OBSERVADO, APROBADO/FINALIZADO, RECHAZADO, CANCELADO; historial de cambios; cambios en Xano). Los colores de chip `atencion` (observado) y `dorado` (finalizado) ya existen en `ColoresDeEstado`. Extender `StatusChip` y los datos del flavor demo cuando se agreguen estados.
 5. Fases 3 a 8 según el plan. Al terminar la Fase 1 completa corresponde un aviso de push.

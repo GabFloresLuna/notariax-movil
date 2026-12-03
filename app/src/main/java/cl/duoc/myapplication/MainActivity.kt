@@ -5,6 +5,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.foundation.isSystemInDarkTheme
+import cl.duoc.myapplication.model.PreferenciaTema
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cl.duoc.myapplication.di.AppViewModelProvider
@@ -20,11 +22,18 @@ class MainActivity : ComponentActivity() {
         // Splash oficial de Android: se mantiene hasta saber con qué pantalla parte la app
         val splash = installSplashScreen()
         super.onCreate(savedInstanceState)
-        splash.setKeepOnScreenCondition { inicioViewModel.destino.value == null }
+        splash.setKeepOnScreenCondition { inicioViewModel.destino.value == null || inicioViewModel.tema.value == null }
 
         enableEdgeToEdge()
         setContent {
-            NotariaxmovilTheme {
+            // F3-T7: el tema lo elige el usuario en su perfil (oscuro por defecto)
+            val tema = inicioViewModel.tema.collectAsStateWithLifecycle().value ?: PreferenciaTema.OSCURO
+            val oscuro = when (tema) {
+                PreferenciaTema.OSCURO -> true
+                PreferenciaTema.CLARO -> false
+                PreferenciaTema.SISTEMA -> isSystemInDarkTheme()
+            }
+            NotariaxmovilTheme(darkTheme = oscuro) {
                 val destino = inicioViewModel.destino.collectAsStateWithLifecycle().value
                 if (destino != null) {
                     appNavigation(destino)

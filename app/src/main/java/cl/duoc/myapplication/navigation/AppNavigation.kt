@@ -7,6 +7,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import cl.duoc.myapplication.ui.components.DestinoAnimado
 import cl.duoc.myapplication.ui.components.LocalAlcanceCompartido
 import cl.duoc.myapplication.ui.screen.CorreccionTramiteScreen
+import cl.duoc.myapplication.ui.screen.PerfilScreen
 import cl.duoc.myapplication.ui.screen.DetalleTramiteScreen
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -138,7 +139,7 @@ fun appNavigation(inicio: DestinoInicial) {
                     }
                 }
 
-                // Pestañas provisionales: se reemplazan en F6-T1 (Verificar) y F3-T7 (Perfil)
+                // Pestaña provisional: se reemplaza en F6-T1 (Verificar)
                 composable<Verificar> {
                     ProximamenteScreen(
                         titulo = "Verificar documento",
@@ -149,11 +150,10 @@ fun appNavigation(inicio: DestinoInicial) {
                 }
 
                 composable<Perfil> {
-                    ProximamenteScreen(
-                        titulo = "Perfil",
-                        mensaje = "Aquí verás tus datos y preferencias. Por ahora puedes cerrar sesión desde el ícono de cuenta del inicio.",
-                        pestana = PestanaCliente.PERFIL,
-                        onPestana = { navController.irAPestana(it) }
+                    PerfilScreen(
+                        onPestana = { navController.irAPestana(it) },
+                        onIniciarSesion = { navController.navigate(Login) },
+                        onSesionCerrada = { navController.volverAlMenu() }
                     )
                 }
 

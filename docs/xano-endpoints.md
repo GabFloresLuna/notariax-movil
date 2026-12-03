@@ -287,3 +287,9 @@ En un trámite `OBSERVADO`, la pantalla "Corregir trámite" deja reemplazar docu
 4. `POST procedure/{id}/reenviar` con `comentario` = resumen de los cambios (ej. "Corregido por el cliente. Reemplazó «Anexo.pdf» por «Anexo firmado.pdf» (versión 2). Editó: Dirección. Observaciones atendidas: 2."). Ese texto queda en el evento OBSERVADO → ENVIADO: es lo que el notario lee para saber qué cambió.
 
 No requiere cambios en Xano. Pruebas: `CorreccionTramiteViewModelTest`, `BorradorRepositorioTest` (casos `reenviarCorregido_*`) y `DemoCorreccionTest`.
+
+---
+
+# F3-T7 — Perfil
+
+`GET auth/me` (ya pedido en `docs/prompt-xano-agent.md`) debe responder `id, name, apellidos, rut, email, role, tipo` (nunca `password`). La app lo usa en la pestaña Perfil (`AuthRepository.getPerfil`). Si `role` o `tipo` faltan, se muestran como Cliente / Persona natural. Las preferencias (tema, notificaciones, desbloqueo biométrico simulado) se guardan solo en el teléfono (DataStore), no en Xano.
