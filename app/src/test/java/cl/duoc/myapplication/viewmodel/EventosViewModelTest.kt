@@ -1,5 +1,6 @@
 package cl.duoc.myapplication.viewmodel
 
+import cl.duoc.myapplication.data.borrador.FakeBorradorLocal
 import app.cash.turbine.test
 import cl.duoc.myapplication.data.repository.AuthRepository
 import cl.duoc.myapplication.data.repository.FakeProcedureRepository
@@ -88,7 +89,7 @@ class EventosViewModelTest {
 
     @Test
     fun nuevoTramite_asistenteCompleto_emiteIrAFirmarConElTipoDeFirma() = runTest {
-        val viewModel = NewProcedureViewModel(FakeProcedureRepository(), FakeArchivos())
+        val viewModel = NewProcedureViewModel(FakeProcedureRepository(), FakeArchivos(), FakeBorradorLocal())
         viewModel.onOrigenElegido(OrigenTramite.PROPIO)
         viewModel.onContinuar()
         viewModel.onRutChange("12345678-5")
@@ -110,7 +111,7 @@ class EventosViewModelTest {
 
     @Test
     fun nuevoTramite_pasoIncompleto_muestraErroresYNoNavega() = runTest {
-        val viewModel = NewProcedureViewModel(FakeProcedureRepository(), FakeArchivos())
+        val viewModel = NewProcedureViewModel(FakeProcedureRepository(), FakeArchivos(), FakeBorradorLocal())
         viewModel.onOrigenElegido(OrigenTramite.PROPIO)
         viewModel.onContinuar()
 

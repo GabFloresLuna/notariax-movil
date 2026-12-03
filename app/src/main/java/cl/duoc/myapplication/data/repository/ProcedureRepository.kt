@@ -1,6 +1,7 @@
 package cl.duoc.myapplication.data.repository
 
 import cl.duoc.myapplication.domain.Formato
+import cl.duoc.myapplication.model.DatosTramite
 import cl.duoc.myapplication.model.Documento
 import cl.duoc.myapplication.model.EventoTramite
 import cl.duoc.myapplication.model.Observacion
@@ -76,6 +77,28 @@ interface ProcedureRepository {
 
     /** Rechaza; el motivo es obligatorio. */
     suspend fun rechazar(id: String, motivo: String): Result<Procedure>
+
+    // --- Borradores (F3-T5) ---
+
+    /**
+     * Guarda el avance del asistente en el servidor: sin [id] crea un trámite en BORRADOR; con
+     * [id] actualiza sus datos. Así se puede continuar desde otro dispositivo.
+     */
+    suspend fun guardarBorrador(id: String?, datos: DatosTramite): Result<Procedure>
+
+    /**
+     * Firma y envía un borrador: actualiza sus datos, pasa a PENDIENTE_FIRMA, adjunta los
+     * documentos y queda ENVIADO con el mecanismo de firma.
+     */
+    suspend fun enviarBorrador(
+        id: String,
+        datos: DatosTramite,
+        documentos: List<Documento>,
+        mecanismoFirma: String
+    ): Result<Procedure>
+
+    /** Elimina un borrador (solo se puede en BORRADOR; los demás se cancelan). */
+    suspend fun eliminarBorrador(id: String): Result<Unit>
 
     // --- Catálogo (F3-T3) ---
 

@@ -19,7 +19,10 @@ data class Procedure(
     // false cuando viene de la lista sin pedir los documentos (se cargan al abrir el detalle)
     val documentosCargados: Boolean = true,
     val actualizadoEn: Long? = null, // Último cambio de estado
-    val codigoVerificacion: String? = null // "NX-XXXXXX", se genera al finalizar
+    val codigoVerificacion: String? = null, // "NX-XXXXXX", se genera al finalizar
+    // F3-T5: formato del catálogo usado (null = documentos propios) y lo que se llenó en sus campos
+    val formatoId: String? = null,
+    val datosFormato: Map<String, String> = emptyMap()
 )
 
 /**

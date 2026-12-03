@@ -93,8 +93,23 @@ data class ProcedureUiState(
 
     // --- Estado de la UI ---
     val isLoading: Boolean = false,
-    val isSuccess: Boolean = false
+    val isSuccess: Boolean = false,
+
+    // --- Borrador (F3-T5) ---
+    val idBorrador: String? = null, // id del trámite en BORRADOR en el servidor (null = aún no se crea)
+    val guardado: EstadoGuardado = EstadoGuardado.SIN_GUARDAR,
+    val borradorRecuperado: Boolean = false, // se retomó un trámite sin terminar (muestra el aviso)
+    val cargandoBorrador: Boolean = false,
+    val errorBorrador: String? = null
 )
+
+/** Dónde quedó guardado el avance del asistente (se muestra bajo los pasos). */
+enum class EstadoGuardado(val texto: String?) {
+    SIN_GUARDAR(null),
+    EN_TELEFONO("Borrador guardado en este teléfono"),
+    GUARDANDO("Guardando borrador…"),
+    EN_SERVIDOR("Borrador guardado: puedes seguir desde otro dispositivo")
+}
 
 /** Categorías del catálogo, en el orden en que aparecen. */
 val ProcedureUiState.categoriasFormato: List<String>

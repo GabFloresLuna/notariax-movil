@@ -12,13 +12,18 @@ import cl.duoc.myapplication.model.DocumentoRequest
 import cl.duoc.myapplication.model.DocumentoResponse
 import cl.duoc.myapplication.model.LoginRequest
 import cl.duoc.myapplication.model.MeResponse
+import cl.duoc.myapplication.model.ProcedurePatchRequest
 import cl.duoc.myapplication.model.ProcedureRequest
 import cl.duoc.myapplication.model.ProcedureResponse
 import cl.duoc.myapplication.model.RecoverRequest
 import cl.duoc.myapplication.model.RecoverResponse
 import cl.duoc.myapplication.model.SignupRequest
 import okhttp3.MultipartBody
+import okhttp3.ResponseBody
+import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.DELETE
+import retrofit2.http.PATCH
 import retrofit2.http.Multipart
 import retrofit2.http.Part
 import retrofit2.http.GET
@@ -49,6 +54,14 @@ interface ApiService {
 
     @POST("procedure")
     suspend fun createProcedure(@Body request: ProcedureRequest): ProcedureResponse
+
+    // F3-T5: editar un borrador o pasarlo a PENDIENTE_FIRMA / ENVIADO
+    @PATCH("procedure/{id}")
+    suspend fun patchProcedure(@Path("id") id: Int, @Body request: ProcedurePatchRequest): ProcedureResponse
+
+    // F3-T5: solo borradores (Xano responde 409 si no lo es)
+    @DELETE("procedure/{id}")
+    suspend fun deleteProcedure(@Path("id") id: Int): Response<ResponseBody>
 
     @GET("documento")
     suspend fun getDocumentos(@Query("procedure_id") procedureId: Int): List<DocumentoResponse>

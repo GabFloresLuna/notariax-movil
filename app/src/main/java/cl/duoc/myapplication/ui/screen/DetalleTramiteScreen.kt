@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.Description
@@ -79,6 +80,7 @@ fun DetalleTramiteScreen(
     procedureId: String,
     onNavigateBack: () -> Unit,
     onVerDocumento: (Documento) -> Unit,
+    onContinuarBorrador: (String) -> Unit = {},
     viewModel: DetalleTramiteViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
     LaunchedEffect(procedureId) { viewModel.cargar(procedureId) }
@@ -128,7 +130,8 @@ fun DetalleTramiteScreen(
                     estado = estado,
                     onVerDocumento = onVerDocumento,
                     onCancelar = { confirmarCancelacion = true },
-                    onReenviar = viewModel::reenviar
+                    onReenviar = viewModel::reenviar,
+                    onContinuarBorrador = { onContinuarBorrador(tramite.id) }
                 )
             }
         }
@@ -141,7 +144,8 @@ private fun ContenidoDetalle(
     estado: DetalleTramiteUiState,
     onVerDocumento: (Documento) -> Unit,
     onCancelar: () -> Unit,
-    onReenviar: () -> Unit
+    onReenviar: () -> Unit,
+    onContinuarBorrador: () -> Unit
 ) {
     val contexto = LocalContext.current
     Column(
@@ -228,6 +232,9 @@ private fun ContenidoDetalle(
         }
 
         // Acciones permitidas por la máquina de estados para este rol
+        if (estado.puedeContinuarBorrador) {
+            NxPrimaryButton(text = "Continuar borrador", onClick = onContinuarBorrador, icon = Icons.Filled.EditNote)
+        }
         if (estado.puedeReenviar) {
             NxPrimaryButton(
                 text = "Reenviar corregido",

@@ -26,7 +26,8 @@ import kotlinx.serialization.Serializable
 @Serializable data object Perfil
 
 // --- Nuevo trámite (sub-grafo del cliente) ---
-@Serializable data object NuevoTramiteGraph
+// idBorrador: continuar un borrador del servidor (F3-T5); null = asistente nuevo o el que quedó en el teléfono
+@Serializable data class NuevoTramiteGraph(val idBorrador: String? = null)
 @Serializable data object NuevoTramite
 @Serializable data object FirmaSimple
 @Serializable data object FirmaAvanzada

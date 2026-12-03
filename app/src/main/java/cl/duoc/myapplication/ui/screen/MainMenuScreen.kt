@@ -55,6 +55,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import cl.duoc.myapplication.R
+import cl.duoc.myapplication.ui.components.NxPrimaryButton
+import cl.duoc.myapplication.domain.PasoAsistente
+import cl.duoc.myapplication.domain.BorradorAsistente
+import androidx.compose.material.icons.filled.EditNote
 import cl.duoc.myapplication.di.AppViewModelProvider
 import cl.duoc.myapplication.domain.GrupoTramites
 import cl.duoc.myapplication.domain.ResumenInicio
@@ -169,6 +173,9 @@ private fun InicioContenido(
 
             estado.resumen.total == 0 -> Column(modificador) {
                 Saludo(nombre = estado.nombreUsuario, modifier = Modifier.padding(Dimens.EspacioM))
+                estado.borradorPendiente?.let { borrador ->
+                    TarjetaBorrador(borrador, onContinuar = onNuevoTramite, modifier = Modifier.padding(horizontal = Dimens.EspacioM))
+                }
                 EmptyState(
                     icono = Icons.Filled.Description,
                     titulo = "Aún no tienes trámites",
@@ -220,6 +227,11 @@ private fun Panel(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+        }
+
+        // F3-T5: el trámite que quedó a medias en este teléfono va primero
+        estado.borradorPendiente?.let { borrador ->
+            item(key = "borrador") { TarjetaBorrador(borrador, onContinuar = onNuevoTramite) }
         }
 
         if (resumen.requierenAtencion.isNotEmpty()) {
@@ -274,6 +286,46 @@ private fun Titulo(texto: String, modifier: Modifier = Modifier) {
         style = MaterialTheme.typography.titleLarge,
         modifier = modifier.semantics { heading() }
     )
+}
+
+/** "Tienes un trámite sin terminar": lleva al asistente, que lo retoma en el paso donde quedó. */
+@Composable
+private fun TarjetaBorrador(borrador: BorradorAsistente, onContinuar: () -> Unit, modifier: Modifier = Modifier) {
+    val nombre = borrador.formato?.nombre ?: "Trámite con documentos propios"
+    NxCard(modifier = modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(Dimens.EspacioM),
+            verticalArrangement = Arrangement.spacedBy(Dimens.EspacioS)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Dimens.EspacioS)
+            ) {
+                Surface(
+                    shape = MaterialTheme.shapes.small,
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.EditNote,
+                        contentDescription = null,
+                        modifier = Modifier
+                            .padding(Dimens.EspacioS)
+                            .size(20.dp)
+                    )
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    Titulo("Tienes un trámite sin terminar")
+                    Text(
+                        text = "$nombre · paso ${borrador.paso.ordinal + 1} de ${PasoAsistente.entries.size} (${borrador.paso.corto})",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            NxPrimaryButton(text = "Continuar", onClick = onContinuar, modifier = Modifier.fillMaxWidth())
+        }
+    }
 }
 
 @Composable

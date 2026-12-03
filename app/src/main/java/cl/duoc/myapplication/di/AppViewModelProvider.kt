@@ -30,10 +30,13 @@ object AppViewModelProvider {
         initializer { RegisterViewModel(contenedor().authRepository) }
         initializer { ForgotPasswordViewModel(contenedor().authRepository) }
         initializer {
-            MainViewModel(contenedor().authRepository, contenedor().procedureRepository, contenedor().sessionManager)
+            MainViewModel(
+                contenedor().authRepository, contenedor().procedureRepository, contenedor().sessionManager,
+                contenedor().borradorLocal
+            )
         }
         initializer { MisTramitesViewModel(contenedor().procedureRepository) }
-        initializer { NewProcedureViewModel(contenedor().procedureRepository, contenedor().archivos) }
+        initializer { NewProcedureViewModel(contenedor().procedureRepository, contenedor().archivos, contenedor().borradorLocal) }
         initializer { VisorDocumentoViewModel(contenedor().archivos) }
         initializer { DetalleTramiteViewModel(contenedor().procedureRepository, contenedor().sessionManager) }
     }

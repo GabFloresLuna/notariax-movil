@@ -22,6 +22,10 @@ class FakeProcedureDao : ProcedureDao {
         tramites.keys.retainAll(ids.toSet())
     }
 
+    override suspend fun borrarTramite(id: Int) {
+        tramites.remove(id)
+    }
+
     override suspend fun borrarTodosLosTramites() {
         tramites.clear()
     }

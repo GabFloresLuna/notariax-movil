@@ -27,6 +27,10 @@ interface ProcedureDao {
     @Query("DELETE FROM tramites")
     suspend fun borrarTodosLosTramites()
 
+    // F3-T5: un borrador eliminado (sus documentos quedan huérfanos y se limpian después)
+    @Query("DELETE FROM tramites WHERE id = :id")
+    suspend fun borrarTramite(id: Int)
+
     @Query("DELETE FROM documentos_tramite WHERE procedureId IN (:ids)")
     suspend fun borrarDocumentosDe(ids: List<Int>)
 

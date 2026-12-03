@@ -20,6 +20,9 @@ import cl.duoc.myapplication.domain.Formato
 import cl.duoc.myapplication.domain.TipoCampo
 import cl.duoc.myapplication.model.FormatoResponse
 
+import com.google.gson.Gson
+import com.google.gson.JsonObject
+
 // Conversiones entre lo que responde Xano, lo que se guarda en Room y el modelo de la app
 
 internal fun ProcedureResponse.toEntity() = ProcedureEntity(
@@ -35,7 +38,9 @@ internal fun ProcedureResponse.toEntity() = ProcedureEntity(
     mecanismoFirma = mecanismoFirma ?: "",
     documentosCargados = documentos != null,
     codigoVerificacion = codigoVerificacion,
-    updatedAt = updatedAt
+    updatedAt = updatedAt,
+    formatoId = formatoId?.toString(),
+    datosFormatoJson = datosFormato?.takeIf { it.isJsonObject }?.toString()
 )
 
 internal fun DocumentoResponse.toDomain() =
@@ -65,8 +70,20 @@ internal fun ProcedureEntity.toDomain(documentos: List<Documento>): Procedure {
         mecanismoFirma = mecanismoFirma,
         documentosCargados = documentosCargados,
         actualizadoEn = updatedAt,
-        codigoVerificacion = codigoVerificacion
+        codigoVerificacion = codigoVerificacion,
+        formatoId = formatoId,
+        datosFormato = leerDatosFormato(datosFormatoJson)
     )
+}
+
+/** JSON {"clave": "valor"} guardado en Room → mapa; si está vacío o dañado, mapa vacío. */
+internal fun leerDatosFormato(json: String?): Map<String, String> {
+    if (json.isNullOrBlank()) return emptyMap()
+    return runCatching {
+        Gson().fromJson(json, JsonObject::class.java).entrySet()
+            .filter { it.value.isJsonPrimitive }
+            .associate { it.key to it.value.asString }
+    }.getOrDefault(emptyMap())
 }
 
 internal fun rolDesdeTexto(texto: String?): Rol =

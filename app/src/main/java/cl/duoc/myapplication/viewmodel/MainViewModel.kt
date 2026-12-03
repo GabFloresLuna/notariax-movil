@@ -2,6 +2,7 @@ package cl.duoc.myapplication.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import cl.duoc.myapplication.data.borrador.BorradorLocal
 import cl.duoc.myapplication.data.repository.AuthRepository
 import cl.duoc.myapplication.data.repository.ProcedureRepository
 import cl.duoc.myapplication.data.session.SessionManager
@@ -21,7 +22,8 @@ import kotlinx.coroutines.launch
 class MainViewModel(
     private val authRepository: AuthRepository,
     private val procedureRepository: ProcedureRepository,
-    private val sessionManager: SessionManager
+    private val sessionManager: SessionManager,
+    private val borradorLocal: BorradorLocal
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(MainMenuUiState())
@@ -42,7 +44,9 @@ class MainViewModel(
                 it.copy(
                     estaLogueado = true,
                     correoUsuario = correo,
-                    nombreUsuario = nombreParaSaludo(correo)
+                    nombreUsuario = nombreParaSaludo(correo),
+                    // F3-T5: trámite sin terminar en este teléfono ("Continuar")
+                    borradorPendiente = borradorLocal.leer()
                 )
             }
             cargarConCache(procedureRepository, incluir = { true }) { lista ->

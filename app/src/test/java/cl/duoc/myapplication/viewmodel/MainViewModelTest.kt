@@ -1,5 +1,6 @@
 package cl.duoc.myapplication.viewmodel
 
+import cl.duoc.myapplication.data.borrador.FakeBorradorLocal
 import cl.duoc.myapplication.data.repository.AuthRepository
 import cl.duoc.myapplication.data.repository.FakeProcedureRepository
 import cl.duoc.myapplication.data.repository.SinConexionException
@@ -48,7 +49,7 @@ class MainViewModelTest {
 
     @Test
     fun sinSesion_noCargaTramites() {
-        val vm = MainViewModel(auth(null), FakeProcedureRepository(), FakeSessionManager())
+        val vm = MainViewModel(auth(null), FakeProcedureRepository(), FakeSessionManager(), FakeBorradorLocal())
 
         vm.cargarSesion()
 
@@ -68,7 +69,7 @@ class MainViewModelTest {
                 )
             )
         )
-        val vm = MainViewModel(auth("ana.prueba@notariax.test"), repositorio, FakeSessionManager("t"))
+        val vm = MainViewModel(auth("ana.prueba@notariax.test"), repositorio, FakeSessionManager("t"), FakeBorradorLocal())
 
         vm.cargarSesion()
 
@@ -84,7 +85,7 @@ class MainViewModelTest {
 
     @Test
     fun conSesionYSinTramites_resumenVacioSinError() {
-        val vm = MainViewModel(auth("ana@notariax.test"), FakeProcedureRepository(), FakeSessionManager("t"))
+        val vm = MainViewModel(auth("ana@notariax.test"), FakeProcedureRepository(), FakeSessionManager("t"), FakeBorradorLocal())
 
         vm.cargarSesion()
 
@@ -100,7 +101,7 @@ class MainViewModelTest {
             guardados = listOf(tramite("5", ProcedureStatus.PENDIENTE_FIRMA)),
             remoto = Result.failure(SinConexionException())
         )
-        val vm = MainViewModel(auth("ana@notariax.test"), repositorio, FakeSessionManager("t"))
+        val vm = MainViewModel(auth("ana@notariax.test"), repositorio, FakeSessionManager("t"), FakeBorradorLocal())
 
         vm.cargarSesion()
 
@@ -115,7 +116,8 @@ class MainViewModelTest {
         val vm = MainViewModel(
             auth,
             FakeProcedureRepository(remoto = Result.success(listOf(tramite("1", ProcedureStatus.ENVIADO)))),
-            FakeSessionManager("t")
+            FakeSessionManager("t"),
+            FakeBorradorLocal()
         )
         vm.cargarSesion()
 

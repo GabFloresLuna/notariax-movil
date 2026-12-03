@@ -17,7 +17,9 @@ import kotlinx.coroutines.withContext
 class RoomSessionManager(
     private val usuarioDao: UsuarioDao,
     // Al cerrar sesión se borra la caché de trámites para que no la vea otro usuario
-    private val procedureDao: ProcedureDao
+    private val procedureDao: ProcedureDao,
+    // F3-T5: también se borra el borrador del asistente guardado en el teléfono
+    private val alCerrarSesion: suspend () -> Unit = {}
 ) : SessionManager {
 
     private val _sesionExpirada = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
@@ -48,6 +50,7 @@ class RoomSessionManager(
         usuarioDao.cerrarSesion()
         procedureDao.borrarTodosLosTramites()
         procedureDao.borrarTodosLosDocumentos()
+        alCerrarSesion()
         token = null
         cargado = true
     }

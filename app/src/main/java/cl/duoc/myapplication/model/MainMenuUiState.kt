@@ -1,5 +1,6 @@
 package cl.duoc.myapplication.model
 
+import cl.duoc.myapplication.domain.BorradorAsistente
 import cl.duoc.myapplication.domain.ResumenInicio
 
 /**
@@ -12,5 +13,6 @@ data class MainMenuUiState(
     val isLoading: Boolean = false,      // Primera carga sin nada que mostrar
     val resumen: ResumenInicio = ResumenInicio(),
     val errorMessage: String? = null,    // Falló la carga y no hay lista guardada
-    val aviso: String? = null            // Hay datos visibles, pero no son los últimos (ej: sin conexión)
+    val aviso: String? = null,           // Hay datos visibles, pero no son los últimos (ej: sin conexión)
+    val borradorPendiente: BorradorAsistente? = null // F3-T5: trámite a medias en este teléfono
 )

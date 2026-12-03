@@ -3,6 +3,19 @@ package cl.duoc.myapplication.ui.screen
 import android.content.Context
 import android.net.Uri
 import androidx.activity.compose.BackHandler
+import cl.duoc.myapplication.ui.components.LoadingSkeleton
+import cl.duoc.myapplication.ui.components.NxTextButton
+import cl.duoc.myapplication.ui.components.NxCard
+import cl.duoc.myapplication.model.EstadoGuardado
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.Lifecycle
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.Alignment
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.filled.CloudDone
+import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.layout.size
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
@@ -71,12 +84,19 @@ fun NewProcedureScreen(
     onNavigateBack: () -> Unit,
     onNavigateToSignature: (TipoFirma) -> Unit,
     onVerDocumento: (Documento) -> Unit = {},
+    idBorrador: String? = null, // F3-T5: borrador del servidor que se quiere continuar
     modifier: Modifier = Modifier
 ) {
     val estado = viewModel.uiState.collectAsStateWithLifecycle().value
     val context = LocalContext.current
     val vibracion = LocalHapticFeedback.current
     var confirmarSalida by rememberSaveable { mutableStateOf(false) }
+    var confirmarDescarte by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(idBorrador) { idBorrador?.let(viewModel::abrirBorrador) }
+
+    // Al pasar a segundo plano (la app puede cerrarse) se guarda lo escrito
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.onPausa() }
 
     val selectorDeDocumentos = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenMultipleDocuments()
@@ -147,6 +167,7 @@ fun NewProcedureScreen(
     ContenidoAsistente(
         estado = estado,
         acciones = acciones,
+        onEmpezarDeNuevo = { confirmarDescarte = true },
         onAtras = atras,
         onContinuar = {
             if (AsistenteTramite.pendientes(estado).isNotEmpty()) {
@@ -160,15 +181,30 @@ fun NewProcedureScreen(
     if (confirmarSalida) {
         ConfirmDialog(
             titulo = "¿Salir del trámite?",
-            mensaje = "Se perderán los datos que ingresaste en este trámite.",
+            mensaje = "Tu avance queda guardado como borrador: podrás continuarlo desde el inicio o desde \"Mis trámites\".",
             textoConfirmar = "Salir",
             textoCancelar = "Seguir aquí",
-            destructivo = true,
             onConfirmar = {
                 confirmarSalida = false
+                viewModel.onPausa()
                 onNavigateBack()
             },
             onCancelar = { confirmarSalida = false }
+        )
+    }
+
+    if (confirmarDescarte) {
+        ConfirmDialog(
+            titulo = "¿Empezar de nuevo?",
+            mensaje = "Se borrará el trámite sin terminar, también del servidor. Esta acción no se puede deshacer.",
+            textoConfirmar = "Borrar y empezar",
+            textoCancelar = "Volver",
+            destructivo = true,
+            onConfirmar = {
+                confirmarDescarte = false
+                viewModel.onDescartarBorrador()
+            },
+            onCancelar = { confirmarDescarte = false }
         )
     }
 }
@@ -177,6 +213,7 @@ fun NewProcedureScreen(
 private fun ContenidoAsistente(
     estado: ProcedureUiState,
     acciones: AccionesAsistente,
+    onEmpezarDeNuevo: () -> Unit,
     onAtras: () -> Unit,
     onContinuar: () -> Unit,
     modifier: Modifier = Modifier
@@ -206,6 +243,11 @@ private fun ContenidoAsistente(
                 pasoActual = estado.paso.ordinal,
                 modifier = Modifier.padding(horizontal = Dimens.EspacioS, vertical = Dimens.EspacioS)
             )
+            EstadoDelBorrador(estado = estado, onEmpezarDeNuevo = onEmpezarDeNuevo)
+            if (estado.cargandoBorrador) {
+                LoadingSkeleton(modifier = Modifier.padding(Dimens.EspacioM), tarjetas = 3)
+                return@Column
+            }
             // Avanzar desliza hacia la izquierda; retroceder, hacia la derecha
             AnimatedContent(
                 targetState = estado.paso,
@@ -233,6 +275,53 @@ private fun ContenidoAsistente(
                         PasoAsistente.RESUMEN -> PasoResumen(estado, acciones)
                     }
                 }
+            }
+        }
+    }
+}
+
+/**
+ * Bajo los pasos: dónde quedó guardado el avance y, si se retomó un trámite sin terminar, el
+ * aviso con la opción de empezar de nuevo (F3-T5).
+ */
+@Composable
+private fun EstadoDelBorrador(estado: ProcedureUiState, onEmpezarDeNuevo: () -> Unit) {
+    Column(
+        modifier = Modifier.padding(horizontal = Dimens.EspacioM),
+        verticalArrangement = Arrangement.spacedBy(Dimens.EspacioS)
+    ) {
+        estado.errorBorrador?.let { error ->
+            Text(error, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+        }
+        if (estado.borradorRecuperado) {
+            NxCard(modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier.padding(start = Dimens.EspacioM, end = Dimens.EspacioXs),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Retomaste un trámite sin terminar",
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.weight(1f)
+                    )
+                    NxTextButton(text = "Empezar de nuevo", onClick = onEmpezarDeNuevo)
+                }
+            }
+        }
+        estado.guardado.texto?.let { texto ->
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.EspacioXs)) {
+                Icon(
+                    imageVector = if (estado.guardado == EstadoGuardado.EN_SERVIDOR) Icons.Filled.CloudDone else Icons.Filled.Save,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(16.dp)
+                )
+                Text(
+                    text = texto,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                )
             }
         }
     }
@@ -307,7 +396,7 @@ private val formatoDemo = Formato(
 @Composable
 private fun PreviewAsistente(estado: ProcedureUiState, oscuro: Boolean) {
     NotariaxmovilTheme(darkTheme = oscuro) {
-        ContenidoAsistente(estado = estado, acciones = AccionesAsistente(), onAtras = {}, onContinuar = {})
+        ContenidoAsistente(estado = estado, acciones = AccionesAsistente(), onEmpezarDeNuevo = {}, onAtras = {}, onContinuar = {})
     }
 }
 
@@ -331,7 +420,10 @@ private fun PreviewAntecedentesClaro() = PreviewAsistente(
 @Preview(name = "Paso 4 oscuro", heightDp = 900)
 @Composable
 private fun PreviewFirmaOscuro() = PreviewAsistente(
-    ProcedureUiState(paso = PasoAsistente.FIRMA, origen = OrigenTramite.FORMATO, formato = formatoDemo),
+    ProcedureUiState(
+        paso = PasoAsistente.FIRMA, origen = OrigenTramite.FORMATO, formato = formatoDemo,
+        borradorRecuperado = true, guardado = EstadoGuardado.EN_SERVIDOR
+    ),
     oscuro = true
 )
 

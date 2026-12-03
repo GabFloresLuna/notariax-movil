@@ -3,6 +3,8 @@ package cl.duoc.myapplication.demo
 import android.content.Context
 import cl.duoc.myapplication.data.archivos.ArchivosAndroid
 import cl.duoc.myapplication.data.archivos.ArchivosRepository
+import cl.duoc.myapplication.data.borrador.BorradorEnArchivo
+import cl.duoc.myapplication.data.borrador.BorradorLocal
 import cl.duoc.myapplication.data.preferences.DataStorePreferenciasApp
 import cl.duoc.myapplication.data.preferences.PreferenciasApp
 import cl.duoc.myapplication.data.repository.AuthRepository
@@ -13,7 +15,9 @@ import cl.duoc.myapplication.di.AppContainer
 /** Contenedor del flavor demo: nada de red ni de Room, todo en memoria (salvo preferencias como el onboarding). */
 class DemoAppContainer(context: Context) : AppContainer {
 
-    private val sesionDemo = DemoSessionManager()
+    override val borradorLocal: BorradorLocal = BorradorEnArchivo(context)
+
+    private val sesionDemo = DemoSessionManager { borradorLocal.borrar() }
 
     override val sessionManager: SessionManager = sesionDemo
     override val authRepository: AuthRepository = DemoAuthRepository(sesionDemo)

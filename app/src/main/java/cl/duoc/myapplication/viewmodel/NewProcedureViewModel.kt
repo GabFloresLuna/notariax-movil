@@ -2,6 +2,14 @@ package cl.duoc.myapplication.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import cl.duoc.myapplication.data.borrador.BorradorLocal
+import cl.duoc.myapplication.data.repository.NoEncontradoException
+import cl.duoc.myapplication.domain.BorradorAsistente
+import cl.duoc.myapplication.model.DatosTramite
+import cl.duoc.myapplication.model.EstadoGuardado
+import cl.duoc.myapplication.model.ProcedureStatus
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import cl.duoc.myapplication.data.archivos.ArchivosRepository
 import cl.duoc.myapplication.data.repository.ProcedureRepository
 import cl.duoc.myapplication.domain.AsistenteTramite
@@ -34,7 +42,9 @@ sealed interface NuevoTramiteEvento {
  */
 class NewProcedureViewModel(
     private val repository: ProcedureRepository,
-    private val archivos: ArchivosRepository
+    private val archivos: ArchivosRepository,
+    private val borradorLocal: BorradorLocal,
+    private val ahora: () -> Long = System::currentTimeMillis
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ProcedureUiState())
@@ -43,9 +53,119 @@ class NewProcedureViewModel(
     private val _eventos = Channel<NuevoTramiteEvento>(Channel.BUFFERED)
     val eventos = _eventos.receiveAsFlow()
 
+    // Un solo guardado en el servidor a la vez: así no se crean dos borradores del mismo trámite
+    private val candadoServidor = Mutex()
+
+    // Cambia al descartar o terminar el trámite: un guardado que responda tarde ya no aplica
+    private var generacion = 0
+
     init {
         cargarFormatos()
+        recuperarBorradorLocal()
     }
+
+    // --- Borrador (F3-T5) ---
+
+    // Si la app se cerró con un trámite a medias, se retoma donde quedó
+    private fun recuperarBorradorLocal() {
+        viewModelScope.launch {
+            val borrador = borradorLocal.leer() ?: return@launch
+            if (hayDatosIngresados()) return@launch
+            _uiState.update { borrador.aplicarA(it).copy(guardado = guardadoDe(borrador)) }
+        }
+    }
+
+    /**
+     * Abre un borrador del servidor ("Mis trámites" › Borradores), quizá creado en otro dispositivo.
+     * Si este teléfono tiene una copia del mismo borrador, se usa esa (guarda el paso y los documentos).
+     */
+    fun abrirBorrador(id: String) {
+        if (_uiState.value.idBorrador == id) return
+        _uiState.update { it.copy(cargandoBorrador = true, errorBorrador = null) }
+        viewModelScope.launch {
+            val local = borradorLocal.leer()
+            if (local?.idServidor == id) {
+                _uiState.update { local.aplicarA(it).copy(cargandoBorrador = false, guardado = EstadoGuardado.EN_SERVIDOR) }
+                return@launch
+            }
+            val formatos = _uiState.value.formatos.ifEmpty { repository.getFormatos().getOrDefault(emptyList()) }
+            repository.getProcedure(id)
+                .onSuccess { tramite ->
+                    if (tramite.estado != ProcedureStatus.BORRADOR) {
+                        _uiState.update { it.copy(cargandoBorrador = false, errorBorrador = "Este trámite ya no es un borrador") }
+                        return@onSuccess
+                    }
+                    val borrador = BorradorAsistente.desdeServidor(tramite, formatos, ahora())
+                    _uiState.update {
+                        borrador.aplicarA(it).copy(formatos = formatos, cargandoBorrador = false, guardado = EstadoGuardado.EN_SERVIDOR)
+                    }
+                    borradorLocal.guardar(borrador)
+                }
+                .onFailure { error ->
+                    _uiState.update { it.copy(cargandoBorrador = false, errorBorrador = error.message ?: "No se pudo abrir el borrador") }
+                }
+        }
+    }
+
+    /** La app pasa a segundo plano (puede cerrarse): se guarda lo escrito aunque no se haya avanzado. */
+    fun onPausa() = guardarAvance()
+
+    /** "Empezar de nuevo": borra el borrador del teléfono y del servidor y deja el asistente limpio. */
+    fun onDescartarBorrador() {
+        val id = _uiState.value.idBorrador
+        generacion++
+        _uiState.update { ProcedureUiState(formatos = it.formatos) }
+        viewModelScope.launch {
+            borradorLocal.borrar()
+            if (id != null) candadoServidor.withLock { repository.eliminarBorrador(id) }
+        }
+    }
+
+    /**
+     * Guarda el avance: siempre en el teléfono y, desde que los antecedentes están completos (el
+     * servidor los exige), también en el servidor, para poder seguir desde otro dispositivo.
+     */
+    private fun guardarAvance() {
+        if (_uiState.value.isSuccess || !hayDatosIngresados()) return
+        val miGeneracion = generacion
+        viewModelScope.launch {
+            borradorLocal.guardar(BorradorAsistente.desde(_uiState.value, ahora()))
+            if (_uiState.value.guardado == EstadoGuardado.SIN_GUARDAR) {
+                _uiState.update { it.copy(guardado = EstadoGuardado.EN_TELEFONO) }
+            }
+            if (_uiState.value.paso.ordinal > PasoAsistente.ANTECEDENTES.ordinal) sincronizarConServidor(miGeneracion)
+        }
+    }
+
+    private suspend fun sincronizarConServidor(miGeneracion: Int) = candadoServidor.withLock {
+        val estado = _uiState.value
+        if (miGeneracion != generacion || estado.isSuccess || AsistenteTramite.erroresSolicitante(estado).isNotEmpty()) {
+            return@withLock
+        }
+        _uiState.update { it.copy(guardado = EstadoGuardado.GUARDANDO) }
+        val resultado = repository.guardarBorrador(estado.idBorrador, BorradorAsistente.datosDe(estado))
+
+        if (miGeneracion != generacion) {
+            // Se descartó o se envió mientras tanto: no se deja un borrador nuevo huérfano
+            resultado.getOrNull()?.takeIf { estado.idBorrador == null }?.let { repository.eliminarBorrador(it.id) }
+            return@withLock
+        }
+        resultado
+            .onSuccess { tramite ->
+                _uiState.update { it.copy(idBorrador = tramite.id, guardado = EstadoGuardado.EN_SERVIDOR) }
+                borradorLocal.guardar(BorradorAsistente.desde(_uiState.value, ahora()))
+            }
+            .onFailure { error ->
+                // Sin red se queda en el teléfono; si el borrador ya no existe, el próximo guardado lo crea de nuevo
+                val perdido = error is NoEncontradoException
+                _uiState.update {
+                    it.copy(guardado = EstadoGuardado.EN_TELEFONO, idBorrador = if (perdido) null else it.idBorrador)
+                }
+            }
+    }
+
+    private fun guardadoDe(borrador: BorradorAsistente) =
+        if (borrador.idServidor != null) EstadoGuardado.EN_SERVIDOR else EstadoGuardado.EN_TELEFONO
 
     // --- Paso 1: origen y catálogo ---
 
@@ -135,6 +255,7 @@ class NewProcedureViewModel(
         if (uris.isEmpty()) return
         viewModelScope.launch {
             agregarValidados(uris.map { archivos.describir(it) })
+            guardarAvance()
         }
     }
 
@@ -143,11 +264,13 @@ class NewProcedureViewModel(
         viewModelScope.launch {
             val foto = archivos.describir(uri, nombrePorDefecto = "Foto del trámite.jpg")
             agregarValidados(listOf(archivos.comprimirFoto(foto)))
+            guardarAvance()
         }
     }
 
-    // Agrega los que cumplen las reglas (tipo, peso, cantidad) y explica por qué se dejó fuera el resto
-    private fun agregarValidados(nuevos: List<Documento>) {
+    // Agrega los que cumplen las reglas (tipo, peso, cantidad) y explica por qué se dejó fuera el resto.
+    // Los aceptados se copian dentro de la app: el permiso sobre un archivo elegido no dura si la app se cierra
+    private suspend fun agregarValidados(nuevos: List<Documento>) {
         val actuales = _uiState.value.documentos
         val errores = mutableListOf<String>()
         val aceptados = mutableListOf<Documento>()
@@ -156,14 +279,16 @@ class NewProcedureViewModel(
                 ?: ValidadorArchivos.validarCantidad(actuales.size + aceptados.size, 1, AsistenteTramite.maximoAdjuntos(_uiState.value))
             if (error == null) aceptados += documento else if (error !in errores) errores += error
         }
+        val copiados = aceptados.map { runCatching { archivos.guardarCopiaLocal(it) }.getOrDefault(it) }
 
         _uiState.update {
-            it.copy(documentos = actuales + aceptados, documentosError = errores.joinToString("\n").ifEmpty { null })
+            it.copy(documentos = actuales + copiados, documentosError = errores.joinToString("\n").ifEmpty { null })
         }
     }
 
     fun onDocumentoQuitado(documento: Documento) {
         _uiState.update { it.copy(documentos = it.documentos - documento, documentosError = null) }
+        guardarAvance()
     }
 
     /** Sube o baja un documento en la lista (el primero es el principal). */
@@ -176,6 +301,7 @@ class NewProcedureViewModel(
             lista.add(hasta, lista.removeAt(desde))
             estado.copy(documentos = lista)
         }
+        guardarAvance()
     }
 
     // --- Paso 4: tipo de firma ---
@@ -196,6 +322,7 @@ class NewProcedureViewModel(
     fun irAPaso(paso: PasoAsistente) {
         if (paso.ordinal >= _uiState.value.paso.ordinal) return // solo hacia atrás: los siguientes aún no se validan
         _uiState.update { it.copy(paso = paso, intentoAvanzar = false) }
+        guardarAvance()
     }
 
     // --- Navegación entre pasos ---
@@ -215,14 +342,16 @@ class NewProcedureViewModel(
         if (siguiente == null) {
             _eventos.trySend(NuevoTramiteEvento.IrAFirmar(estado.tipoFirma))
         } else {
-            _uiState.value = estado.copy(paso = siguiente, intentoAvanzar = false)
+            _uiState.value = estado.copy(paso = siguiente, intentoAvanzar = false, borradorRecuperado = false)
         }
+        guardarAvance()
     }
 
     /** Atrás dentro del asistente. Devuelve false en el primer paso (entonces se sale del asistente). */
     fun onAtras(): Boolean {
         val anterior = _uiState.value.paso.anterior ?: return false
         _uiState.update { it.copy(paso = anterior, intentoAvanzar = false) }
+        guardarAvance()
         return true
     }
 
@@ -270,11 +399,9 @@ class NewProcedureViewModel(
 
     fun onFirmaCompletada(mecanismoFirma: String) {
         val estado = _uiState.value
-        val esEmpresa = estado.tipoPersona == TipoPersona.EMPRESA
         _uiState.update { it.copy(isLoading = true, errorMessage = null) }
 
         viewModelScope.launch {
-            val nombreCompleto = if (esEmpresa) estado.razonSocial else "${estado.nombre} ${estado.apellido}"
             val formato = estado.formato.takeIf { estado.origen == OrigenTramite.FORMATO }
 
             // Con formato, NotariaX arma el PDF con los datos del paso 2 y lo deja como primer documento
@@ -291,25 +418,26 @@ class NewProcedureViewModel(
                 listOf(generado) + estado.documentos
             }
 
-            val result = repository.createProcedure(
-                rut = estado.rut,
-                nombreCompleto = nombreCompleto.trim(),
-                tipoPersona = estado.tipoPersona,
-                tipoFirma = estado.tipoFirma,
-                direccion = estado.direccion,
-                representante = estado.representante,
-                documentos = documentos,
-                mecanismoFirma = mecanismoFirma,
-                formatoId = formato?.id,
-                // Solo los campos del formato, sin espacios sobrantes ni campos opcionales vacíos
-                datosFormato = formato?.campos.orEmpty()
-                    .mapNotNull { campo -> estado.datosFormato[campo.clave]?.trim()?.takeIf { it.isNotEmpty() }?.let { campo.clave to it } }
-                    .toMap()
-            )
+            // Solo los campos del formato, sin espacios sobrantes ni campos opcionales vacíos
+            val datos = BorradorAsistente.datosDe(estado)
+            val result = candadoServidor.withLock {
+                val idBorrador = _uiState.value.idBorrador
+                // Si ya hay borrador en el servidor se firma ese; si se borró en otro dispositivo, se crea de nuevo
+                val enviado = idBorrador?.let { repository.enviarBorrador(it, datos, documentos, mecanismoFirma) }
+                if (enviado == null || enviado.exceptionOrNull() is NoEncontradoException) {
+                    crear(datos, documentos, mecanismoFirma)
+                } else {
+                    enviado
+                }
+            }
 
+            if (result.isSuccess) {
+                generacion++
+                borradorLocal.borrar()
+            }
             _uiState.update {
                 if (result.isSuccess) {
-                    it.copy(isLoading = false, isSuccess = true)
+                    it.copy(isLoading = false, isSuccess = true, idBorrador = null, guardado = EstadoGuardado.SIN_GUARDAR)
                 } else {
                     it.copy(isLoading = false, errorMessage = result.exceptionOrNull()?.message ?: "Error al crear el trámite")
                 }
@@ -317,8 +445,23 @@ class NewProcedureViewModel(
         }
     }
 
+    private suspend fun crear(datos: DatosTramite, documentos: List<Documento>, mecanismoFirma: String) =
+        repository.createProcedure(
+            rut = datos.rut,
+            nombreCompleto = datos.nombreCompleto,
+            tipoPersona = datos.tipoPersona,
+            tipoFirma = datos.tipoFirma,
+            direccion = datos.direccion,
+            representante = datos.representante,
+            documentos = documentos,
+            mecanismoFirma = mecanismoFirma,
+            formatoId = datos.formatoId,
+            datosFormato = datos.datosFormato
+        )
+
     /** Tras el mensaje de éxito: el asistente queda limpio (conserva el catálogo ya cargado). */
     fun onTramiteConfirmado() {
+        generacion++
         _uiState.update { ProcedureUiState(formatos = it.formatos) }
     }
 }

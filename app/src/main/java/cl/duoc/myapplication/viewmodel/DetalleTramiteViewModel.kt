@@ -33,6 +33,10 @@ data class DetalleTramiteUiState(
 ) {
     private val estado: ProcedureStatus? get() = tramite?.estado
 
+    /** F3-T5: un borrador se continúa en el asistente (aunque se haya empezado en otro dispositivo). */
+    val puedeContinuarBorrador: Boolean
+        get() = estado == ProcedureStatus.BORRADOR && rol == Rol.CLIENTE
+
     /** Acciones del cliente que la máquina de estados permite en el estado actual. */
     val puedeCancelar: Boolean
         get() = estado?.let { ProcedureStateMachine.puedeTransicionar(it, ProcedureStatus.CANCELADO, rol) } ?: false

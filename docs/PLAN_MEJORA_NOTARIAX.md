@@ -268,7 +268,7 @@ Cada uno con 3–6 campos (`CampoFormato`) y su tipo de firma permitido.
 - [x] **F3-T4 · Generación de documento desde formato.** Con los datos del paso 2, generar un PDF simple del formato (`android.graphics.pdf.PdfDocument`) con encabezado NotariaX, cuerpo con los campos y espacio de firma; adjuntarlo automáticamente.
   *Aceptación:* el PDF generado se ve en el visor y queda como documento del trámite.
 
-- [ ] **F3-T5 · Borradores y continuidad.** Guardado automático del asistente como BORRADOR (local + servidor). Al reabrir la app: "Tienes un trámite sin terminar — Continuar". Como el borrador vive en el servidor, se puede **continuar desde otro dispositivo** (requisito 2.2 del caso).
+- [x] **F3-T5 · Borradores y continuidad.** Guardado automático del asistente como BORRADOR (local + servidor). Al reabrir la app: "Tienes un trámite sin terminar — Continuar". Como el borrador vive en el servidor, se puede **continuar desde otro dispositivo** (requisito 2.2 del caso).
   *Aceptación:* matar la app en el paso 3 y reabrir recupera el paso 3 con los datos.
 
 - [ ] **F3-T6 · Corrección tras observaciones.** En un trámite OBSERVADO: lista de observaciones con su documento asociado; el cliente reemplaza el documento o edita el campo, marca cada observación como atendida y **reenvía** (estado → ENVIADO, versión del documento +1, evento en historial).

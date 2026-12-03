@@ -4,6 +4,8 @@ import android.content.Context
 import android.content.pm.ApplicationInfo
 import cl.duoc.myapplication.data.archivos.ArchivosAndroid
 import cl.duoc.myapplication.data.archivos.ArchivosRepository
+import cl.duoc.myapplication.data.borrador.BorradorEnArchivo
+import cl.duoc.myapplication.data.borrador.BorradorLocal
 import cl.duoc.myapplication.data.local.AppDatabase
 import cl.duoc.myapplication.data.preferences.DataStorePreferenciasApp
 import cl.duoc.myapplication.data.preferences.PreferenciasApp
@@ -27,6 +29,7 @@ interface AppContainer {
     val procedureRepository: ProcedureRepository
     val preferenciasApp: PreferenciasApp
     val archivos: ArchivosRepository
+    val borradorLocal: BorradorLocal
 }
 
 /**
@@ -41,10 +44,12 @@ class DefaultAppContainer(context: Context) : AppContainer {
 
     override val archivos: ArchivosRepository by lazy { ArchivosAndroid(appContext) }
 
+    override val borradorLocal: BorradorLocal by lazy { BorradorEnArchivo(appContext) }
+
     private val database: AppDatabase by lazy { AppDatabase.crear(appContext) }
 
     // Sesión única: la usan el interceptor de red y los repositorios
-    override val sessionManager: SessionManager by lazy { RoomSessionManager(database.usuarioDao(), database.procedureDao()) }
+    override val sessionManager: SessionManager by lazy { RoomSessionManager(database.usuarioDao(), database.procedureDao()) { borradorLocal.borrar() } }
 
     // El log HTTP solo se activa en builds debug
     private val esDebug = (appContext.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0

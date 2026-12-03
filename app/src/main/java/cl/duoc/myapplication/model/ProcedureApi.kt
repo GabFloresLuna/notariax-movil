@@ -1,5 +1,6 @@
 package cl.duoc.myapplication.model
 
+import com.google.gson.JsonElement
 import com.google.gson.annotations.SerializedName
 
 // Cuerpo que se envía a POST /procedure
@@ -13,7 +14,9 @@ data class ProcedureRequest(
     @SerializedName("mecanismo_firma") val mecanismoFirma: String,
     // F3-T3: trámite creado desde un formato del catálogo (null = documento propio; Gson no los envía)
     @SerializedName("formato_id") val formatoId: Int? = null,
-    @SerializedName("datos_formato") val datosFormato: Map<String, String>? = null
+    @SerializedName("datos_formato") val datosFormato: Map<String, String>? = null,
+    // F3-T5: "BORRADOR" crea un borrador (guardado automático del asistente); null = trámite firmado
+    val estado: String? = null
 )
 
 // Trámite tal como lo devuelve Xano (los textos opcionales pueden venir nulos)
@@ -32,7 +35,24 @@ data class ProcedureResponse(
     @SerializedName("codigo_verificacion") val codigoVerificacion: String? = null,
     @SerializedName("updated_at") val updatedAt: Long? = null,
     // Solo viene si el endpoint GET procedure incluye los documentos anidados (ver docs/xano-endpoints.md)
-    val documentos: List<DocumentoResponse>? = null
+    val documentos: List<DocumentoResponse>? = null,
+    // F3-T5: formato usado. datos_formato se lee como JSON genérico: Xano puede devolverlo vacío o nulo
+    @SerializedName("formato_id") val formatoId: Int? = null,
+    @SerializedName("datos_formato") val datosFormato: JsonElement? = null
+)
+
+// Cuerpo de PATCH /procedure/{id} (F3-T5): solo se envía lo que no es null (Gson omite los null)
+data class ProcedurePatchRequest(
+    val rut: String? = null,
+    @SerializedName("nombre_completo") val nombreCompleto: String? = null,
+    @SerializedName("tipo_persona") val tipoPersona: String? = null,
+    @SerializedName("tipo_firma") val tipoFirma: String? = null,
+    val direccion: String? = null,
+    val representante: String? = null,
+    @SerializedName("mecanismo_firma") val mecanismoFirma: String? = null,
+    @SerializedName("formato_id") val formatoId: Int? = null,
+    @SerializedName("datos_formato") val datosFormato: Map<String, String>? = null,
+    val estado: String? = null
 )
 
 // Cuerpo que se envía a POST /documento

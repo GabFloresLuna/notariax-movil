@@ -7,7 +7,10 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 
 /** Sesión de demostración: vive solo en memoria (al cerrar la app hay que volver a entrar). */
-class DemoSessionManager : SessionManager {
+class DemoSessionManager(
+    // F3-T5: al cerrar sesión se borra el borrador del asistente (no debe verlo otro usuario)
+    private val alCerrarSesion: suspend () -> Unit = {}
+) : SessionManager {
 
     private val _sesionExpirada = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     override val sesionExpirada: SharedFlow<Unit> = _sesionExpirada.asSharedFlow()
@@ -28,6 +31,7 @@ class DemoSessionManager : SessionManager {
     override suspend fun cerrarSesion() {
         correoActual = null
         token = null
+        alCerrarSesion()
     }
 
     // El rol sale del correo demo: notario.demo@… es notario, admin.demo@… es admin

@@ -8,6 +8,7 @@ import cl.duoc.myapplication.domain.CodigoVerificacion
 import cl.duoc.myapplication.domain.ValidadorArchivos
 import cl.duoc.myapplication.model.ComentarioRequest
 import cl.duoc.myapplication.domain.Formato
+import cl.duoc.myapplication.model.DatosTramite
 import cl.duoc.myapplication.model.Documento
 import cl.duoc.myapplication.model.EventoTramite
 import cl.duoc.myapplication.model.Observacion
@@ -15,12 +16,16 @@ import cl.duoc.myapplication.model.ObservarRequest
 import cl.duoc.myapplication.model.ResultadoVerificacion
 import cl.duoc.myapplication.model.DocumentoRequest
 import cl.duoc.myapplication.model.Procedure
+import cl.duoc.myapplication.model.ProcedurePatchRequest
 import cl.duoc.myapplication.model.ProcedureRequest
 import cl.duoc.myapplication.model.ProcedureResponse
+import cl.duoc.myapplication.model.ProcedureStatus
 import cl.duoc.myapplication.model.TipoFirma
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.ResponseBody.Companion.toResponseBody
+import retrofit2.Response
 import retrofit2.HttpException
 import java.io.IOException
 
@@ -69,14 +74,7 @@ class ProcedureRepositoryImpl(
             )
 
             // 2. Cada documento adjunto se guarda asociado al trámite
-            for (documento in subidos) {
-                api.createDocumento(
-                    DocumentoRequest(
-                        procedureId = creado.id, nombre = documento.nombre, uri = documento.uri,
-                        mimeType = documento.mimeType, tamanoBytes = documento.tamanoBytes, version = documento.version
-                    )
-                )
-            }
+            adjuntar(creado.id, subidos)
 
             // 3. Se vuelve a pedir el trámite a Xano para devolver lo que quedó guardado
             getProcedure(creado.id.toString())
@@ -86,6 +84,87 @@ class ProcedureRepositoryImpl(
             Result.failure(SinConexionException())
         }
     }
+
+    // --- Borradores (F3-T5) ---
+
+    override suspend fun guardarBorrador(id: String?, datos: DatosTramite): Result<Procedure> {
+        if (!sessionManager.haySesion()) return Result.failure(SesionExpiradaException())
+        return try {
+            val respuesta = if (id == null) {
+                api.createProcedure(
+                    ProcedureRequest(
+                        rut = datos.rut, nombreCompleto = datos.nombreCompleto, tipoPersona = datos.tipoPersona,
+                        tipoFirma = datos.tipoFirma.etiqueta, direccion = datos.direccion, representante = datos.representante,
+                        mecanismoFirma = "", formatoId = datos.formatoId?.toIntOrNull(),
+                        datosFormato = datos.datosFormato.takeIf { datos.formatoId != null },
+                        estado = ProcedureStatus.BORRADOR.name
+                    )
+                )
+            } else {
+                val idNumerico = id.toIntOrNull() ?: return Result.failure(Exception("Id de trámite inválido"))
+                api.patchProcedure(idNumerico, datos.comoPatch())
+            }
+            Result.success(respuesta.toEntity().toDomain(documentosAnidados(respuesta)))
+        } catch (e: HttpException) {
+            Result.failure(errorHttp(e))
+        } catch (e: IOException) {
+            Result.failure(SinConexionException())
+        }
+    }
+
+    override suspend fun enviarBorrador(
+        id: String,
+        datos: DatosTramite,
+        documentos: List<Documento>,
+        mecanismoFirma: String
+    ): Result<Procedure> {
+        ValidadorArchivos.validarCantidad(0, documentos.size)?.let { return Result.failure(IllegalArgumentException(it)) }
+        val enviado = conSesion(id) { idNumerico -> firmarBorrador(idNumerico, datos, documentos, mecanismoFirma) }
+        return enviado.fold(onSuccess = { getProcedure(id) }, onFailure = { Result.failure(it) })
+    }
+
+    // Si el borrador ya no está en BORRADOR ni en PENDIENTE_FIRMA (ya se envió), es un 409 como en Xano
+    private suspend fun firmarBorrador(idNumerico: Int, datos: DatosTramite, documentos: List<Documento>, mecanismoFirma: String) {
+        val subidos = documentos.map { subirOConservar(it) }
+
+        // Si un intento anterior quedó a medias, el borrador puede estar ya en PENDIENTE_FIRMA
+        val actual = ProcedureStatus.desdeServidor(api.getProcedure(idNumerico).estado)
+        when (actual) {
+            ProcedureStatus.BORRADOR ->
+                api.patchProcedure(idNumerico, datos.comoPatch(estado = ProcedureStatus.PENDIENTE_FIRMA))
+            ProcedureStatus.PENDIENTE_FIRMA -> api.patchProcedure(idNumerico, datos.comoPatch())
+            else -> throw HttpException(Response.error<Unit>(409, "".toResponseBody(null)))
+        }
+        if (actual == ProcedureStatus.BORRADOR || api.getDocumentos(idNumerico).isEmpty()) adjuntar(idNumerico, subidos)
+        api.patchProcedure(
+            idNumerico,
+            ProcedurePatchRequest(estado = ProcedureStatus.ENVIADO.name, mecanismoFirma = mecanismoFirma)
+        )
+    }
+
+    override suspend fun eliminarBorrador(id: String): Result<Unit> = conSesion(id) { idNumerico ->
+        val respuesta = api.deleteProcedure(idNumerico)
+        if (!respuesta.isSuccessful) throw HttpException(respuesta)
+        procedureDao.borrarTramite(idNumerico)
+    }
+
+    private suspend fun adjuntar(procedureId: Int, documentos: List<Documento>) {
+        for (documento in documentos) {
+            api.createDocumento(
+                DocumentoRequest(
+                    procedureId = procedureId, nombre = documento.nombre, uri = documento.uri,
+                    mimeType = documento.mimeType, tamanoBytes = documento.tamanoBytes, version = documento.version
+                )
+            )
+        }
+    }
+
+    private fun DatosTramite.comoPatch(estado: ProcedureStatus? = null) = ProcedurePatchRequest(
+        rut = rut, nombreCompleto = nombreCompleto, tipoPersona = tipoPersona, tipoFirma = tipoFirma.etiqueta,
+        direccion = direccion, representante = representante,
+        formatoId = formatoId?.toIntOrNull(), datosFormato = datosFormato.takeIf { formatoId != null },
+        estado = estado?.name
+    )
 
     // Catálogo de formatos: no requiere datos del usuario, pero sí sesión (como el resto del API)
     override suspend fun getFormatos(): Result<List<Formato>> {
@@ -254,6 +333,7 @@ class ProcedureRepositoryImpl(
             401 -> SesionExpiradaException()
             403 -> SinPermisoException()
             404 -> NoEncontradoException()
+            409 -> Exception("El trámite ya no permite este cambio en su estado actual")
             else -> Exception("Error del servidor (${e.code()})")
         }
     }

@@ -1,5 +1,6 @@
 package cl.duoc.myapplication.viewmodel
 
+import cl.duoc.myapplication.data.borrador.FakeBorradorLocal
 import cl.duoc.myapplication.data.archivos.FakeArchivos
 import cl.duoc.myapplication.data.repository.FakeProcedureRepository
 import cl.duoc.myapplication.model.Documento
@@ -27,7 +28,7 @@ class NuevoTramiteDocumentosTest {
         )
     )
     // Se crea en cada prueba después de fijar el dispatcher (el ViewModel carga el catálogo al nacer)
-    private val viewModel by lazy { NewProcedureViewModel(FakeProcedureRepository(), archivos) }
+    private val viewModel by lazy { NewProcedureViewModel(FakeProcedureRepository(), archivos, FakeBorradorLocal()) }
 
     @Test
     fun archivoValido_seAgregaConSuTipoYPeso() {

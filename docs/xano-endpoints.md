@@ -255,3 +255,22 @@ Function stack:
 **Cómo lo usa la app (`ProcedureRepositoryImpl.createProcedure`):** primero sube cada archivo (si falla una subida, no se crea el trámite a medias), luego `POST procedure` y después `POST documento` con `uri = url`, `mime_type`, `tamano_bytes` y `version`. **Si este endpoint aún no existe (404), la app guarda la uri local como antes**, así que nada se rompe mientras el equipo lo crea. En `POST documento` conviene validar también que el trámite no tenga ya 3 documentos.
 
 **Prueba de aceptación (cuando exista):** crear un trámite con un PDF desde el teléfono A (cliente) y abrirlo desde el teléfono B con la cuenta de notario: el documento se debe ver (visor F2-T4), porque la URL es del servidor y no del teléfono A.
+
+---
+
+# F3-T5 — Borradores y continuidad (ya incluido en `docs/prompt-xano-agent.md`, Parte 2)
+
+El asistente "Nuevo trámite" guarda su avance en el teléfono (`filesDir/borrador_asistente.json`, se borra al cerrar sesión) y, **desde que los antecedentes están completos**, también en Xano. Así se puede continuar desde otro dispositivo ("Mis trámites" › Borradores › *Continuar borrador*).
+
+| Paso | Llamada | Detalle |
+|---|---|---|
+| Primer guardado (al pasar del paso 2 al 3) | `POST procedure` con `estado = "BORRADOR"` | Además de los campos de siempre, `formato_id` y `datos_formato`. Xano registra 1 evento "Borrador creado". |
+| Siguientes cambios de paso | `PATCH procedure/{id}` sin `estado` | Solo datos: rut, nombre_completo, tipo_persona, tipo_firma, direccion, representante, formato_id, datos_formato. |
+| Al firmar | `GET procedure/{id}` → `PATCH {estado: "PENDIENTE_FIRMA"}` (con los datos) → `POST documento/archivo` + `POST documento` por cada archivo → `PATCH {estado: "ENVIADO", mecanismo_firma}` | Si el borrador ya estaba en PENDIENTE_FIRMA (un intento anterior quedó a medias) se salta el primer PATCH. Si ya no existe (404), la app crea el trámite con `POST procedure` como antes. |
+| "Empezar de nuevo" | `DELETE procedure/{id}` | Solo borradores (409 en otro estado). |
+
+`GET procedure` y `GET procedure/{id}` deben devolver `formato_id` y `datos_formato`: la app los usa para retomar el borrador con su formato. `datos_formato` se lee de forma tolerante (si viene vacío, como texto o nulo, se toma como sin datos).
+
+Los documentos adjuntos **no** viajan con el borrador: se suben al firmar. Si se continúa desde otro dispositivo, se adjuntan de nuevo (el PDF del formato se genera solo).
+
+Pruebas: `BorradorRepositorioTest` (xano, MockK), `BorradorTramiteTest` (ViewModel) y `DemoBorradoresTest` (demo).

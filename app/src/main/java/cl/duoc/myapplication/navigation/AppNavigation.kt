@@ -205,6 +205,7 @@ fun appNavigation(inicio: DestinoInicial) {
                             DetalleTramiteScreen(
                                 procedureId = entrada.toRoute<DetalleTramite>().id,
                                 onNavigateBack = { navController.popBackStack() },
+                                onContinuarBorrador = { id -> navController.navigate(NuevoTramiteGraph(idBorrador = id)) },
                                 onVerDocumento = { navController.abrirVisor(it) }
                             )
                         }
@@ -214,8 +215,12 @@ fun appNavigation(inicio: DestinoInicial) {
                     // que se destruye al salir de él (al terminar o cancelar el trámite)
                     navigation<NuevoTramiteGraph>(startDestination = NuevoTramite) {
                         composable<NuevoTramite> { backStackEntry ->
+                            val idBorrador = remember(backStackEntry) {
+                                navController.getBackStackEntry<NuevoTramiteGraph>().toRoute<NuevoTramiteGraph>().idBorrador
+                            }
                             NewProcedureScreen(
                                 viewModel = viewModelDelTramite(navController, backStackEntry),
+                                idBorrador = idBorrador,
                                 onNavigateBack = { navController.popBackStack() },
                                 onVerDocumento = { navController.abrirVisor(it) },
                                 onNavigateToSignature = { tipoFirma ->
@@ -262,7 +267,7 @@ internal fun NavController.abrirVisor(documento: Documento) {
 private fun NavController.irAPestana(pestana: PestanaCliente) {
     when (pestana) {
         PestanaCliente.INICIO -> volverAlMenu()
-        PestanaCliente.NUEVO -> navigate(NuevoTramiteGraph)
+        PestanaCliente.NUEVO -> navigate(NuevoTramiteGraph())
         else -> {
             val destino: Any = when (pestana) {
                 PestanaCliente.MIS_TRAMITES -> MisTramites()

@@ -1,5 +1,6 @@
 package cl.duoc.myapplication.viewmodel
 
+import cl.duoc.myapplication.data.borrador.FakeBorradorLocal
 import app.cash.turbine.test
 import cl.duoc.myapplication.data.archivos.FakeArchivos
 import cl.duoc.myapplication.data.repository.FakeProcedureRepository
@@ -49,8 +50,9 @@ class NuevoTramiteAsistenteTest {
 
     private val repositorio = FakeProcedureRepository(formatos = Result.success(listOf(poder, viaje)))
     private val archivos = FakeArchivos()
+    private val borradorLocal = FakeBorradorLocal()
     // Se crea después de fijar el dispatcher: el ViewModel carga el catálogo al nacer
-    private val vm by lazy { NewProcedureViewModel(repositorio, archivos) }
+    private val vm by lazy { NewProcedureViewModel(repositorio, archivos, borradorLocal) }
 
     private fun completarSolicitante() {
         vm.onRutChange("11.111.111-1")
@@ -67,7 +69,7 @@ class NuevoTramiteAsistenteTest {
     @Test
     fun siFallaElCatalogo_muestraElErrorYSePuedeReintentar() {
         repositorio.formatos = Result.failure(SinConexionException())
-        val sinRed = NewProcedureViewModel(repositorio, FakeArchivos())
+        val sinRed = NewProcedureViewModel(repositorio, FakeArchivos(), FakeBorradorLocal())
         assertEquals("Sin conexión con el servidor", sinRed.uiState.value.errorFormatos)
 
         repositorio.formatos = Result.success(listOf(poder))

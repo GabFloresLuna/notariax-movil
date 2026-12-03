@@ -10,6 +10,7 @@ import cl.duoc.myapplication.domain.Formato
 import cl.duoc.myapplication.domain.ProcedureStateMachine
 import cl.duoc.myapplication.domain.TransicionInvalidaException
 import cl.duoc.myapplication.domain.ValidadorArchivos
+import cl.duoc.myapplication.model.DatosTramite
 import cl.duoc.myapplication.model.Documento
 import cl.duoc.myapplication.model.EventoTramite
 import cl.duoc.myapplication.model.Observacion
@@ -74,7 +75,9 @@ class DemoProcedureRepository(
                 representante = representante,
                 documentos = guardados,
                 mecanismoFirma = mecanismoFirma,
-                actualizadoEn = momento
+                actualizadoEn = momento,
+                formatoId = formatoId,
+                datosFormato = if (formatoId != null) datosFormato else emptyMap()
             )
             tramites.add(0, nuevo)
             registrar(nuevo.id, Rol.CLIENTE, nombre, null, ProcedureStatus.BORRADOR, "Trámite creado", momento)
@@ -83,6 +86,81 @@ class DemoProcedureRepository(
             Result.success(nuevo)
         }
     }
+
+    // --- Borradores (F3-T5): mismas reglas que en Xano ---
+
+    override suspend fun guardarBorrador(id: String?, datos: DatosTramite): Result<Procedure> {
+        if (!sesion.haySesion()) return Result.failure(SesionExpiradaException())
+        delay(esperaMs)
+        val momento = ahora()
+        val nombre = sesion.nombreActual()
+        return synchronized(candado) {
+            if (id == null) {
+                val nuevo = Procedure(
+                    id = (siguienteId++).toString(), rut = "", nombreCompleto = "", tipoPersona = "",
+                    tipoFirma = datos.tipoFirma, estado = ProcedureStatus.BORRADOR, creadoEn = momento
+                ).conDatos(datos, momento)
+                tramites.add(0, nuevo)
+                registrar(nuevo.id, Rol.CLIENTE, nombre, null, ProcedureStatus.BORRADOR, "Borrador creado", momento)
+                Result.success(nuevo)
+            } else {
+                val tramite = tramites.firstOrNull { it.id == id } ?: return@synchronized Result.failure(NoEncontradoException())
+                if (tramite.estado !in EDITABLES) return@synchronized Result.failure(Exception(NO_EDITABLE))
+                val actualizado = tramite.conDatos(datos, momento)
+                reemplazar(actualizado)
+                Result.success(actualizado)
+            }
+        }
+    }
+
+    override suspend fun enviarBorrador(
+        id: String,
+        datos: DatosTramite,
+        documentos: List<Documento>,
+        mecanismoFirma: String
+    ): Result<Procedure> {
+        if (!sesion.haySesion()) return Result.failure(SesionExpiradaException())
+        ValidadorArchivos.validarCantidad(0, documentos.size)?.let { return Result.failure(IllegalArgumentException(it)) }
+        delay(esperaMs)
+        val guardados = documentos.map { archivos?.guardarCopiaLocal(it) ?: it }
+        val momento = ahora()
+        val nombre = sesion.nombreActual()
+        return synchronized(candado) {
+            val tramite = tramites.firstOrNull { it.id == id } ?: return@synchronized Result.failure(NoEncontradoException())
+            if (tramite.estado != ProcedureStatus.BORRADOR && tramite.estado != ProcedureStatus.PENDIENTE_FIRMA) {
+                return@synchronized Result.failure(Exception(NO_EDITABLE))
+            }
+            if (tramite.estado == ProcedureStatus.BORRADOR) {
+                registrar(id, Rol.CLIENTE, nombre, ProcedureStatus.BORRADOR, ProcedureStatus.PENDIENTE_FIRMA, "Datos y documentos completos", momento)
+            }
+            registrar(id, Rol.CLIENTE, nombre, ProcedureStatus.PENDIENTE_FIRMA, ProcedureStatus.ENVIADO, "Firmado: $mecanismoFirma", momento)
+            val enviado = tramite.conDatos(datos, momento).copy(
+                estado = ProcedureStatus.ENVIADO, documentos = guardados, mecanismoFirma = mecanismoFirma
+            )
+            reemplazar(enviado)
+            Result.success(enviado)
+        }
+    }
+
+    override suspend fun eliminarBorrador(id: String): Result<Unit> {
+        if (!sesion.haySesion()) return Result.failure(SesionExpiradaException())
+        return synchronized(candado) {
+            val tramite = tramites.firstOrNull { it.id == id } ?: return@synchronized Result.failure(NoEncontradoException())
+            if (tramite.estado != ProcedureStatus.BORRADOR) {
+                return@synchronized Result.failure(Exception("Solo se pueden eliminar borradores; usa cancelar"))
+            }
+            tramites.remove(tramite)
+            eventos.removeAll { it.procedureId == id }
+            Result.success(Unit)
+        }
+    }
+
+    private fun Procedure.conDatos(datos: DatosTramite, momento: Long) = copy(
+        rut = datos.rut, nombreCompleto = datos.nombreCompleto, tipoPersona = datos.tipoPersona,
+        tipoFirma = datos.tipoFirma, direccion = datos.direccion, representante = datos.representante,
+        formatoId = datos.formatoId, datosFormato = if (datos.formatoId != null) datos.datosFormato else emptyMap(),
+        actualizadoEn = momento
+    )
 
     override suspend fun getFormatos(): Result<List<Formato>> {
         if (!sesion.haySesion()) return Result.failure(SesionExpiradaException())
@@ -250,5 +328,7 @@ class DemoProcedureRepository(
 
     private companion object {
         const val SIMULACION_MS = 400L
+        const val NO_EDITABLE = "El trámite ya no permite este cambio en su estado actual"
+        val EDITABLES = setOf(ProcedureStatus.BORRADOR, ProcedureStatus.PENDIENTE_FIRMA, ProcedureStatus.OBSERVADO)
     }
 }

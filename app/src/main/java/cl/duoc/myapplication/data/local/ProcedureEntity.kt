@@ -19,5 +19,8 @@ data class ProcedureEntity(
     // false cuando la lista llegó sin los documentos (se piden solo al abrir el detalle)
     val documentosCargados: Boolean,
     val codigoVerificacion: String? = null,
-    val updatedAt: Long? = null
+    val updatedAt: Long? = null,
+    // F3-T5: formato usado y sus datos (JSON clave -> valor), para retomar un borrador
+    val formatoId: String? = null,
+    val datosFormatoJson: String? = null
 )
