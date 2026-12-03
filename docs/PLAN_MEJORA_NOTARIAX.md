@@ -254,7 +254,7 @@ Cada uno con 3–6 campos (`CampoFormato`) y su tipo de firma permitido.
 - [x] **F3-T1 · Inicio (dashboard).** Reemplazar los 3 botones por: saludo + nombre; tarjeta "Requiere tu atención" (trámites OBSERVADOS o PENDIENTE_FIRMA); contadores por estado; accesos rápidos (Nuevo trámite, Verificar documento, Formatos); últimos 3 trámites. Navegación inferior: **Inicio · Mis trámites · Nuevo (+) · Verificar · Perfil**.
   *Aceptación:* con 0 trámites se ve un `EmptyState` que invita a crear el primero.
 
-- [ ] **F3-T2 · Mis trámites.** Unificar `StatusScreen` y `OldStatusScreen` en una sola pantalla con pestañas (*En curso · Requieren acción · Finalizados · Borradores*), búsqueda por código/nombre, filtros por tipo de firma y categoría, orden por fecha.
+- [x] **F3-T2 · Mis trámites.** Unificar `StatusScreen` y `OldStatusScreen` en una sola pantalla con pestañas (*En curso · Requieren acción · Finalizados · Borradores*), búsqueda por código/nombre, filtros por tipo de firma y categoría, orden por fecha.
   *Aceptación:* las pantallas antiguas se eliminan o redirigen; filtros combinables.
 
 - [ ] **F3-T3 · Asistente "Nuevo trámite" por pasos.** Stepper de 5 pasos con progreso visible y validación por paso (reduce errores — señal de éxito del caso 4.1):

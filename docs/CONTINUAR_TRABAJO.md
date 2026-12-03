@@ -130,7 +130,7 @@ App Android **NotariaX Móvil** ("Digi Notas"): Kotlin, Jetpack Compose, Materia
 | F1-T4 Nombre e ícono | ✅ hecha y verificada: nombre "NotariaX", ícono monocromático, paquete sin cambio |
 | F1-T5 Microinteracciones | ✅ hecha y verificada: `PullToRefreshBox` en Estado/Historial (`refrescar()` + `refrescarLista`), `NxCheckAnimado`/`NxDialogoExito`/`NxProgresoVerificacion` en `ui/components/NxAnimaciones.kt`, vibración en éxito. Transición compartida movida a F2-T5 |
 
-### Fase 2 — Ciclo de vida del trámite: COMPLETA (falta el push del dueño)
+### Fase 2 — Ciclo de vida del trámite: COMPLETA (subida por el dueño)
 | Tarea | Qué quedó |
 |---|---|
 | F2-T1 | `ProcedureStatus` (9 estados, `esFinal`, `etiqueta()`), `domain/ProcedureStateMachine` (transiciones por `Rol`), `TipoFirma` enum, fechas `Long` + `ui/format/Fechas.kt` (America/Santiago) |
@@ -141,7 +141,15 @@ App Android **NotariaX Móvil** ("Digi Notas"): Kotlin, Jetpack Compose, Materia
 
 Pruebas al cierre de la Fase 2: 131 (xano) y 147 (demo), 0 fallos; `assembleDebug` OK.
 
-Fases 3 a 8: pendientes, ver el plan.
+### Fase 3 — Experiencia del cliente: EN CURSO
+| Tarea | Qué quedó |
+|---|---|
+| F3-T1 | Inicio tipo dashboard (`MainMenuScreen` + `MainViewModel` con `ProcedureRepository` y `SessionManager`): saludo, "Requiere tu atención", contadores por `GrupoTramites` (tocables: abren esa pestaña de Mis trámites), accesos rápidos, últimos 3. `domain/ResumenInicio.kt`. Barra inferior `NxBottomBar` (`PestanaCliente`): Inicio · Mis trámites · Nuevo (+) · Verificar · Perfil; las pestañas se navegan con `irAPestana` (siempre sobre `MainMenu`). Verificar, Perfil y Formatos son `ProximamenteScreen` hasta F6-T1, F3-T7 y F3-T3. Cerrar sesión con `ConfirmDialog` |
+| F3-T2 | `MisTramitesScreen` + `MisTramitesViewModel` reemplazan a Status/OldStatus (eliminadas). Ruta `MisTramites(grupo: String?)`. Pestañas En curso · Requieren acción · Finalizados · Borradores con conteo; búsqueda por código NX, nombre, RUT o `#id`; filtros combinables por tipo de firma y tipo de cliente (persona/empresa); orden por fecha. Lógica pura en `domain/FiltroTramites.kt`. **El filtro por categoría de formato se agrega en F3-T3**, cuando el trámite tenga formato |
+
+Pruebas tras F3-T2: 150 (xano) y 166 (demo), 0 fallos; `assembleDebug` OK.
+
+Fases 4 a 8 y el resto de la 3: pendientes, ver el plan.
 
 ### 3.1 F1-T3: lo que está en el disco del dueño, sin commit
 
@@ -170,7 +178,7 @@ Criterio de aceptación de F1-T3: el onboarding se ve una sola vez y tiene "Salt
 
 1. ~~F1-T3~~ y ~~F1-T4~~ hechas.
 2. ~~F1-T5~~ hecha. **Fase 1 completa.**
-2b. ~~Fase 2~~ completa (F2-T1 a F2-T5). **Siguiente: Fase 3 (F3-T1)**, después de que el dueño confirme el push.
+2b. ~~Fase 2~~ completa (F2-T1 a F2-T5). Fase 3: ~~F3-T1~~ y ~~F3-T2~~ hechas. **Siguiente: F3-T3 (asistente "Nuevo trámite" por pasos)**.
 3. (F1-T5 hecha; la transición compartida tarjeta → detalle pasó a F2-T5.)
 4. **Fase 2 — Ciclo de vida del trámite** (máquina de estados con BORRADOR, PENDIENTE_FIRMA, ENVIADO, EN_REVISION, OBSERVADO, APROBADO/FINALIZADO, RECHAZADO, CANCELADO; historial de cambios; cambios en Xano). Los colores de chip `atencion` (observado) y `dorado` (finalizado) ya existen en `ColoresDeEstado`. Extender `StatusChip` y los datos del flavor demo cuando se agreguen estados.
 5. Fases 3 a 8 según el plan. Al terminar la Fase 1 completa corresponde un aviso de push.

@@ -89,6 +89,7 @@ fun mainMenuScreen(
     onNavigateToLoginScreen: () -> Unit = {},
     onNuevoTramite: () -> Unit = {},
     onMisTramites: () -> Unit = {},
+    onMisTramitesGrupo: (GrupoTramites) -> Unit = {},
     onVerificar: () -> Unit = {},
     onFormatos: () -> Unit = {},
     onPerfil: () -> Unit = {},
@@ -106,6 +107,7 @@ fun mainMenuScreen(
         onReintentar = viewModel::cargarSesion,
         onNuevoTramite = onNuevoTramite,
         onMisTramites = onMisTramites,
+        onMisTramitesGrupo = onMisTramitesGrupo,
         onVerificar = onVerificar,
         onFormatos = onFormatos,
         onAbrirTramite = onAbrirTramite,
@@ -129,6 +131,7 @@ private fun InicioContenido(
     onReintentar: () -> Unit,
     onNuevoTramite: () -> Unit,
     onMisTramites: () -> Unit,
+    onMisTramitesGrupo: (GrupoTramites) -> Unit,
     onVerificar: () -> Unit,
     onFormatos: () -> Unit,
     onAbrirTramite: (String) -> Unit,
@@ -180,6 +183,7 @@ private fun InicioContenido(
                 estado = estado,
                 onNuevoTramite = onNuevoTramite,
                 onMisTramites = onMisTramites,
+                onMisTramitesGrupo = onMisTramitesGrupo,
                 onVerificar = onVerificar,
                 onFormatos = onFormatos,
                 onAbrirTramite = onAbrirTramite,
@@ -194,6 +198,7 @@ private fun Panel(
     estado: MainMenuUiState,
     onNuevoTramite: () -> Unit,
     onMisTramites: () -> Unit,
+    onMisTramitesGrupo: (GrupoTramites) -> Unit,
     onVerificar: () -> Unit,
     onFormatos: () -> Unit,
     onAbrirTramite: (String) -> Unit,
@@ -223,7 +228,7 @@ private fun Panel(
             }
         }
 
-        item(key = "contadores") { Contadores(contadores = resumen.contadores, onClick = onMisTramites) }
+        item(key = "contadores") { Contadores(contadores = resumen.contadores, onClick = onMisTramitesGrupo) }
 
         item(key = "accesos") {
             AccesosRapidos(onNuevoTramite = onNuevoTramite, onVerificar = onVerificar, onFormatos = onFormatos)
@@ -347,14 +352,14 @@ private fun FilaAtencion(tramite: Procedure, onClick: () -> Unit) {
 }
 
 @Composable
-private fun Contadores(contadores: Map<GrupoTramites, Int>, onClick: () -> Unit) {
+private fun Contadores(contadores: Map<GrupoTramites, Int>, onClick: (GrupoTramites) -> Unit) {
     // Cuadrícula de 2 × 2 para que los números se lean bien aun con la fuente agrandada
     Column(verticalArrangement = Arrangement.spacedBy(Dimens.EspacioS)) {
         GrupoTramites.entries.chunked(2).forEach { fila ->
             Row(horizontalArrangement = Arrangement.spacedBy(Dimens.EspacioS)) {
                 fila.forEach { grupo ->
                     val cantidad = contadores[grupo] ?: 0
-                    NxCard(onClick = onClick, modifier = Modifier.weight(1f)) {
+                    NxCard(onClick = { onClick(grupo) }, modifier = Modifier.weight(1f)) {
                         Column(modifier = Modifier.padding(Dimens.EspacioM)) {
                             Text(
                                 text = cantidad.toString(),
@@ -495,7 +500,7 @@ private fun PreviewInicio(estado: MainMenuUiState, oscuro: Boolean) {
     NotariaxmovilTheme(darkTheme = oscuro) {
         InicioContenido(
             estado = estado, onIniciarSesion = {}, onCerrarSesion = {}, onReintentar = {},
-            onNuevoTramite = {}, onMisTramites = {}, onVerificar = {}, onFormatos = {},
+            onNuevoTramite = {}, onMisTramites = {}, onMisTramitesGrupo = {}, onVerificar = {}, onFormatos = {},
             onAbrirTramite = {}, onPestana = {}
         )
     }

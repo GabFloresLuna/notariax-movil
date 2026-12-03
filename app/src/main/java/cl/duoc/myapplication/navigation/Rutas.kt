@@ -17,8 +17,8 @@ import kotlinx.serialization.Serializable
 
 // --- Cliente ---
 @Serializable data object ClienteGraph
-@Serializable data object Status
-@Serializable data object OldStatus
+// grupo: nombre de un GrupoTramites para abrir esa pestaña (null = En curso)
+@Serializable data class MisTramites(val grupo: String? = null)
 @Serializable data class DetalleTramite(val id: String)
 
 // --- Pestañas aún en construcción (F6-T1 verificar, F3-T7 perfil, F3-T3 catálogo de formatos) ---

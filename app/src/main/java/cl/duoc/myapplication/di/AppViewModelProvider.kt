@@ -10,11 +10,10 @@ import cl.duoc.myapplication.viewmodel.ForgotPasswordViewModel
 import cl.duoc.myapplication.viewmodel.InicioViewModel
 import cl.duoc.myapplication.viewmodel.LoginViewModel
 import cl.duoc.myapplication.viewmodel.MainViewModel
+import cl.duoc.myapplication.viewmodel.MisTramitesViewModel
 import cl.duoc.myapplication.viewmodel.NewProcedureViewModel
-import cl.duoc.myapplication.viewmodel.OldStatusViewModel
 import cl.duoc.myapplication.viewmodel.OnboardingViewModel
 import cl.duoc.myapplication.viewmodel.RegisterViewModel
-import cl.duoc.myapplication.viewmodel.StatusViewModel
 import cl.duoc.myapplication.viewmodel.VisorDocumentoViewModel
 
 /**
@@ -33,8 +32,7 @@ object AppViewModelProvider {
         initializer {
             MainViewModel(contenedor().authRepository, contenedor().procedureRepository, contenedor().sessionManager)
         }
-        initializer { StatusViewModel(contenedor().procedureRepository) }
-        initializer { OldStatusViewModel(contenedor().procedureRepository) }
+        initializer { MisTramitesViewModel(contenedor().procedureRepository) }
         initializer { NewProcedureViewModel(contenedor().procedureRepository, contenedor().archivos) }
         initializer { VisorDocumentoViewModel(contenedor().archivos) }
         initializer { DetalleTramiteViewModel(contenedor().procedureRepository, contenedor().sessionManager) }

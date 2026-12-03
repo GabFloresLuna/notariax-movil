@@ -31,9 +31,9 @@ import cl.duoc.myapplication.ui.screen.ForgotPasswordScreen
 import cl.duoc.myapplication.ui.screen.SimpleSignatureScreen
 import cl.duoc.myapplication.ui.screen.LoginScreen
 import cl.duoc.myapplication.ui.screen.NewProcedureScreen
-import cl.duoc.myapplication.ui.screen.OldStatusScreen
 import cl.duoc.myapplication.ui.screen.RegisterScreen
-import cl.duoc.myapplication.ui.screen.StatusScreen
+import cl.duoc.myapplication.ui.screen.MisTramitesScreen
+import cl.duoc.myapplication.domain.GrupoTramites
 import cl.duoc.myapplication.ui.screen.mainMenuScreen
 import cl.duoc.myapplication.ui.screen.OnboardingScreen
 import cl.duoc.myapplication.ui.screen.ProximamenteScreen
@@ -50,9 +50,9 @@ private const val DURACION_TRANSICION = 300
  *
  * Estructura (rutas tipadas en Rutas.kt):
  * - Onboarding (solo la primera vez) y MainMenu (inicio con barra inferior), sueltas.
- * - Pestañas de la barra inferior: Status (Mis trámites), Verificar y Perfil, siempre sobre el inicio.
+ * - Pestañas de la barra inferior: MisTramites, Verificar y Perfil, siempre sobre el inicio.
  * - AuthGraph: Login, Register y ForgotPassword.
- * - ClienteGraph: Status, OldStatus y el sub-grafo NuevoTramiteGraph
+ * - ClienteGraph: MisTramites, DetalleTramite y el sub-grafo NuevoTramiteGraph
  *   (formulario + firma simple/avanzada, que comparten un mismo NewProcedureViewModel).
  * El grafo del notario se agrega cuando existan sus pantallas (fases 3 y 4 del plan).
  */
@@ -122,6 +122,7 @@ fun appNavigation(inicio: DestinoInicial) {
                             onNavigateToLoginScreen = { navController.navigate(AuthGraph) },
                             onNuevoTramite = { navController.irAPestana(PestanaCliente.NUEVO) },
                             onMisTramites = { navController.irAPestana(PestanaCliente.MIS_TRAMITES) },
+                            onMisTramitesGrupo = { navController.irAMisTramites(it) },
                             onVerificar = { navController.irAPestana(PestanaCliente.VERIFICAR) },
                             onFormatos = { navController.navigate(Formatos) },
                             onPerfil = { navController.irAPestana(PestanaCliente.PERFIL) },
@@ -192,27 +193,16 @@ fun appNavigation(inicio: DestinoInicial) {
                 }
 
                 // Pantallas del cliente
-                navigation<ClienteGraph>(startDestination = Status) {
-                    composable<Status> {
+                navigation<ClienteGraph>(startDestination = MisTramites()) {
+                    // "Mis trámites": reemplaza a las antiguas Status y OldStatus (F3-T2)
+                    composable<MisTramites> { entrada ->
+                        val grupo = entrada.toRoute<MisTramites>().grupo
                         DestinoAnimado {
-                            StatusScreen(
-                                onNavigateBack = null,
+                            MisTramitesScreen(
+                                grupoInicial = GrupoTramites.entries.firstOrNull { it.name == grupo },
                                 onAbrirTramite = { navController.navigate(DetalleTramite(it)) },
-                                bottomBar = {
-                                    NxBottomBar(
-                                        seleccionada = PestanaCliente.MIS_TRAMITES,
-                                        onSeleccionar = { navController.irAPestana(it) }
-                                    )
-                                }
-                            )
-                        }
-                    }
-
-                    composable<OldStatus> {
-                        DestinoAnimado {
-                            OldStatusScreen(
-                                onNavigateBack = { navController.popBackStack() },
-                                onAbrirTramite = { navController.navigate(DetalleTramite(it)) }
+                                onNuevoTramite = { navController.irAPestana(PestanaCliente.NUEVO) },
+                                onPestana = { navController.irAPestana(it) }
                             )
                         }
                     }
@@ -282,7 +272,7 @@ private fun NavController.irAPestana(pestana: PestanaCliente) {
         PestanaCliente.NUEVO -> navigate(NuevoTramiteGraph)
         else -> {
             val destino: Any = when (pestana) {
-                PestanaCliente.MIS_TRAMITES -> Status
+                PestanaCliente.MIS_TRAMITES -> MisTramites()
                 PestanaCliente.VERIFICAR -> Verificar
                 else -> Perfil
             }
@@ -291,6 +281,14 @@ private fun NavController.irAPestana(pestana: PestanaCliente) {
                 launchSingleTop = true
             }
         }
+    }
+}
+
+// Abre "Mis trámites" en la pestaña de un grupo (ej: al tocar un contador del inicio)
+private fun NavController.irAMisTramites(grupo: GrupoTramites) {
+    navigate(MisTramites(grupo.name)) {
+        popUpTo<MainMenu> { inclusive = false }
+        launchSingleTop = true
     }
 }
 
