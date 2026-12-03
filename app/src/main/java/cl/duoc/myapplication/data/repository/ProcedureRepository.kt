@@ -1,5 +1,6 @@
 package cl.duoc.myapplication.data.repository
 
+import cl.duoc.myapplication.domain.Formato
 import cl.duoc.myapplication.model.Documento
 import cl.duoc.myapplication.model.EventoTramite
 import cl.duoc.myapplication.model.Observacion
@@ -21,7 +22,10 @@ interface ProcedureRepository {
         direccion: String = "",
         representante: String = "",
         documentos: List<Documento> = emptyList(),
-        mecanismoFirma: String = ""
+        mecanismoFirma: String = "",
+        // F3-T3: formato del catálogo usado y lo que se llenó en sus campos (clave -> valor)
+        formatoId: String? = null,
+        datosFormato: Map<String, String> = emptyMap()
     ): Result<Procedure>
 
     /**
@@ -72,6 +76,11 @@ interface ProcedureRepository {
 
     /** Rechaza; el motivo es obligatorio. */
     suspend fun rechazar(id: String, motivo: String): Result<Procedure>
+
+    // --- Catálogo (F3-T3) ---
+
+    /** Formatos notariales del catálogo (todos ficticios), para el asistente "Nuevo trámite". */
+    suspend fun getFormatos(): Result<List<Formato>>
 
     // --- Público ---
 

@@ -4,24 +4,33 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cl.duoc.myapplication.data.archivos.ArchivosRepository
 import cl.duoc.myapplication.data.repository.ProcedureRepository
+import cl.duoc.myapplication.domain.AsistenteTramite
+import cl.duoc.myapplication.domain.Formato
+import cl.duoc.myapplication.domain.OrigenTramite
+import cl.duoc.myapplication.domain.PasoAsistente
 import cl.duoc.myapplication.domain.ValidadorArchivos
 import cl.duoc.myapplication.model.Documento
 import cl.duoc.myapplication.model.ProcedureUiState
 import cl.duoc.myapplication.model.TipoFirma
 import cl.duoc.myapplication.model.TipoPersona
-import cl.duoc.myapplication.validation.Validators
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 sealed interface NuevoTramiteEvento {
-    /** El formulario es válido: hay que pasar a la pantalla de firma. */
+    /** El resumen está confirmado: hay que pasar a la pantalla de firma. */
     data class IrAFirmar(val tipoFirma: TipoFirma) : NuevoTramiteEvento
 }
 
+/**
+ * Asistente "Nuevo trámite" en 5 pasos (F3-T3): origen → antecedentes → documentos →
+ * tipo de firma → resumen. Cada paso se valida antes de avanzar y volver atrás no borra nada.
+ * Lo comparten el asistente y las pantallas de firma (ViewModel del sub-grafo NuevoTramiteGraph).
+ */
 class NewProcedureViewModel(
     private val repository: ProcedureRepository,
     private val archivos: ArchivosRepository
@@ -33,43 +42,92 @@ class NewProcedureViewModel(
     private val _eventos = Channel<NuevoTramiteEvento>(Channel.BUFFERED)
     val eventos = _eventos.receiveAsFlow()
 
+    init {
+        cargarFormatos()
+    }
+
+    // --- Paso 1: origen y catálogo ---
+
+    fun cargarFormatos() {
+        _uiState.update { it.copy(cargandoFormatos = true, errorFormatos = null) }
+        viewModelScope.launch {
+            val resultado = repository.getFormatos()
+            _uiState.update {
+                it.copy(
+                    cargandoFormatos = false,
+                    formatos = resultado.getOrDefault(it.formatos),
+                    errorFormatos = resultado.exceptionOrNull()?.message
+                )
+            }
+        }
+    }
+
+    fun onOrigenElegido(origen: OrigenTramite) {
+        _uiState.update {
+            if (origen == OrigenTramite.PROPIO) {
+                it.copy(origen = origen, formato = null, datosFormato = emptyMap(), erroresFormato = emptyMap(), intentoAvanzar = false)
+            } else {
+                it.copy(origen = origen, intentoAvanzar = false)
+            }
+        }
+    }
+
+    fun onBusquedaFormato(texto: String) = _uiState.update { it.copy(busquedaFormato = texto) }
+
+    fun onCategoriaFormato(categoria: String?) = _uiState.update { it.copy(categoriaFormato = categoria) }
+
+    /** Elegir otro formato reinicia sus campos; si la firma elegida no está permitida, se cambia a la primera que sí. */
+    fun onFormatoElegido(formato: Formato) {
+        _uiState.update { estado ->
+            val mismo = estado.formato?.id == formato.id
+            val firma = if (estado.tipoFirma in formato.tiposFirmaPermitidos) {
+                estado.tipoFirma
+            } else {
+                TipoFirma.entries.first { it in formato.tiposFirmaPermitidos }
+            }
+            estado.copy(
+                origen = OrigenTramite.FORMATO,
+                formato = formato,
+                datosFormato = if (mismo) estado.datosFormato else emptyMap(),
+                erroresFormato = if (mismo) estado.erroresFormato else emptyMap(),
+                tipoFirma = firma,
+                intentoAvanzar = false
+            )
+        }
+    }
+
+    // --- Paso 2: antecedentes ---
+
+    /** Cambia entre persona y empresa: borra solo los datos del otro tipo, no el resto del asistente. */
     fun onTipoPersonaChange(tipo: String) {
         if (tipo == _uiState.value.tipoPersona) return
-
-        _uiState.value = ProcedureUiState(
-            tipoPersona = tipo,
-            tipoFirma = _uiState.value.tipoFirma,
-            documentos = _uiState.value.documentos
-        )
+        _uiState.update {
+            it.copy(
+                tipoPersona = tipo, rut = "", nombre = "", apellido = "", razonSocial = "", direccion = "", representante = "",
+                rutError = null, nombreError = null, apellidoError = null, razonSocialError = null,
+                direccionError = null, representanteError = null
+            )
+        }
     }
 
-    fun onRutChange(rut: String) {
-        _uiState.value = _uiState.value.copy(rut = rut, rutError = null)
+    fun onRutChange(rut: String) = _uiState.update { it.copy(rut = rut, rutError = null) }
+
+    fun onNombreChange(nombre: String) = _uiState.update { it.copy(nombre = nombre, nombreError = null) }
+
+    fun onApellidoChange(apellido: String) = _uiState.update { it.copy(apellido = apellido, apellidoError = null) }
+
+    fun onRazonSocialChange(razonSocial: String) = _uiState.update { it.copy(razonSocial = razonSocial, razonSocialError = null) }
+
+    fun onDireccionChange(direccion: String) = _uiState.update { it.copy(direccion = direccion, direccionError = null) }
+
+    fun onRepresentanteChange(representante: String) =
+        _uiState.update { it.copy(representante = representante, representanteError = null) }
+
+    fun onCampoFormatoChange(clave: String, valor: String) {
+        _uiState.update { it.copy(datosFormato = it.datosFormato + (clave to valor), erroresFormato = it.erroresFormato - clave) }
     }
 
-    fun onNombreChange(nombre: String) {
-        _uiState.value = _uiState.value.copy(nombre = nombre, nombreError = null)
-    }
-
-    fun onApellidoChange(apellido: String) {
-        _uiState.value = _uiState.value.copy(apellido = apellido, apellidoError = null)
-    }
-
-    fun onRazonSocialChange(razonSocial: String) {
-        _uiState.value = _uiState.value.copy(razonSocial = razonSocial, razonSocialError = null)
-    }
-
-    fun onDireccionChange(direccion: String) {
-        _uiState.value = _uiState.value.copy(direccion = direccion, direccionError = null)
-    }
-
-    fun onRepresentanteChange(representante: String) {
-        _uiState.value = _uiState.value.copy(representante = representante, representanteError = null)
-    }
-
-    fun onTipoFirmaChange(firma: TipoFirma) {
-        _uiState.value = _uiState.value.copy(tipoFirma = firma)
-    }
+    // --- Paso 3: documentos ---
 
     /** Archivos elegidos con el selector del sistema: se describen (nombre, tipo, peso) y se validan. */
     fun onArchivosElegidos(uris: List<String>) {
@@ -98,92 +156,147 @@ class NewProcedureViewModel(
             if (error == null) aceptados += documento else if (error !in errores) errores += error
         }
 
-        _uiState.value = _uiState.value.copy(
-            documentos = actuales + aceptados,
-            documentosError = errores.joinToString("\n").ifEmpty { null }
-        )
+        _uiState.update {
+            it.copy(documentos = actuales + aceptados, documentosError = errores.joinToString("\n").ifEmpty { null })
+        }
     }
 
     fun onDocumentoQuitado(documento: Documento) {
-        _uiState.value = _uiState.value.copy(documentos = _uiState.value.documentos - documento)
+        _uiState.update { it.copy(documentos = it.documentos - documento, documentosError = null) }
     }
 
-    fun onIniciarClick() {
-        val esEmpresa = _uiState.value.tipoPersona == TipoPersona.EMPRESA
-
-        val estadoConDocumentos = _uiState.value.copy(
-            documentosError = Validators.validarDocumentos(_uiState.value.documentos.size)
-        )
-
-        val newState = if (esEmpresa) {
-            estadoConDocumentos.copy(
-                rutError = Validators.validarRut(_uiState.value.rut),
-                razonSocialError = Validators.validarRazonSocial(_uiState.value.razonSocial),
-                direccionError = Validators.validarDireccion(_uiState.value.direccion),
-                representanteError = Validators.validarNombre(_uiState.value.representante)
-            )
-        } else {
-            estadoConDocumentos.copy(
-                rutError = Validators.validarRut(_uiState.value.rut),
-                nombreError = Validators.validarNombre(_uiState.value.nombre),
-                apellidoError = Validators.validarNombre(_uiState.value.apellido)
-            )
+    /** Sube o baja un documento en la lista (el primero es el principal). */
+    fun onDocumentoMovido(documento: Documento, haciaArriba: Boolean) {
+        _uiState.update { estado ->
+            val lista = estado.documentos.toMutableList()
+            val desde = lista.indexOf(documento)
+            val hasta = if (haciaArriba) desde - 1 else desde + 1
+            if (desde < 0 || hasta !in lista.indices) return@update estado
+            lista.add(hasta, lista.removeAt(desde))
+            estado.copy(documentos = lista)
         }
+    }
 
-        val hasError = listOf(
-            newState.rutError,
-            newState.nombreError,
-            newState.apellidoError,
-            newState.razonSocialError,
-            newState.direccionError,
-            newState.representanteError,
-            newState.documentosError
-        ).any { it != null }
+    // --- Paso 4: tipo de firma ---
 
-        if (hasError) {
-            _uiState.value = newState
+    /** Solo acepta tipos permitidos por el formato elegido (la UI además los deshabilita). */
+    fun onTipoFirmaChange(firma: TipoFirma) {
+        val permitidos = _uiState.value.formato?.tiposFirmaPermitidos
+        if (permitidos != null && firma !in permitidos) return
+        _uiState.update { it.copy(tipoFirma = firma) }
+    }
+
+    // --- Paso 5: resumen ---
+
+    fun onDeclaracionChange(aceptada: Boolean) =
+        _uiState.update { it.copy(declaracionAceptada = aceptada, declaracionError = null) }
+
+    /** Desde el resumen: vuelve a una sección para editarla. */
+    fun irAPaso(paso: PasoAsistente) {
+        if (paso.ordinal >= _uiState.value.paso.ordinal) return // solo hacia atrás: los siguientes aún no se validan
+        _uiState.update { it.copy(paso = paso, intentoAvanzar = false) }
+    }
+
+    // --- Navegación entre pasos ---
+
+    /**
+     * Valida el paso actual. Si falta algo, marca los errores y no avanza; si está completo,
+     * pasa al siguiente. En el resumen, en vez de avanzar, pide ir a firmar.
+     */
+    fun onContinuar() {
+        val estado = _uiState.value
+        val pendientes = AsistenteTramite.pendientes(estado)
+        if (pendientes.isNotEmpty()) {
+            _uiState.value = conErroresVisibles(estado)
             return
         }
-
-        _uiState.value = newState
-        _eventos.trySend(NuevoTramiteEvento.IrAFirmar(newState.tipoFirma))
+        val siguiente = estado.paso.siguiente
+        if (siguiente == null) {
+            _eventos.trySend(NuevoTramiteEvento.IrAFirmar(estado.tipoFirma))
+        } else {
+            _uiState.value = estado.copy(paso = siguiente, intentoAvanzar = false)
+        }
     }
 
-    fun onFirmaCompletada(mecanismoFirma: String) {
-        val esEmpresa = _uiState.value.tipoPersona == TipoPersona.EMPRESA
+    /** Atrás dentro del asistente. Devuelve false en el primer paso (entonces se sale del asistente). */
+    fun onAtras(): Boolean {
+        val anterior = _uiState.value.paso.anterior ?: return false
+        _uiState.update { it.copy(paso = anterior, intentoAvanzar = false) }
+        return true
+    }
 
-        _uiState.value = _uiState.value.copy(isLoading = true, errorMessage = null)
+    /** true si ya se ingresó algo (para confirmar antes de salir y perderlo). */
+    fun hayDatosIngresados(): Boolean {
+        val e = _uiState.value
+        return e.origen != null || e.documentos.isNotEmpty() || e.rut.isNotBlank() || e.datosFormato.isNotEmpty()
+    }
+
+    // Copia el estado con el mensaje de error de cada campo que impide avanzar
+    private fun conErroresVisibles(estado: ProcedureUiState): ProcedureUiState {
+        val conMarca = estado.copy(intentoAvanzar = true)
+        return when (estado.paso) {
+            PasoAsistente.ANTECEDENTES -> {
+                val solicitante = AsistenteTramite.erroresSolicitante(estado)
+                val esEmpresa = estado.tipoPersona == TipoPersona.EMPRESA
+                conMarca.copy(
+                    rutError = solicitante[if (esEmpresa) "RUT de la empresa" else "RUT"],
+                    nombreError = solicitante["Nombre"],
+                    apellidoError = solicitante["Apellido"],
+                    razonSocialError = solicitante["Razón social"],
+                    direccionError = solicitante["Dirección"],
+                    representanteError = solicitante["Representante legal"],
+                    erroresFormato = AsistenteTramite.erroresFormato(estado)
+                )
+            }
+            PasoAsistente.DOCUMENTOS -> conMarca.copy(
+                documentosError = if (estado.documentos.isEmpty()) "Adjunta o fotografía al menos un documento" else estado.documentosError
+            )
+            PasoAsistente.RESUMEN -> conMarca.copy(
+                declaracionError = if (estado.declaracionAceptada) null else "Debes aceptar la declaración para continuar"
+            )
+            else -> conMarca
+        }
+    }
+
+    // --- Firma y creación ---
+
+    fun onFirmaCompletada(mecanismoFirma: String) {
+        val estado = _uiState.value
+        val esEmpresa = estado.tipoPersona == TipoPersona.EMPRESA
+        _uiState.update { it.copy(isLoading = true, errorMessage = null) }
 
         viewModelScope.launch {
-            val nombreCompleto = if (esEmpresa) {
-                _uiState.value.razonSocial
-            } else {
-                "${_uiState.value.nombre} ${_uiState.value.apellido}"
-            }
+            val nombreCompleto = if (esEmpresa) estado.razonSocial else "${estado.nombre} ${estado.apellido}"
+            val formato = estado.formato.takeIf { estado.origen == OrigenTramite.FORMATO }
 
             val result = repository.createProcedure(
-                rut = _uiState.value.rut,
-                nombreCompleto = nombreCompleto,
-                tipoPersona = _uiState.value.tipoPersona,
-                tipoFirma = _uiState.value.tipoFirma,
-                direccion = _uiState.value.direccion,
-                representante = _uiState.value.representante,
-                documentos = _uiState.value.documentos,
-                mecanismoFirma = mecanismoFirma
+                rut = estado.rut,
+                nombreCompleto = nombreCompleto.trim(),
+                tipoPersona = estado.tipoPersona,
+                tipoFirma = estado.tipoFirma,
+                direccion = estado.direccion,
+                representante = estado.representante,
+                documentos = estado.documentos,
+                mecanismoFirma = mecanismoFirma,
+                formatoId = formato?.id,
+                // Solo los campos del formato, sin espacios sobrantes ni campos opcionales vacíos
+                datosFormato = formato?.campos.orEmpty()
+                    .mapNotNull { campo -> estado.datosFormato[campo.clave]?.trim()?.takeIf { it.isNotEmpty() }?.let { campo.clave to it } }
+                    .toMap()
             )
 
-            if (result.isSuccess) {
-                _uiState.value = _uiState.value.copy(isLoading = false, isSuccess = true)
-            } else {
-                _uiState.value = _uiState.value.copy(
-                    isLoading = false,
-                    errorMessage = result.exceptionOrNull()?.message ?: "Error al crear el trámite"
-                )
+            _uiState.update {
+                if (result.isSuccess) {
+                    it.copy(isLoading = false, isSuccess = true)
+                } else {
+                    it.copy(isLoading = false, errorMessage = result.exceptionOrNull()?.message ?: "Error al crear el trámite")
+                }
             }
         }
     }
 
+    /** Tras el mensaje de éxito: el asistente queda limpio (conserva el catálogo ya cargado). */
     fun onTramiteConfirmado() {
-        _uiState.value = ProcedureUiState()
+        _uiState.update { ProcedureUiState(formatos = it.formatos) }
     }
 }

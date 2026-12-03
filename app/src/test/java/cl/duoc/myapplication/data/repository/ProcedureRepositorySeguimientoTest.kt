@@ -9,6 +9,7 @@ import cl.duoc.myapplication.model.ComentarioRequest
 import cl.duoc.myapplication.model.Documento
 import cl.duoc.myapplication.model.DocumentoResponse
 import cl.duoc.myapplication.model.EventoResponse
+import cl.duoc.myapplication.model.FormatoResponse
 import cl.duoc.myapplication.model.ProcedureResponse
 import cl.duoc.myapplication.model.ProcedureStatus
 import cl.duoc.myapplication.model.Rol
@@ -173,5 +174,46 @@ class ProcedureRepositorySeguimientoTest {
 
         assertEquals("Puedes adjuntar hasta 3 documentos por trámite", resultado.exceptionOrNull()?.message)
         coVerify(exactly = 0) { api.createProcedure(any()) }
+    }
+
+    // --- F3-T3: formatos ---
+
+    @Test
+    fun crearTramiteDesdeFormato_enviaElFormatoYSusDatos() = runBlocking {
+        coEvery { api.createProcedure(any()) } returns respuesta(9, "ENVIADO")
+        coEvery { api.getProcedure(9) } returns respuesta(9, "ENVIADO")
+        coEvery { api.getDocumentos(9) } returns emptyList()
+
+        repository.createProcedure(
+            "11111111-1", "Demo", "Persona natural", TipoFirma.SIMPLE,
+            formatoId = "2", datosFormato = mapOf("mandatario" to "Mandatario Demo")
+        ).getOrThrow()
+
+        coVerify { api.createProcedure(match { it.formatoId == 2 && it.datosFormato == mapOf("mandatario" to "Mandatario Demo") }) }
+    }
+
+    @Test
+    fun crearTramiteSinFormato_noEnviaCamposDeFormato() = runBlocking {
+        coEvery { api.createProcedure(any()) } returns respuesta(9, "ENVIADO")
+        coEvery { api.getProcedure(9) } returns respuesta(9, "ENVIADO")
+        coEvery { api.getDocumentos(9) } returns emptyList()
+
+        repository.createProcedure("11111111-1", "Demo", "Persona natural", TipoFirma.SIMPLE).getOrThrow()
+
+        coVerify { api.createProcedure(match { it.formatoId == null && it.datosFormato == null }) }
+    }
+
+    @Test
+    fun getFormatos_ordenaPorCategoriaYNombre_y404EsNoEncontrado() = runBlocking {
+        coEvery { api.getFormatos() } returns listOf(
+            FormatoResponse(2, "B", "Poder simple", "Personal", "", listOf("Simple"), 2990),
+            FormatoResponse(1, "A", "Finiquito", "Laboral", "", listOf("Avanzada"), 3990),
+            FormatoResponse(3, "C", "Declaración jurada", "Personal", "", listOf("Simple"), 2990)
+        )
+
+        assertEquals(listOf("1", "3", "2"), repository.getFormatos().getOrThrow().map { it.id })
+
+        coEvery { api.getFormatos() } throws errorHttp(404)
+        assertTrue(repository.getFormatos().exceptionOrNull() is NoEncontradoException)
     }
 }

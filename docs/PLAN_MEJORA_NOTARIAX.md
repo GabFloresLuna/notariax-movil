@@ -257,7 +257,7 @@ Cada uno con 3–6 campos (`CampoFormato`) y su tipo de firma permitido.
 - [x] **F3-T2 · Mis trámites.** Unificar `StatusScreen` y `OldStatusScreen` en una sola pantalla con pestañas (*En curso · Requieren acción · Finalizados · Borradores*), búsqueda por código/nombre, filtros por tipo de firma y categoría, orden por fecha.
   *Aceptación:* las pantallas antiguas se eliminan o redirigen; filtros combinables.
 
-- [ ] **F3-T3 · Asistente "Nuevo trámite" por pasos.** Stepper de 5 pasos con progreso visible y validación por paso (reduce errores — señal de éxito del caso 4.1):
+- [x] **F3-T3 · Asistente "Nuevo trámite" por pasos.** Stepper de 5 pasos con progreso visible y validación por paso (reduce errores — señal de éxito del caso 4.1):
   1. **Origen:** "Usar un formato" (catálogo con buscador y categorías) o "Subir mis documentos".
   2. **Antecedentes:** formulario dinámico generado desde `CampoFormato` (o el actual persona/empresa si es documento propio). Validación RUT (ya existe), fechas, montos.
   3. **Documentos:** lista con miniatura, peso, quitar/reordenar; cámara (ya existe) y selector de archivos; *checklist* de documentos requeridos por el formato.

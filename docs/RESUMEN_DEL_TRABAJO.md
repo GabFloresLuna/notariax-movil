@@ -62,6 +62,7 @@ Es el corazón del caso: que cada trámite avance por etapas claras y que quede 
 - **Inicio útil (hecho):** en vez de tres botones, el inicio saluda por el nombre y muestra lo importante: qué trámites esperan una acción de la persona (por ejemplo, corregir lo que pidió el notario o firmar), cuántos trámites hay en curso, observados, en borrador o terminados, accesos rápidos y los últimos tres trámites. Si todavía no hay ninguno, invita a crear el primero.
 - **Barra de navegación abajo (hecho):** Inicio · Mis trámites · Nuevo (+) · Verificar · Perfil, como en las apps habituales. "Verificar" y "Perfil" muestran por ahora un aviso de "Muy pronto".
 - **Mis trámites (hecho):** las antiguas pantallas "Estado" e "Historial" se juntaron en una sola, con pestañas (En curso, Requieren acción, Finalizados, Borradores), un buscador por código, nombre o RUT, filtros por tipo de firma y por persona/empresa que se pueden combinar, y orden por fecha.
+- **Nuevo trámite paso a paso (hecho):** crear un trámite ahora es un asistente de 5 pasos con una barra de progreso: (1) elegir un formato del catálogo —12 plantillas ficticias en 4 categorías, con buscador— o subir documentos propios; (2) completar los datos, con un formulario que cambia según el formato; (3) adjuntar o fotografiar documentos, con su peso y orden; (4) comparar las firmas simple, avanzada y notariada (qué incluyen, precio y plazo referenciales; las que el formato no permite aparecen bloqueadas); (5) revisar el resumen, corregir cualquier sección y aceptar que los datos son ficticios. No se puede avanzar con errores, el botón dice qué falta y volver atrás no borra nada.
 
 ---
 
@@ -93,6 +94,6 @@ La forma más simple es instalar la versión **demo** en un celular o emulador y
 - ✅ Fase 0 completa.
 - ✅ Fase 1 completa (tema, piezas visuales, inicio y bienvenida, nombre e ícono, animaciones).
 - ✅ Fase 2 completa (etapas del trámite, historial, documentos con reglas, visor y pantalla de detalle). Falta que el equipo cree en Xano lo que está en la receta.
-- 🔄 Fase 3 en curso: inicio con resumen y barra de navegación, y "Mis trámites" con pestañas, buscador y filtros.
+- 🔄 Fase 3 en curso: inicio con resumen y barra de navegación, "Mis trámites" con pestañas, buscador y filtros, y el asistente "Nuevo trámite" de 5 pasos con catálogo de formatos.
 - ⏳ Fases 4 a 8: por hacer.
 - Detalle técnico y reglas de trabajo para quien continúe: ver `docs/CONTINUAR_TRABAJO.md`. El plan completo está en `docs/PLAN_MEJORA_NOTARIAX.md`.

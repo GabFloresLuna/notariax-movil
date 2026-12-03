@@ -21,10 +21,9 @@ import kotlinx.serialization.Serializable
 @Serializable data class MisTramites(val grupo: String? = null)
 @Serializable data class DetalleTramite(val id: String)
 
-// --- Pestañas aún en construcción (F6-T1 verificar, F3-T7 perfil, F3-T3 catálogo de formatos) ---
+// --- Pestañas aún en construcción (F6-T1 verificar, F3-T7 perfil) ---
 @Serializable data object Verificar
 @Serializable data object Perfil
-@Serializable data object Formatos
 
 // --- Nuevo trámite (sub-grafo del cliente) ---
 @Serializable data object NuevoTramiteGraph

@@ -1,5 +1,9 @@
 package cl.duoc.myapplication.model
 
+import cl.duoc.myapplication.domain.Formato
+import cl.duoc.myapplication.domain.OrigenTramite
+import cl.duoc.myapplication.domain.PasoAsistente
+
 /**
  * Opciones del tipo de persona que ingresa el trámite.
  */
@@ -20,7 +24,9 @@ object MecanismoFirma {
 }
 
 /**
- * Representa el estado de la interfaz de usuario para la pantalla "Ingresar Trámite".
+ * Estado del asistente "Nuevo trámite" (F3-T3): paso actual, origen (formato o documentos
+ * propios), datos del solicitante, campos del formato, documentos, tipo de firma y declaración.
+ * Vive en el ViewModel del sub-grafo, así volver atrás entre pasos no pierde nada.
  * Los campos cambian según el tipo de persona:
  * - Persona natural: rut, nombre y apellido.
  * - Empresa: rut (de la empresa), razón social, dirección y representante legal.
@@ -48,6 +54,22 @@ object MecanismoFirma {
  * @param isSuccess Indica si el trámite se creó correctamente (para mostrar el modal de éxito).
  */
 data class ProcedureUiState(
+    // --- Asistente por pasos (F3-T3) ---
+    val paso: PasoAsistente = PasoAsistente.ORIGEN,
+    val origen: OrigenTramite? = null,
+    val formatos: List<Formato> = emptyList(),      // Catálogo completo
+    val cargandoFormatos: Boolean = false,
+    val errorFormatos: String? = null,
+    val busquedaFormato: String = "",
+    val categoriaFormato: String? = null,          // null = todas las categorías
+    val formato: Formato? = null,                  // Formato elegido (solo si origen = FORMATO)
+    val datosFormato: Map<String, String> = emptyMap(),   // clave del campo -> valor escrito
+    val erroresFormato: Map<String, String> = emptyMap(), // clave del campo -> error (se muestran al intentar avanzar)
+    val declaracionAceptada: Boolean = false,
+    val declaracionError: String? = null,
+    // Se intentó avanzar con datos faltantes: el botón muestra qué falta y los campos su error
+    val intentoAvanzar: Boolean = false,
+
     // --- Datos del formulario ---
     val tipoPersona: String = TipoPersona.NATURAL, // Valor por defecto
     val rut: String = "",
@@ -73,3 +95,11 @@ data class ProcedureUiState(
     val isLoading: Boolean = false,
     val isSuccess: Boolean = false
 )
+
+/** Categorías del catálogo, en el orden en que aparecen. */
+val ProcedureUiState.categoriasFormato: List<String>
+    get() = formatos.map { it.categoria }.distinct()
+
+/** Formatos que coinciden con la búsqueda y la categoría elegida. */
+val ProcedureUiState.formatosVisibles: List<Formato>
+    get() = formatos.filter { (categoriaFormato == null || it.categoria == categoriaFormato) && it.coincide(busquedaFormato) }

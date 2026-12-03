@@ -5,6 +5,8 @@ import cl.duoc.myapplication.data.repository.AuthRepository
 import cl.duoc.myapplication.data.repository.FakeProcedureRepository
 import cl.duoc.myapplication.data.archivos.FakeArchivos
 import cl.duoc.myapplication.model.TipoFirma
+import cl.duoc.myapplication.domain.OrigenTramite
+import cl.duoc.myapplication.domain.PasoAsistente
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
@@ -85,30 +87,39 @@ class EventosViewModelTest {
     }
 
     @Test
-    fun nuevoTramite_formularioValido_emiteIrAFirmarConElTipoDeFirma() = runTest {
+    fun nuevoTramite_asistenteCompleto_emiteIrAFirmarConElTipoDeFirma() = runTest {
         val viewModel = NewProcedureViewModel(FakeProcedureRepository(), FakeArchivos())
+        viewModel.onOrigenElegido(OrigenTramite.PROPIO)
+        viewModel.onContinuar()
         viewModel.onRutChange("12345678-5")
         viewModel.onNombreChange("Ana")
         viewModel.onApellidoChange("Soto")
-        viewModel.onTipoFirmaChange(TipoFirma.AVANZADA)
+        viewModel.onContinuar()
         viewModel.onArchivosElegidos(listOf("content://doc/doc.pdf"))
+        viewModel.onContinuar()
+        viewModel.onTipoFirmaChange(TipoFirma.AVANZADA)
+        viewModel.onContinuar()
+        viewModel.onDeclaracionChange(true)
 
         viewModel.eventos.test {
-            viewModel.onIniciarClick()
+            viewModel.onContinuar()
 
             assertEquals(NuevoTramiteEvento.IrAFirmar(TipoFirma.AVANZADA), awaitItem())
         }
     }
 
     @Test
-    fun nuevoTramite_formularioInvalido_muestraErroresYNoNavega() = runTest {
+    fun nuevoTramite_pasoIncompleto_muestraErroresYNoNavega() = runTest {
         val viewModel = NewProcedureViewModel(FakeProcedureRepository(), FakeArchivos())
+        viewModel.onOrigenElegido(OrigenTramite.PROPIO)
+        viewModel.onContinuar()
 
         viewModel.eventos.test {
-            viewModel.onIniciarClick()
+            viewModel.onContinuar()
 
             expectNoEvents()
         }
-        assertTrue(viewModel.uiState.value.documentosError != null)
+        assertTrue(viewModel.uiState.value.rutError != null)
+        assertEquals(PasoAsistente.ANTECEDENTES, viewModel.uiState.value.paso)
     }
 }

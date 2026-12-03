@@ -124,7 +124,8 @@ fun appNavigation(inicio: DestinoInicial) {
                             onMisTramites = { navController.irAPestana(PestanaCliente.MIS_TRAMITES) },
                             onMisTramitesGrupo = { navController.irAMisTramites(it) },
                             onVerificar = { navController.irAPestana(PestanaCliente.VERIFICAR) },
-                            onFormatos = { navController.navigate(Formatos) },
+                            // El catálogo de formatos es el paso 1 del asistente
+                            onFormatos = { navController.irAPestana(PestanaCliente.NUEVO) },
                             onPerfil = { navController.irAPestana(PestanaCliente.PERFIL) },
                             onAbrirTramite = { navController.navigate(DetalleTramite(it)) }
                         )
@@ -147,14 +148,6 @@ fun appNavigation(inicio: DestinoInicial) {
                         mensaje = "Aquí verás tus datos y preferencias. Por ahora puedes cerrar sesión desde el ícono de cuenta del inicio.",
                         pestana = PestanaCliente.PERFIL,
                         onPestana = { navController.irAPestana(it) }
-                    )
-                }
-
-                composable<Formatos> {
-                    ProximamenteScreen(
-                        titulo = "Formatos",
-                        mensaje = "Aquí estará el catálogo de formatos notariales para crear un trámite en pocos pasos.",
-                        onNavigateBack = { navController.popBackStack() }
                     )
                 }
 

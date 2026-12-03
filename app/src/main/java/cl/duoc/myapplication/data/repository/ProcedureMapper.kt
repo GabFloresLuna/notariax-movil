@@ -15,6 +15,10 @@ import cl.duoc.myapplication.model.Procedure
 import cl.duoc.myapplication.model.ProcedureResponse
 import cl.duoc.myapplication.model.ProcedureStatus
 import cl.duoc.myapplication.model.TipoFirma
+import cl.duoc.myapplication.domain.CampoFormato
+import cl.duoc.myapplication.domain.Formato
+import cl.duoc.myapplication.domain.TipoCampo
+import cl.duoc.myapplication.model.FormatoResponse
 
 // Conversiones entre lo que responde Xano, lo que se guarda en Room y el modelo de la app
 
@@ -94,4 +98,26 @@ internal fun VerificacionResponse.toDomain(codigoPedido: String) = ResultadoVeri
     estado = estado?.let { ProcedureStatus.desdeServidor(it) },
     tipoFirma = tipoFirma?.let { TipoFirma.desdeTexto(it) },
     fecha = fecha
+)
+
+// Formato del catálogo; los campos sin clave se descartan y sin tipos de firma se permiten todos
+internal fun FormatoResponse.toDomain() = Formato(
+    id = id.toString(),
+    codigo = codigo ?: "",
+    nombre = nombre ?: "Formato sin nombre",
+    categoria = categoria?.takeIf { it.isNotBlank() } ?: "Otros",
+    descripcion = descripcion ?: "",
+    campos = campos.orEmpty().mapNotNull { campo ->
+        val clave = campo.clave?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+        CampoFormato(
+            clave = clave,
+            etiqueta = campo.etiqueta?.takeIf { it.isNotBlank() } ?: clave,
+            tipo = TipoCampo.desdeTexto(campo.tipo),
+            obligatorio = campo.obligatorio ?: true,
+            opciones = campo.opciones.orEmpty()
+        )
+    },
+    tiposFirmaPermitidos = tiposFirmaPermitidos.orEmpty().map { TipoFirma.desdeTexto(it) }.toSet()
+        .ifEmpty { TipoFirma.entries.toSet() },
+    precioReferencia = precioReferencia ?: 0
 )

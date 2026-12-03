@@ -7,6 +7,7 @@ import cl.duoc.myapplication.data.archivos.ArchivosRepository
 import cl.duoc.myapplication.domain.CodigoVerificacion
 import cl.duoc.myapplication.domain.ValidadorArchivos
 import cl.duoc.myapplication.model.ComentarioRequest
+import cl.duoc.myapplication.domain.Formato
 import cl.duoc.myapplication.model.Documento
 import cl.duoc.myapplication.model.EventoTramite
 import cl.duoc.myapplication.model.Observacion
@@ -41,7 +42,9 @@ class ProcedureRepositoryImpl(
         direccion: String,
         representante: String,
         documentos: List<Documento>,
-        mecanismoFirma: String
+        mecanismoFirma: String,
+        formatoId: String?,
+        datosFormato: Map<String, String>
     ): Result<Procedure> {
         if (!sessionManager.haySesion()) return Result.failure(SesionExpiradaException())
         ValidadorArchivos.validarCantidad(0, documentos.size)?.let { return Result.failure(IllegalArgumentException(it)) }
@@ -59,7 +62,9 @@ class ProcedureRepositoryImpl(
                     tipoFirma = tipoFirma.etiqueta,
                     direccion = direccion,
                     representante = representante,
-                    mecanismoFirma = mecanismoFirma
+                    mecanismoFirma = mecanismoFirma,
+                    formatoId = formatoId?.toIntOrNull(),
+                    datosFormato = datosFormato.takeIf { formatoId != null }
                 )
             )
 
@@ -75,6 +80,18 @@ class ProcedureRepositoryImpl(
 
             // 3. Se vuelve a pedir el trámite a Xano para devolver lo que quedó guardado
             getProcedure(creado.id.toString())
+        } catch (e: HttpException) {
+            Result.failure(errorHttp(e))
+        } catch (e: IOException) {
+            Result.failure(SinConexionException())
+        }
+    }
+
+    // Catálogo de formatos: no requiere datos del usuario, pero sí sesión (como el resto del API)
+    override suspend fun getFormatos(): Result<List<Formato>> {
+        if (!sessionManager.haySesion()) return Result.failure(SesionExpiradaException())
+        return try {
+            Result.success(api.getFormatos().map { it.toDomain() }.sortedWith(compareBy({ it.categoria }, { it.nombre })))
         } catch (e: HttpException) {
             Result.failure(errorHttp(e))
         } catch (e: IOException) {

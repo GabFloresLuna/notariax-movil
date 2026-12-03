@@ -1,5 +1,6 @@
 package cl.duoc.myapplication.data.repository
 
+import cl.duoc.myapplication.domain.Formato
 import cl.duoc.myapplication.model.Documento
 import cl.duoc.myapplication.model.EventoTramite
 import cl.duoc.myapplication.model.Observacion
@@ -15,8 +16,19 @@ class FakeProcedureRepository(
     var eventos: Result<List<EventoTramite>> = Result.success(emptyList()),
     var observaciones: Result<List<Observacion>> = Result.success(emptyList()),
     // Respuesta de cualquier acción que cambia el estado (cancelar, reenviar, aprobar…)
-    var respuestaAccion: Result<Procedure> = Result.failure(UnsupportedOperationException())
+    var respuestaAccion: Result<Procedure> = Result.failure(UnsupportedOperationException()),
+    var formatos: Result<List<Formato>> = Result.success(emptyList()),
+    var respuestaCrear: Result<Procedure> = Result.failure(UnsupportedOperationException())
 ) : ProcedureRepository {
+
+    /** Lo que se pidió crear con createProcedure, en orden. */
+    data class TramiteCreado(
+        val rut: String, val nombreCompleto: String, val tipoPersona: String, val tipoFirma: TipoFirma,
+        val documentos: List<Documento>, val mecanismoFirma: String, val formatoId: String?,
+        val datosFormato: Map<String, String>
+    )
+
+    val creados = mutableListOf<TramiteCreado>()
 
     /** Nombre de las acciones llamadas, en orden (ej: "cancelar:7"). */
     val accionesLlamadas = mutableListOf<String>()
@@ -29,8 +41,15 @@ class FakeProcedureRepository(
         direccion: String,
         representante: String,
         documentos: List<Documento>,
-        mecanismoFirma: String
-    ): Result<Procedure> = Result.failure(UnsupportedOperationException())
+        mecanismoFirma: String,
+        formatoId: String?,
+        datosFormato: Map<String, String>
+    ): Result<Procedure> {
+        creados += TramiteCreado(rut, nombreCompleto, tipoPersona, tipoFirma, documentos, mecanismoFirma, formatoId, datosFormato)
+        return respuestaCrear
+    }
+
+    override suspend fun getFormatos(): Result<List<Formato>> = formatos
 
     override suspend fun getProcedures(): Result<List<Procedure>> = remoto
 

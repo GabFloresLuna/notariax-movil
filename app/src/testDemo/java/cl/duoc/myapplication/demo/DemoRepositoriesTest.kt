@@ -72,4 +72,21 @@ class DemoRepositoriesTest {
         assertEquals(ProcedureStatus.ENVIADO, creado.estado)
         assertFalse(lista.map { it.id }.groupingBy { it }.eachCount().any { it.value > 1 })
     }
+
+    @Test
+    fun catalogoDeFormatos_12EnCuatroCategoriasConCodigosUnicos() = runBlocking {
+        assertTrue(tramites.getFormatos().isFailure) // sin sesión
+        auth.login("cliente.demo@notariax.test", DemoData.PASSWORD_DEMO)
+
+        val formatos = tramites.getFormatos().getOrThrow()
+
+        assertEquals(12, formatos.size)
+        assertEquals(setOf("Personal", "Arriendo", "Laboral", "Empresa"), formatos.map { it.categoria }.toSet())
+        assertEquals(12, formatos.map { it.codigo }.toSet().size)
+        formatos.forEach { formato ->
+            assertTrue("${formato.codigo}: 3 a 6 campos", formato.campos.size in 3..6)
+            assertTrue("${formato.codigo}: al menos un tipo de firma", formato.tiposFirmaPermitidos.isNotEmpty())
+            assertEquals(formato.campos.size, formato.campos.map { it.clave }.toSet().size)
+        }
+    }
 }

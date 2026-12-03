@@ -26,7 +26,8 @@ class NuevoTramiteDocumentosTest {
             "content://word" to Documento("content://word", "carta.docx", "application/msword", 1_000)
         )
     )
-    private val viewModel = NewProcedureViewModel(FakeProcedureRepository(), archivos)
+    // Se crea en cada prueba después de fijar el dispatcher (el ViewModel carga el catálogo al nacer)
+    private val viewModel by lazy { NewProcedureViewModel(FakeProcedureRepository(), archivos) }
 
     @Test
     fun archivoValido_seAgregaConSuTipoYPeso() {

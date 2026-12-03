@@ -6,6 +6,7 @@ import cl.duoc.myapplication.data.repository.ProcedureRepository
 import cl.duoc.myapplication.data.repository.SesionExpiradaException
 import cl.duoc.myapplication.data.repository.SinPermisoException
 import cl.duoc.myapplication.domain.CodigoVerificacion
+import cl.duoc.myapplication.domain.Formato
 import cl.duoc.myapplication.domain.ProcedureStateMachine
 import cl.duoc.myapplication.domain.TransicionInvalidaException
 import cl.duoc.myapplication.domain.ValidadorArchivos
@@ -48,7 +49,9 @@ class DemoProcedureRepository(
         direccion: String,
         representante: String,
         documentos: List<Documento>,
-        mecanismoFirma: String
+        mecanismoFirma: String,
+        formatoId: String?,
+        datosFormato: Map<String, String>
     ): Result<Procedure> {
         if (!sesion.haySesion()) return Result.failure(SesionExpiradaException())
         ValidadorArchivos.validarCantidad(0, documentos.size)?.let { return Result.failure(IllegalArgumentException(it)) }
@@ -79,6 +82,12 @@ class DemoProcedureRepository(
             registrar(nuevo.id, Rol.CLIENTE, nombre, ProcedureStatus.PENDIENTE_FIRMA, ProcedureStatus.ENVIADO, "Firmado: $mecanismoFirma", momento)
             Result.success(nuevo)
         }
+    }
+
+    override suspend fun getFormatos(): Result<List<Formato>> {
+        if (!sesion.haySesion()) return Result.failure(SesionExpiradaException())
+        delay(esperaMs)
+        return Result.success(DemoFormatos.catalogo)
     }
 
     override suspend fun getProcedures(): Result<List<Procedure>> {

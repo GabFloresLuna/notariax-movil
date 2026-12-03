@@ -147,7 +147,9 @@ Pruebas al cierre de la Fase 2: 131 (xano) y 147 (demo), 0 fallos; `assembleDebu
 | F3-T1 | Inicio tipo dashboard (`MainMenuScreen` + `MainViewModel` con `ProcedureRepository` y `SessionManager`): saludo, "Requiere tu atención", contadores por `GrupoTramites` (tocables: abren esa pestaña de Mis trámites), accesos rápidos, últimos 3. `domain/ResumenInicio.kt`. Barra inferior `NxBottomBar` (`PestanaCliente`): Inicio · Mis trámites · Nuevo (+) · Verificar · Perfil; las pestañas se navegan con `irAPestana` (siempre sobre `MainMenu`). Verificar, Perfil y Formatos son `ProximamenteScreen` hasta F6-T1, F3-T7 y F3-T3. Cerrar sesión con `ConfirmDialog` |
 | F3-T2 | `MisTramitesScreen` + `MisTramitesViewModel` reemplazan a Status/OldStatus (eliminadas). Ruta `MisTramites(grupo: String?)`. Pestañas En curso · Requieren acción · Finalizados · Borradores con conteo; búsqueda por código NX, nombre, RUT o `#id`; filtros combinables por tipo de firma y tipo de cliente (persona/empresa); orden por fecha. Lógica pura en `domain/FiltroTramites.kt`. **El filtro por categoría de formato se agrega en F3-T3**, cuando el trámite tenga formato |
 
-Pruebas tras F3-T2: 150 (xano) y 166 (demo), 0 fallos; `assembleDebug` OK.
+| F3-T3 | Asistente de 5 pasos en `NewProcedureScreen` + `PasosNuevoTramite.kt` (Origen → Antecedentes → Documentos → Firma → Resumen), `StepIndicator`, botón que dice qué falta (`AsistenteTramite.pendientes`), atrás sin perder datos (`BackHandler` + confirmación al salir). Dominio: `domain/Formato.kt` (`Formato`, `CampoFormato`, `TipoCampo`, `ValidadorCampo`, `CatalogoFirmas` con precios/plazos referenciales, `formatearPesos`) y `domain/AsistenteTramite.kt` (`PasoAsistente`, `OrigenTramite`). `ProcedureRepository.getFormatos()`; `createProcedure` envía `formato_id` y `datos_formato` (Gson omite los null, no rompe el Xano viejo). Demo: `DemoFormatos` (los 12 de la semilla de Xano). El acceso "Formatos" del inicio abre el asistente. Pendiente: el PDF del formato (F3-T4) y el filtro por categoría en Mis trámites (requiere `formato_id` en Room → migración) |
+
+Pruebas tras F3-T3: 176 (xano) y 193 (demo), 0 fallos; `assembleDebug` OK.
 
 Fases 4 a 8 y el resto de la 3: pendientes, ver el plan.
 
@@ -178,7 +180,7 @@ Criterio de aceptación de F1-T3: el onboarding se ve una sola vez y tiene "Salt
 
 1. ~~F1-T3~~ y ~~F1-T4~~ hechas.
 2. ~~F1-T5~~ hecha. **Fase 1 completa.**
-2b. ~~Fase 2~~ completa (F2-T1 a F2-T5). Fase 3: ~~F3-T1~~ y ~~F3-T2~~ hechas. **Siguiente: F3-T3 (asistente "Nuevo trámite" por pasos)**.
+2b. ~~Fase 2~~ completa (F2-T1 a F2-T5). Fase 3: ~~F3-T1~~ y ~~F3-T2~~ hechas. ~~F3-T3~~ hecha. **Siguiente: F3-T4 (PDF desde el formato)**.
 3. (F1-T5 hecha; la transición compartida tarjeta → detalle pasó a F2-T5.)
 4. **Fase 2 — Ciclo de vida del trámite** (máquina de estados con BORRADOR, PENDIENTE_FIRMA, ENVIADO, EN_REVISION, OBSERVADO, APROBADO/FINALIZADO, RECHAZADO, CANCELADO; historial de cambios; cambios en Xano). Los colores de chip `atencion` (observado) y `dorado` (finalizado) ya existen en `ColoresDeEstado`. Extender `StatusChip` y los datos del flavor demo cuando se agreguen estados.
 5. Fases 3 a 8 según el plan. Al terminar la Fase 1 completa corresponde un aviso de push.

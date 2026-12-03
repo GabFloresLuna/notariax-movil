@@ -10,7 +10,10 @@ data class ProcedureRequest(
     @SerializedName("tipo_firma") val tipoFirma: String,
     val direccion: String,
     val representante: String,
-    @SerializedName("mecanismo_firma") val mecanismoFirma: String
+    @SerializedName("mecanismo_firma") val mecanismoFirma: String,
+    // F3-T3: trámite creado desde un formato del catálogo (null = documento propio; Gson no los envía)
+    @SerializedName("formato_id") val formatoId: Int? = null,
+    @SerializedName("datos_formato") val datosFormato: Map<String, String>? = null
 )
 
 // Trámite tal como lo devuelve Xano (los textos opcionales pueden venir nulos)
@@ -109,5 +112,15 @@ data class FormatoResponse(
     val categoria: String?,
     val descripcion: String?,
     @SerializedName("tipos_firma_permitidos") val tiposFirmaPermitidos: List<String>?,
-    @SerializedName("precio_referencia") val precioReferencia: Int?
+    @SerializedName("precio_referencia") val precioReferencia: Int?,
+    val campos: List<CampoFormatoResponse>? = null
+)
+
+// Campo del formulario dinámico de un formato (columna json "campos")
+data class CampoFormatoResponse(
+    val clave: String?,
+    val etiqueta: String?,
+    val tipo: String?,
+    val obligatorio: Boolean?,
+    val opciones: List<String>? = null
 )
