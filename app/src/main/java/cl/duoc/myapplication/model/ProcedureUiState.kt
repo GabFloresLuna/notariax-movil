@@ -94,6 +94,8 @@ data class ProcedureUiState(
     // --- Estado de la UI ---
     val isLoading: Boolean = false,
     val isSuccess: Boolean = false,
+    // F4-T1: vista previa de la firma sobre la última página (null = cerrada)
+    val vistaPreviaFirma: VistaPreviaFirma? = null,
 
     // --- Borrador (F3-T5) ---
     val idBorrador: String? = null, // id del trámite en BORRADOR en el servidor (null = aún no se crea)
@@ -118,3 +120,16 @@ val ProcedureUiState.categoriasFormato: List<String>
 /** Formatos que coinciden con la búsqueda y la categoría elegida. */
 val ProcedureUiState.formatosVisibles: List<Formato>
     get() = formatos.filter { (categoriaFormato == null || it.categoria == categoriaFormato) && it.coincide(busquedaFormato) }
+
+/**
+ * Vista previa de la firma simple (F4-T1).
+ * @param imagenPagina PNG de la última página del PDF (null = no hay PDF: se muestra una hoja en blanco).
+ * @param firmaIncluida true si la imagen ya trae la firma estampada (PDF del formato); si no, la
+ *   pantalla la dibuja encima.
+ */
+data class VistaPreviaFirma(
+    val cargando: Boolean = true,
+    val imagenPagina: String? = null,
+    val firmaIncluida: Boolean = false,
+    val nombreDocumento: String? = null
+)

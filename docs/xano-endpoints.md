@@ -319,3 +319,7 @@ Probado por API (script con pausas: el plan gratuito permite **10 peticiones cad
 - ✅ Reglas de negocio responden **400** con `message` (DELETE de no borrador, cancelar un FINALIZADO).
 - ✅ `GET procedure` trae `documentos` anidados.
 - ❌ `POST documento/archivo` sigue con `Unable to locate input: archivo.mime` (500). La app envía el campo multipart `archivo`.
+
+
+## Subida de archivos en el plan gratuito (03-12-2026) — ❓ decisión pendiente
+Revisado en Run & Debug del workspace nuevo: en el plan **Free** de Xano, `Create Attachment` responde `ERROR_CODE_ACCESS_DENIED` ("Not supported. Please upgrade your Xano instance") y el input de archivo llega como un texto cifrado sin `name`, `size`, `type` ni `mime`. **`POST documento/archivo` no puede funcionar en este plan**, sin importar cómo se escriba. Es la decisión ❓ 5 del plan (límites del plan gratuito para archivos): opciones en el aviso al equipo.

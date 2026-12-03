@@ -14,6 +14,8 @@ import cl.duoc.myapplication.data.archivos.ArchivosRepository
 import cl.duoc.myapplication.data.repository.ProcedureRepository
 import cl.duoc.myapplication.domain.AsistenteTramite
 import cl.duoc.myapplication.domain.DocumentoFormato
+import cl.duoc.myapplication.model.VistaPreviaFirma
+import cl.duoc.myapplication.domain.FirmaDibujada
 import cl.duoc.myapplication.domain.Formato
 import cl.duoc.myapplication.domain.OrigenTramite
 import cl.duoc.myapplication.domain.PasoAsistente
@@ -397,25 +399,39 @@ class NewProcedureViewModel(
 
     // --- Firma y creación ---
 
-    fun onFirmaCompletada(mecanismoFirma: String) {
+    /**
+     * @param firma F4-T1: firma manuscrita de la firma simple. Se estampa en el PDF del formato y se
+     *   adjunta al trámite como PNG (null en los demás mecanismos).
+     */
+    fun onFirmaCompletada(mecanismoFirma: String, firma: FirmaDibujada? = null) {
         val estado = _uiState.value
-        _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+        _uiState.update { it.copy(isLoading = true, errorMessage = null, vistaPreviaFirma = null) }
 
         viewModelScope.launch {
             val formato = estado.formato.takeIf { estado.origen == OrigenTramite.FORMATO }
 
             // Con formato, NotariaX arma el PDF con los datos del paso 2 y lo deja como primer documento
-            val documentos = if (formato == null) {
+            val conFormato = if (formato == null) {
                 estado.documentos
             } else {
                 val generado = DocumentoFormato.armar(estado)?.let { contenido ->
-                    runCatching { archivos.generarDocumentoFormato(contenido) }.getOrNull()
+                    runCatching { archivos.generarDocumentoFormato(contenido.copy(firma = firma)) }.getOrNull()
                 }
                 if (generado == null) {
                     _uiState.update { it.copy(isLoading = false, errorMessage = "No se pudo generar el documento del formato. Intenta de nuevo.") }
                     return@launch
                 }
                 listOf(generado) + estado.documentos
+            }
+
+            // La firma queda solo dentro del trámite ficticio, como un documento más
+            val documentos = if (firma == null) conFormato else {
+                val png = runCatching { archivos.guardarFirma(firma) }.getOrNull()
+                if (png == null) {
+                    _uiState.update { it.copy(isLoading = false, errorMessage = "No se pudo guardar la firma. Intenta de nuevo.") }
+                    return@launch
+                }
+                conFormato + png
             }
 
             // Solo los campos del formato, sin espacios sobrantes ni campos opcionales vacíos
@@ -444,6 +460,38 @@ class NewProcedureViewModel(
             }
         }
     }
+
+    /**
+     * F4-T1: muestra cómo queda la firma sobre la última página. Con formato se genera el PDF real
+     * con la firma estampada; con documentos propios se usa la última página del primer PDF.
+     */
+    fun onVistaPreviaFirma(firma: FirmaDibujada) {
+        val estado = _uiState.value
+        _uiState.update { it.copy(vistaPreviaFirma = VistaPreviaFirma()) }
+        viewModelScope.launch {
+            val contenido = DocumentoFormato.armar(estado).takeIf { estado.origen == OrigenTramite.FORMATO }
+            val vista = if (contenido != null) {
+                val pdf = runCatching { archivos.generarVistaPreviaFormato(contenido.copy(firma = firma)) }.getOrNull()
+                VistaPreviaFirma(
+                    cargando = false,
+                    imagenPagina = pdf?.let { archivos.renderizarUltimaPagina(it) }?.absolutePath,
+                    firmaIncluida = pdf != null,
+                    nombreDocumento = contenido.nombreArchivo
+                )
+            } else {
+                val primerPdf = estado.documentos.firstOrNull { it.mimeType == "application/pdf" || it.nombre.endsWith(".pdf", true) }
+                VistaPreviaFirma(
+                    cargando = false,
+                    imagenPagina = primerPdf?.let { archivos.renderizarUltimaPagina(it) }?.absolutePath,
+                    nombreDocumento = primerPdf?.nombre
+                )
+            }
+            // Si el usuario la cerró mientras se generaba, no se vuelve a abrir
+            _uiState.update { if (it.vistaPreviaFirma == null) it else it.copy(vistaPreviaFirma = vista) }
+        }
+    }
+
+    fun onCerrarVistaPrevia() = _uiState.update { it.copy(vistaPreviaFirma = null) }
 
     private suspend fun crear(datos: DatosTramite, documentos: List<Documento>, mecanismoFirma: String) =
         repository.createProcedure(

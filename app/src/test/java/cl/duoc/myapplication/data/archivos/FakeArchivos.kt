@@ -1,6 +1,8 @@
 package cl.duoc.myapplication.data.archivos
 
 import cl.duoc.myapplication.domain.ContenidoDocumento
+import cl.duoc.myapplication.domain.FirmaDibujada
+import cl.duoc.myapplication.domain.FirmaManuscrita
 import cl.duoc.myapplication.model.Documento
 import java.io.File
 
@@ -40,4 +42,24 @@ class FakeArchivos(
         generados += contenido
         return Documento(uri = "file://generados/${contenido.nombreArchivo}", nombre = contenido.nombreArchivo, mimeType = "application/pdf", tamanoBytes = 2_000)
     }
+
+    /** Firmas guardadas como PNG (F4-T1). */
+    val firmasGuardadas = mutableListOf<FirmaDibujada>()
+
+    override suspend fun guardarFirma(firma: FirmaDibujada): Documento {
+        firmasGuardadas += firma
+        return Documento(uri = "file://firmas/firma.png", nombre = FirmaManuscrita.NOMBRE_ARCHIVO, mimeType = "image/png", tamanoBytes = 3_000)
+    }
+
+    val vistasPrevias = mutableListOf<ContenidoDocumento>()
+
+    override suspend fun generarVistaPreviaFormato(contenido: ContenidoDocumento): Documento {
+        vistasPrevias += contenido
+        return Documento(uri = "file://vista/${contenido.nombreArchivo}", nombre = contenido.nombreArchivo, mimeType = "application/pdf")
+    }
+
+    /** Lo que devuelve [renderizarUltimaPagina] (por defecto, un PNG ficticio si es PDF). */
+    var paginaRenderizada: (Documento) -> File? = { if (it.mimeType == "application/pdf") File("pagina.png") else null }
+
+    override suspend fun renderizarUltimaPagina(documento: Documento): File? = paginaRenderizada(documento)
 }

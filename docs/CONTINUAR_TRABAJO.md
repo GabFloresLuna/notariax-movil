@@ -169,6 +169,10 @@ Pruebas tras F5-T2: 233 (xano) y 256 (demo), 0 fallos; `assembleDebug` OK. Falta
 
 Pruebas tras F5-T3: 247 (xano) y 271 (demo), 0 fallos; `assembleDebug` OK. Falta probarlo en el teléfono.
 
+| F4-T1 | Firma simple mejorada: `domain/FirmaManuscrita` (`FirmaDibujada` en coordenadas relativas, `GrosorTrazo`, `ColorTinta`, validación: vacía o más corta que 0,6 altos del recuadro se rechaza con mensaje). Pantalla con papel claro, línea guía, grosor (fino/medio/grueso), tinta (negra/azul), deshacer trazo, limpiar, `SimulationBanner` y rotación bloqueada mientras se firma. Vista previa sobre la última página: con formato se genera el PDF real con la firma estampada (`generarVistaPreviaFormato` + `renderizarUltimaPagina`, en caché); con documentos propios se dibuja sobre la última página del primer PDF; sin PDF, en una hoja de firma. Al firmar: la firma se estampa sobre la línea del PDF del formato (`DibujoFirma`) y se adjunta al trámite como `Firma manuscrita.png` (solo dentro del trámite ficticio). |
+
+Pruebas tras F4-T1: 261 (xano) y 285 (demo), 0 fallos; `assembleDebug` OK. Falta probarlo en el teléfono.
+
 Fases 4 a 8 y el resto de la 3: pendientes, ver el plan.
 
 ### 3.1 F1-T3: lo que está en el disco del dueño, sin commit
@@ -198,7 +202,7 @@ Criterio de aceptación de F1-T3: el onboarding se ve una sola vez y tiene "Salt
 
 1. ~~F1-T3~~ y ~~F1-T4~~ hechas.
 2. ~~F1-T5~~ hecha. **Fase 1 completa.**
-2b. ~~Fase 2~~ completa (F2-T1 a F2-T5). Fase 3: ~~F3-T1~~ y ~~F3-T2~~ hechas. ~~F3-T3~~ a ~~F3-T7~~ hechas: **Fase 3 completa**. Se adelanta la Fase 5 simple: ~~F5-T1~~, ~~F5-T2~~ y ~~F5-T3~~ hechas (F5-T4, panel admin, opcional); siguiente: Fase 4 (F4-T1) y después Fase 4 (F4-T1), tras el push del usuario.
+2b. ~~Fase 2~~ completa (F2-T1 a F2-T5). Fase 3: ~~F3-T1~~ y ~~F3-T2~~ hechas. ~~F3-T3~~ a ~~F3-T7~~ hechas: **Fase 3 completa**. Se adelanta la Fase 5 simple: ~~F5-T1~~, ~~F5-T2~~ y ~~F5-T3~~ hechas (F5-T4, panel admin, opcional). Fase 4: ~~F4-T1~~ hecha; siguiente F4-T2 (firma avanzada simulada) y después Fase 4 (F4-T1), tras el push del usuario.
 3. (F1-T5 hecha; la transición compartida tarjeta → detalle pasó a F2-T5.)
 4. **Fase 2 — Ciclo de vida del trámite** (máquina de estados con BORRADOR, PENDIENTE_FIRMA, ENVIADO, EN_REVISION, OBSERVADO, APROBADO/FINALIZADO, RECHAZADO, CANCELADO; historial de cambios; cambios en Xano). Los colores de chip `atencion` (observado) y `dorado` (finalizado) ya existen en `ColoresDeEstado`. Extender `StatusChip` y los datos del flavor demo cuando se agreguen estados.
 5. Fases 3 a 8 según el plan. Al terminar la Fase 1 completa corresponde un aviso de push.

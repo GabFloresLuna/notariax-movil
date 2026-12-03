@@ -3,6 +3,12 @@ package cl.duoc.myapplication.data.archivos
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.pdf.PdfRenderer
+import android.os.ParcelFileDescriptor
+import cl.duoc.myapplication.domain.FirmaDibujada
+import cl.duoc.myapplication.domain.FirmaManuscrita
+import cl.duoc.myapplication.ui.theme.ColoresDocumento
 import android.net.Uri
 import android.provider.OpenableColumns
 import cl.duoc.myapplication.domain.ContenidoDocumento
@@ -114,6 +120,58 @@ class ArchivosAndroid(context: Context) : ArchivosRepository {
         }
     }
 
+    override suspend fun guardarFirma(firma: FirmaDibujada): Documento = withContext(Dispatchers.IO) {
+        val alto = ALTO_PNG_FIRMA
+        val ancho = (alto * firma.proporcion).toInt().coerceAtLeast(1)
+        val imagen = Bitmap.createBitmap(ancho, alto, Bitmap.Config.ARGB_8888)
+        val lienzo = Canvas(imagen)
+        lienzo.drawColor(ColoresDocumento.PAPEL)
+        DibujoFirma.dibujar(lienzo, firma, 0f, 0f, ancho.toFloat(), alto.toFloat())
+        val carpeta = File(appContext.filesDir, "documentos").apply { mkdirs() }
+        val destino = File(carpeta, "${System.currentTimeMillis()}_firma.png")
+        destino.outputStream().use { imagen.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        imagen.recycle()
+        Documento(
+            uri = Uri.fromFile(destino).toString(),
+            nombre = FirmaManuscrita.NOMBRE_ARCHIVO,
+            mimeType = "image/png",
+            tamanoBytes = destino.length()
+        )
+    }
+
+    override suspend fun generarVistaPreviaFormato(contenido: ContenidoDocumento): Documento = withContext(Dispatchers.IO) {
+        val carpeta = File(appContext.cacheDir, "vista_previa").apply { mkdirs() }
+        carpeta.listFiles()?.forEach { it.delete() } // solo se guarda la última vista previa
+        val destino = File(carpeta, "${System.currentTimeMillis()}_${contenido.nombreArchivo}")
+        GeneradorDocumentoFormato.generar(contenido, destino)
+        Documento(uri = Uri.fromFile(destino).toString(), nombre = contenido.nombreArchivo, mimeType = "application/pdf", tamanoBytes = destino.length())
+    }
+
+    override suspend fun renderizarUltimaPagina(documento: Documento): File? = withContext(Dispatchers.IO) {
+        val esPdf = documento.mimeType == "application/pdf" || documento.nombre.endsWith(".pdf", ignoreCase = true)
+        if (!esPdf) return@withContext null
+        runCatching {
+            val pdf = abrirLocal(documento)
+            ParcelFileDescriptor.open(pdf, ParcelFileDescriptor.MODE_READ_ONLY).use { descriptor ->
+                PdfRenderer(descriptor).use { renderer ->
+                    renderer.openPage(renderer.pageCount - 1).use { pagina ->
+                        val ancho = ANCHO_VISTA_PREVIA
+                        val alto = (ancho.toFloat() * pagina.height / pagina.width).toInt()
+                        val imagen = Bitmap.createBitmap(ancho, alto, Bitmap.Config.ARGB_8888)
+                        imagen.eraseColor(android.graphics.Color.WHITE)
+                        pagina.render(imagen, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                        val carpeta = File(appContext.cacheDir, "vista_previa_pagina").apply { mkdirs() }
+                        carpeta.listFiles()?.forEach { it.delete() }
+                        val destino = File(carpeta, "${System.currentTimeMillis()}.png")
+                        destino.outputStream().use { imagen.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                        imagen.recycle()
+                        destino
+                    }
+                }
+            }
+        }.getOrNull()
+    }
+
     override suspend fun generarDocumentoFormato(contenido: ContenidoDocumento): Documento = withContext(Dispatchers.IO) {
         val carpeta = File(appContext.filesDir, "documentos").apply { mkdirs() }
         val destino = File(carpeta, "${System.currentTimeMillis()}_${contenido.nombreArchivo}")
@@ -140,5 +198,7 @@ class ArchivosAndroid(context: Context) : ArchivosRepository {
 
     private companion object {
         const val CALIDAD_JPEG = 80
+        const val ALTO_PNG_FIRMA = 400
+        const val ANCHO_VISTA_PREVIA = 1080
     }
 }

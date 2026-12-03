@@ -280,7 +280,7 @@ Cada uno con 3–6 campos (`CampoFormato`) y su tipo de firma permitido.
 
 > Todo con `SimulationBanner` visible. Nada de certificados, tokens ni biometría real.
 
-- [ ] **F4-T1 · Firma simple mejorada.** Sobre la pantalla actual: grosor y color del trazo, botón deshacer trazo, limpiar, previsualizar la firma estampada sobre la última página del PDF, bloqueo de rotación mientras se firma. Guardar la firma como PNG **solo dentro del trámite ficticio**.
+- [x] **F4-T1 · Firma simple mejorada.** Sobre la pantalla actual: grosor y color del trazo, botón deshacer trazo, limpiar, previsualizar la firma estampada sobre la última página del PDF, bloqueo de rotación mientras se firma. Guardar la firma como PNG **solo dentro del trámite ficticio**.
   *Aceptación:* firma vacía o de un solo punto se rechaza con mensaje claro.
 
 - [ ] **F4-T2 · Firma avanzada simulada.** Mantener mecanismos actuales (e-token, certificado digital, adquirir FEA) con flujo creíble:

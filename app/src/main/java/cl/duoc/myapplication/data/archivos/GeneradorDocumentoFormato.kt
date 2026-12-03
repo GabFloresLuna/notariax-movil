@@ -90,6 +90,8 @@ internal object GeneradorDocumentoFormato {
             y += 50
             val ancho = 220f
             val inicio = (ANCHO - ancho) / 2
+            // F4-T1: la firma manuscrita queda estampada justo sobre la línea
+            contenido.firma?.let { DibujoFirma.dibujar(lienzo, it, inicio, y - 46f, ancho, 44f) }
             lienzo.drawLine(inicio, y, inicio + ancho, y, lineaFirma)
             y += 16
             centrar(contenido.firmante.ifBlank { "Firma del solicitante" }, texto)

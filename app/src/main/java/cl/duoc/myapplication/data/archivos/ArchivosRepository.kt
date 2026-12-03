@@ -1,6 +1,7 @@
 package cl.duoc.myapplication.data.archivos
 
 import cl.duoc.myapplication.domain.ContenidoDocumento
+import cl.duoc.myapplication.domain.FirmaDibujada
 import cl.duoc.myapplication.model.Documento
 import java.io.File
 
@@ -36,4 +37,13 @@ interface ArchivosRepository {
      * devuelve el documento listo para adjuntar al trámite.
      */
     suspend fun generarDocumentoFormato(contenido: ContenidoDocumento): Documento
+
+    /** F4-T1: guarda la firma manuscrita como PNG dentro de la app, lista para adjuntar al trámite ficticio. */
+    suspend fun guardarFirma(firma: FirmaDibujada): Documento
+
+    /** F4-T1: el PDF del formato con la firma estampada, solo para la vista previa (en caché, no se adjunta). */
+    suspend fun generarVistaPreviaFormato(contenido: ContenidoDocumento): Documento
+
+    /** F4-T1: imagen (PNG) de la última página de un PDF, o null si no es un PDF o no se puede leer. */
+    suspend fun renderizarUltimaPagina(documento: Documento): File?
 }

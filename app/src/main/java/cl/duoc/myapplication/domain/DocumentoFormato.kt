@@ -22,7 +22,9 @@ data class ContenidoDocumento(
     val firmante: String,
     val fechaGeneracion: String,
     /** Nombre con que queda el documento en el trámite (ej. "Poder simple.pdf"). */
-    val nombreArchivo: String
+    val nombreArchivo: String,
+    /** F4-T1: firma manuscrita que se estampa sobre la línea de firma (null = línea en blanco). */
+    val firma: FirmaDibujada? = null
 ) {
     val aviso: String get() = AVISO
 
