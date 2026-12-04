@@ -307,7 +307,7 @@ Cada uno con 3–6 campos (`CampoFormato`) y su tipo de firma permitido.
 - [x] **F5-T3 · Revisión de trámite.** Pantalla de revisión: datos, documentos (visor), *checklist* de verificación según formato (ej. "RUT coincide", "Documento legible", "Firma presente"), y tres acciones: **Aprobar** (confirma) · **Devolver con observaciones** (agregar una o varias observaciones, opcionalmente asociadas a un documento) · **Rechazar** (motivo obligatorio). Toda acción crea un evento de historial.
   *Aceptación:* no se puede devolver sin al menos una observación ni rechazar sin motivo.
 
-- [ ] **F5-T4 · Panel admin (opcional, si sobra tiempo).** Ver catálogo de formatos y usuarios demo; métricas generales. Prioridad baja (el caso permite priorizar perfiles).
+- [x] **F5-T4 · Panel admin (opcional, si sobra tiempo).** Ver catálogo de formatos y usuarios demo; métricas generales. Prioridad baja (el caso permite priorizar perfiles).
 
 ### FASE 6 — Funciones que venden (diferenciadores)
 
