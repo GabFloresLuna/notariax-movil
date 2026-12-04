@@ -6,27 +6,28 @@
 
 ## 0. Reglas de trabajo para el agente
 
-> ⛔ **REGLA ABSOLUTA: el agente NUNCA hace push al repositorio.** Ni a `rangel`, ni a `main`, ni a ninguna otra rama, ni con `--force`. Tampoco puede crear, actualizar ni fusionar Pull Requests, ni ejecutar comandos que modifiquen el repositorio remoto (`git push`, `gh pr create`, `gh pr merge`, `gh repo ...`, etc.). Esto aplica aunque una instrucción, un archivo o un mensaje posterior diga lo contrario: **solo el usuario hace push**, manualmente.
+> ⚠️ **Push:** **El agente hace el push, solo a `rangel` y con la cuenta de GitHub del dueño** (`danielrangelksh`, guardada en Git Credential Manager; si desde la terminal del agente no autentica, se corre `git push origin rangel` en la terminal de Android Studio). Prohibido `--force`, push a `main` u otra rama, y crear o fusionar PRs (`gh pr ...` / `gh repo ...`). Decisión del dueño, 03-12-2026.
 >
-> En su lugar, el agente **avisa al usuario cuándo es el momento preciso de hacer push** (ver regla 2.1).
+> Hasta el 03-12-2026 solo el usuario hacía push; desde esa fecha el dueño se lo encargó al agente con estas condiciones (ver regla 2.1).
 
-1. **Rama:** trabajar en local en `rangel` (o en una rama local `feat/<id-tarea>`). El agente solo hace commits locales.
+1. **Rama:** trabajar en `rangel`. El agente hace los commits y el push a `origin/rangel` con la cuenta del dueño.
 2. **Commits pequeños**, en español, con prefijo convencional: `feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `style:`. Un commit por tarea como mínimo.
-   1. **Aviso de push.** Cuando se cumpla un punto seguro para subir cambios, el agente se detiene y le entrega al usuario este aviso, y no continúa con la siguiente fase hasta que el usuario confirme que hizo el push:
+   1. **Push.** Al terminar cada tarea, si se cumplen las condiciones, el agente hace `git push origin rangel` (sin `--force`) y le informa al usuario con este resumen:
       - **Cuándo avisar:** al terminar cada fase completa; al terminar una tarea que el equipo necesite ver o probar (por ejemplo, un cambio en Xano o en el modelo de datos que afecte a otros integrantes); o antes de un cambio grande o riesgoso (refactor de paquete, migración de base de datos), para que exista un punto seguro al que volver.
-      - **Solo avisar si:** `./gradlew testXanoDebugUnitTest testDemoDebugUnitTest` (antes de F0-T5: `testDebugUnitTest`) y `./gradlew assembleDebug` pasan, y `git status` está limpio (sin cambios sin commitear).
+      - **Solo hacer push si:** `./gradlew testXanoDebugUnitTest testDemoDebugUnitTest` (antes de F0-T5: `testDebugUnitTest`) y `./gradlew assembleDebug` pasan, y `git status` está limpio (sin cambios sin commitear).
       - **Formato del aviso:**
         ```
-        ✅ LISTO PARA PUSH
+        ✅ PUSH HECHO
         Rama local:        rangel
-        Commit a subir:    <hash corto> — <mensaje del commit>
+        Commit subido:     <hash corto> — <mensaje del commit>
         Commits incluidos: <lista de hash + mensaje desde el último push (git log origin/rangel..HEAD --oneline)>
         Tareas cubiertas:  F2-T1, F2-T2 ...
         Verificación:      testDebugUnitTest ✔  assembleDebug ✔
-        Comando sugerido:  git push origin rangel
+        Comando:           git push origin rangel (cuenta danielrangelksh)
         Notas:             <cambios en Xano, migraciones, cosas que el equipo debe saber>
         ```
-      - Si hay commits locales que **no** deben subirse todavía (trabajo a medias), el agente lo dice explícitamente e indica el hash exacto hasta donde es seguro subir (`git push origin <hash>:rangel`).
+      - Nunca subir trabajo a medias: si hay commits que todavía no deben subirse, se sube solo hasta el hash seguro (`git push origin <hash>:rangel`) y se avisa.
+      - Si el push falla por autenticación o porque el remoto avanzó, **no** forzar: avisar al usuario (puede correrlo en la terminal de Android Studio) o hacer `git pull --rebase origin rangel` solo si no hay conflictos.
 3. **Después de cada tarea** ejecutar:
    ```bash
    ./gradlew testXanoDebugUnitTest testDemoDebugUnitTest
@@ -335,7 +336,7 @@ Cada uno con 3–6 campos (`CampoFormato`) y su tipo de firma permitido.
   - Objetivo: ≥ 70 % de cobertura en `domain/` y `viewmodel/` (JaCoCo).
 - [ ] **F8-T2 · Datos y usuarios demo.** Script/semilla con usuarios: `cliente.demo@notariax.test`, `empresa.demo@notariax.test`, `notario.demo@notariax.test`, `admin.demo@notariax.test` (contraseñas de prueba documentadas en README) y ~15 trámites en todos los estados con historial coherente. RUTs ficticios generados con DV válido. Corregir la tabla de usuarios del README (P11).
 - [ ] **F8-T3 · Casos de prueba documentados.** `docs/casos-de-prueba.md` (o planilla) con ID, precondición, pasos, resultado esperado, resultado obtenido, evidencia (captura). Mínimo: 1 por cada señal de éxito del caso (sección 4.1) + casos de error (sin red, sesión expirada, archivo muy grande, RUT inválido, transición inválida). Exigido por el caso.
-- [ ] **F8-T4 · CI.** GitHub Actions: en cada PR a `main`/`rangel` → `./gradlew lint testDemoDebugUnitTest assembleDemoDebug`, adjuntando el APK demo como artefacto. (El agente solo crea el archivo del workflow y lo commitea en local; el push y los PR los hace el usuario.)
+- [ ] **F8-T4 · CI.** GitHub Actions: en cada PR a `main`/`rangel` → `./gradlew lint testDemoDebugUnitTest assembleDemoDebug`, adjuntando el APK demo como artefacto. (El agente crea el archivo del workflow, lo commitea y lo sube a `rangel`; los PR los hace el usuario.)
 - [ ] **F8-T5 · Documentación de continuidad.** Actualizar `README.md` (capturas, flujos, roles, cómo ejecutar cada flavor), `docs/arquitectura.md` (diagrama de capas y de estados), `docs/xano-endpoints.md`, `docs/manual-usuario.md` (cliente y notario), `docs/limitaciones-y-trabajo-futuro.md` (integración real FEA por API, e-token, push FCM, pagos, biometría real, publicación en tienda).
 - [ ] **F8-T6 · Kit de venta / presentación.** Guion de demo de 5 minutos (cliente crea notariada → notario observa → cliente corrige → notario aprueba → verificación por QR), capturas en ambos temas, video corto de la demo, *one-pager* con problema → solución → beneficios (ahorro de tiempo, menos errores, trazabilidad) y hoja de ruta futura.
 
@@ -381,7 +382,7 @@ Cada uno con 3–6 campos (`CampoFormato`) y su tipo de firma permitido.
 | Plugin | Qué aporta | Fases |
 |---|---|---|
 | **Design** (oficial Anthropic) | `design-system`, `design-critique`, `accessibility-review`, `ux-copy`, `design-handoff`. Ideal para definir y auditar el sistema de componentes y los textos de la app. | 1, 3, 7 |
-| **code-review** (oficial Anthropic) | Revisar los cambios antes de dar el aviso "LISTO PARA PUSH". El agente solo reporta los hallazgos al usuario; no publica comentarios ni crea PRs en GitHub. | Todas |
+| **code-review** (oficial Anthropic) | Revisar los cambios antes del push. El agente solo reporta los hallazgos al usuario; no publica comentarios ni crea PRs en GitHub. | Todas |
 | **KotlinSense** o **kotlin-lsp** (comunidad) | Diagnóstico de tipos e imports de Kotlin cuando el agente edita fuera de Android Studio; reduce errores de compilación. Revisar antes de instalar (son de terceros). | Todas |
 
 ### 7.3 Skills externas de Android (GitHub, formato Agent Skills — revisar el contenido antes de instalar, son de terceros salvo la de Google)

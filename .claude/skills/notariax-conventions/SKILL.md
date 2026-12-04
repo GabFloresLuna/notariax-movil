@@ -48,8 +48,8 @@ App Android (Kotlin + Jetpack Compose + Material 3, MVVM) que es un **MVP acadé
 - Textos de UI, comentarios y mensajes de commit **en español**.
 - Commits pequeños con prefijo: `feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `style:`, y el ID de tarea del plan (ej. `feat(F2-T5): pantalla de detalle del trámite`).
 - **Autoría:** todos los commits van con autor y committer `danielrangelksh <da.rangel@duocuc.cl>`. Nunca poner a Claude como autor ni coautor: sin `Co-Authored-By`, `Claude-Session` ni líneas de atribución en mensajes de commit ni de PR.
-- Trabajar en local en la rama `rangel` o en `feat/<id-tarea>`. Solo commits locales.
-- ⛔ **NUNCA hacer push** a ninguna rama, ni crear/fusionar PRs, ni ejecutar comandos que modifiquen el remoto (`git push`, `gh pr ...`). Solo el usuario hace push. Cuando haya un punto seguro (fase terminada, cambio que el equipo necesita, o antes de un cambio riesgoso) y los tests y el build pasen, detenerse y entregar el aviso **"✅ LISTO PARA PUSH"** con rama, hash y mensaje del commit, commits incluidos (`git log origin/rangel..HEAD --oneline`), tareas cubiertas y comando sugerido, según el formato de la regla 2.1 de `docs/PLAN_MEJORA_NOTARIAX.md`. No seguir con la siguiente fase hasta que el usuario confirme el push.
+- Trabajar en la rama `rangel`.
+- **El agente hace el push, solo a `rangel` y con la cuenta de GitHub del dueño** (`danielrangelksh`, guardada en Git Credential Manager; si desde la terminal del agente no autentica, se corre `git push origin rangel` en la terminal de Android Studio). Prohibido `--force`, push a `main` u otra rama, y crear o fusionar PRs (`gh pr ...` / `gh repo ...`). Decisión del dueño, 03-12-2026. Al terminar cada tarea, con tests y build en verde, `git status` limpio y autoría verificada, hacer `git push origin rangel` e informar con el resumen "✅ PUSH HECHO" (regla 2.1 de `docs/PLAN_MEJORA_NOTARIAX.md`).
 
 ## 5. Verificación obligatoria tras cada cambio
 
