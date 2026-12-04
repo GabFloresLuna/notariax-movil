@@ -6,6 +6,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import cl.duoc.myapplication.NotariaXApp
 import cl.duoc.myapplication.viewmodel.AdvancedSignatureViewModel
+import cl.duoc.myapplication.viewmodel.CandadoAppViewModel
 import cl.duoc.myapplication.viewmodel.PanelAdminViewModel
 import cl.duoc.myapplication.viewmodel.VerificadorViewModel
 import cl.duoc.myapplication.viewmodel.CorreccionTramiteViewModel
@@ -53,6 +54,7 @@ object AppViewModelProvider {
         initializer { AdvancedSignatureViewModel(contenedor().proveedorFirma) }
         initializer { PanelAdminViewModel(contenedor().adminRepository, contenedor().procedureRepository) }
         initializer { VerificadorViewModel(contenedor().procedureRepository) }
+        initializer { CandadoAppViewModel(contenedor().preferenciasApp, contenedor().sessionManager) }
     }
 }
 
