@@ -1,7 +1,7 @@
 # Guía para continuar el trabajo (para otro agente)
 
 > Lee este archivo completo antes de tocar nada. Resume las reglas del dueño del proyecto, lo que ya se hizo y desde dónde seguir.
-> Última actualización: 02-12-2026, al cerrar la Fase 2.
+> Última actualización: 03-12-2026, al cerrar la sesión con F6-T2 (notificaciones) programada y probada por pruebas unitarias; falta la prueba en el teléfono (ver 3.1).
 
 ---
 
@@ -43,14 +43,19 @@ Al terminar **cada tarea**, si las pruebas de los dos flavors y `assembleDebug` 
 - **Dependencias nuevas solo vía `gradle/libs.versions.toml`.**
 - **Ante una decisión marcada ❓ en el plan: detenerse y preguntar al dueño.**
 - Un commit por tarea como mínimo, con prefijo `feat:`/`fix:`/`refactor:`/`test:`/`docs:`/`style:` y el ID de la tarea (ej. `feat(F1-T3): ...`).
-- Una tarea se marca `[x]` en el plan **solo después de que el dueño confirme** que compila y pasa las pruebas.
+- Una tarea se marca `[x]` en el plan cuando pasan las pruebas de los dos flavors y `assembleDebug`, y se probó en el teléfono cuando corresponde.
 
 ### 0.4 Cómo quiere trabajar el dueño
 
-- Sigue **el orden del plan, tal cual**, pero **rápido**: agrupa varias tareas por cada compilación.
+- Sigue **el orden del plan, tal cual**, y quiere avance rápido ("sigue nomás").
 - **Respuestas precisas** (cortas, sin relleno). En español.
-- No quiere instalar la app en el celular todavía; solo cuando él lo pida. El primer momento útil para probarla a mano es el flavor `demo` con el tema nuevo.
-- Las compilaciones y pruebas las corre **el dueño en Android Studio / PowerShell**. El agente no puede compilar.
+- **El agente compila, corre las pruebas y hace push** desde su terminal en el Windows del dueño.
+- **Pruebas en el teléfono del dueño** (Xiaomi, ADB `QSM7LRNNQKNVE6LJ`, flavor demo, paquete `cl.duoc.myapplication.demo`):
+  - Nunca abrir el selector de archivos del sistema ni la cámara (son los archivos personales del dueño). No tocar "Escanear código QR".
+  - No apretar "atrás" de forma que salga de la app; para volver a abrirla: `adb shell am start -n cl.duoc.myapplication.demo/cl.duoc.myapplication.MainActivity`.
+  - Si el teléfono está bloqueado (`mDreamingLockscreen=true`), **pedirle al dueño que lo desbloquee**; no desbloquearlo uno mismo.
+  - Dar el permiso de notificaciones a la propia app sí está permitido.
+- Al final del plan: **README.md completo** ("todo, absolutamente todo"): usuarios demo y roles, flavors, endpoints, PIN 1234, etc.
 
 ---
 
@@ -194,9 +199,28 @@ Pruebas tras F6-T1: 328 (xano) y 358 (demo), 0 fallos; `assembleDebug` OK.
 
 **Prompt para Xano** con lo pendiente de F4-T4 y F5-T4: `docs/PROMPT_XANO_PENDIENTES.md`.
 
-Fases 4 a 8 y el resto de la 3: pendientes, ver el plan.
+| F6-T2 | Notificaciones locales del estado (sin servidor de push). `domain/AvisosTramites` compara la "foto" anterior de estados con la actual y avisa solo los cambios que hace el notario (EN_REVISION, OBSERVADO, APROBADO, FINALIZADO con su código, RECHAZADO); la primera revisión y los trámites nuevos no avisan. `data/avisos/`: `EstadosConocidos` (DataStore "estados_tramites", una foto por correo), `RevisorDeTramites` (solo cliente con sesión y avisos activados; sin conexión no pierde la foto; `mensaje()` para el perfil), `NotificacionesTramites` (canal "Estado de trámites", ícono `ic_notificacion`, deep link `notariax://tramite/{id}` → `DetalleTramite`), `RevisarTramitesWorker` + `ProgramadorRevisiones` (WorkManager 2.11.0: cada 15 min y una revisión al iniciar sesión). `AppContainer.revisorDeTramites` en los dos flavors. `SessionManager.correoActual()`. Permiso `POST_NOTIFICATIONS` pedido **en contexto**: al activar el interruptor del perfil y con la tarjeta "Activar avisos" del comprobante (nunca al abrir la app). Perfil: "Buscar novedades ahora" (útil en la demo). No requiere cambios en Xano. |
 
-### 3.1 F1-T3: lo que está en el disco del dueño, sin commit
+Pruebas tras F6-T2: 339 (xano) y 369 (demo), 0 fallos.
+
+Fases 6 (resto), 7 y 8: pendientes, ver el plan.
+
+### 3.1 Dónde quedamos hoy (03-12-2026) y cómo retomar, paso a paso
+
+1. **Commit de F6-T2.** Si `git status` todavía muestra los archivos de F6-T2 sin commit (`data/avisos/`, `domain/AvisosTramites.kt`, `ic_notificacion.xml`, perfil, comprobante, `MainActivity`, navegación, WorkManager en `libs.versions.toml`): correr los dos comandos de verificación y commitear `feat(F6-T2): avisos locales cuando cambia el estado del trámite` (justificar WorkManager: revisión periódica que sobrevive al cierre de la app). Si ya está commiteado, seguir.
+2. **Probar F6-T2 en el teléfono (demo).** Instalar `app/build/outputs/apk/demo/debug/app-demo-debug.apk`.
+   1. Entrar como `cliente.demo@notariax.test` / `demo1234` → Perfil → con el interruptor "Notificaciones" activo, dar el permiso → "Buscar novedades ahora" (debe decir "desde ahora te avisaremos…").
+   2. Cerrar sesión → entrar como `notario.demo@notariax.test` → tomar un trámite ENVIADO del cliente y devolverlo con una observación.
+   3. Cerrar sesión → cliente → Perfil → "Buscar novedades ahora" → debe aparecer la notificación "Trámite observado"; al tocarla se abre el detalle de ese trámite.
+   4. Comprobar también la tarjeta "Activar avisos" del comprobante (solo aparece si falta el permiso).
+3. **Marcar F6-T2 `[x]`** en el plan (commit aparte `docs(F6-T2): …`), actualizar `docs/RESUMEN_DEL_TRABAJO.md` y agregar en `docs/xano-endpoints.md` la nota "F6-T2: no requiere cambios en Xano". Verificar autoría y hacer push (sección 0.1).
+4. **Prueba pendiente de F6-T1 en el teléfono** (cuando el dueño lo desbloquee): desde el login, sin sesión, "Verificar un documento" → `NX-4K7Q2M` (válido), `NX-8H3T6W` (no finalizado) y un código inexistente (ej. `NX-AAAAAA`). **No** tocar "Escanear código QR".
+5. **F6-T3 · Biometría:** decisión del dueño (03-12-2026): **solo un botón "Simular huella"**, sin `BiometricPrompt` real. Usar la preferencia existente `desbloqueoBiometrico`; con `SimulationBanner`. Anotar la decisión en el plan.
+6. Luego, en orden: **F6-T4** (multi-firmante), **F6-T5** (descarga/compartir con código y QR), **F6-T6** (checkout simulado), Fases 7 y 8.
+7. **Xano:** cuando el dueño avise que aplicó `docs/PROMPT_XANO_PENDIENTES.md`, verificar por API: `admin/tramites` y `admin/usuarios` (403 para no admin), código NX válido al enviar y conservado al aprobar.
+8. **Al final:** README.md completo.
+
+### 3.2 (Histórico) F1-T3, ya commiteada
 
 Cambios sin commitear (el agente los escribió; **no se han compilado**):
 
@@ -210,12 +234,6 @@ Cambios sin commitear (el agente los escribió; **no se han compilado**):
 - `MainActivity` usa `installSplashScreen()`; `appNavigation(inicio)` parte en `Onboarding` o `MainMenu`; la ruta `Splash` pasó a `Onboarding` en `Rutas.kt`.
 - Pruebas: `OnboardingViewModelTest` y `FakePreferenciasApp`.
 
-**Siguiente paso inmediato:**
-1. Que el dueño corra los dos comandos de verificación. Si falla algo, corregir.
-2. Preparar el índice con el script, revisar `git diff --cached --stat` y commitear: `feat(F1-T3): splash oficial y onboarding de 3 páginas` (autoría del dueño, sin atribuciones).
-3. Marcar F1-T3 como `[x]` en el plan **solo tras la confirmación del dueño**, en un commit aparte `docs(F1-T3): ...`.
-
-Criterio de aceptación de F1-T3: el onboarding se ve una sola vez y tiene "Saltar".
 
 ---
 
@@ -223,7 +241,7 @@ Criterio de aceptación de F1-T3: el onboarding se ve una sola vez y tiene "Salt
 
 1. ~~F1-T3~~ y ~~F1-T4~~ hechas.
 2. ~~F1-T5~~ hecha. **Fase 1 completa.**
-2b. ~~Fase 2~~ completa (F2-T1 a F2-T5). Fase 3: ~~F3-T1~~ y ~~F3-T2~~ hechas. ~~F3-T3~~ a ~~F3-T7~~ hechas: **Fase 3 completa**. Se adelanta la Fase 5 simple: ~~F5-T1~~, ~~F5-T2~~ y ~~F5-T3~~ hechas (F5-T4, panel admin, opcional). ~~Fase 4~~ completa (F4-T1 a F4-T4). Pendiente en Xano: el cambio sugerido de F4-T4 (código válido al firmar y conservarlo al aprobar). ~~F5-T4~~ (panel admin) hecha; en Xano faltan `admin/tramites` y `admin/usuarios` (prompt en `docs/PROMPT_XANO_PENDIENTES.md`). Fase 6: ~~F6-T1~~ hecha; sigue F6-T2 (notificaciones); F6-T3 tiene ❓ (biometría, confirmar con el docente). Al final: README completo.
+2b. ~~Fase 2~~ completa (F2-T1 a F2-T5). Fase 3: ~~F3-T1~~ y ~~F3-T2~~ hechas. ~~F3-T3~~ a ~~F3-T7~~ hechas: **Fase 3 completa**. Se adelanta la Fase 5 simple: ~~F5-T1~~, ~~F5-T2~~ y ~~F5-T3~~ hechas (F5-T4, panel admin, opcional). ~~Fase 4~~ completa (F4-T1 a F4-T4). Pendiente en Xano: el cambio sugerido de F4-T4 (código válido al firmar y conservarlo al aprobar). ~~F5-T4~~ (panel admin) hecha; en Xano faltan `admin/tramites` y `admin/usuarios` (prompt en `docs/PROMPT_XANO_PENDIENTES.md`). Fase 6: ~~F6-T1~~ hecha; F6-T2 (notificaciones) programada, falta probarla en el teléfono y marcarla (ver 3.1); F6-T3 decidida: solo botón "Simular huella". Al final: README completo.
 3. (F1-T5 hecha; la transición compartida tarjeta → detalle pasó a F2-T5.)
 4. **Fase 2 — Ciclo de vida del trámite** (máquina de estados con BORRADOR, PENDIENTE_FIRMA, ENVIADO, EN_REVISION, OBSERVADO, APROBADO/FINALIZADO, RECHAZADO, CANCELADO; historial de cambios; cambios en Xano). Los colores de chip `atencion` (observado) y `dorado` (finalizado) ya existen en `ColoresDeEstado`. Extender `StatusChip` y los datos del flavor demo cuando se agreguen estados.
 5. Fases 3 a 8 según el plan. Al terminar la Fase 1 completa corresponde un aviso de push.
@@ -231,7 +249,7 @@ Criterio de aceptación de F1-T3: el onboarding se ve una sola vez y tiene "Salt
 ### Decisiones ❓ pendientes del dueño (no asumir)
 1. ~~Nombre visible~~ → **NotariaX** (decidido 02-12-2026).
 2. ~~Cambio de paquete~~ → **no por ahora**; se mantiene `cl.duoc.myapplication` (decidido 02-12-2026).
-3. `BiometricPrompt` real o solo simulación (F6-T3).
+3. ~~`BiometricPrompt` real o solo simulación (F6-T3)~~ → **solo un botón "Simular huella"** (decidido 03-12-2026).
 4. ~~Límites de archivos~~ → **5 MB por archivo, 3 por trámite** (decidido 02-12-2026).
 5. ~~¿Qué revisa el notario?~~ → **los tres tipos de firma** (decidido 02-12-2026).
 7. ~~Xano en Fase 2~~ → **documentar la receta y que la app ya use los endpoints**, con respaldo si responden 404 (decidido 02-12-2026). El equipo debe crearlos en Xano.
@@ -277,6 +295,7 @@ app/src/main/java/cl/duoc/myapplication/
   data/remote/   ApiService, ApiClient, AuthInterceptor, NetworkConfig
   data/session/  SessionManager, RoomSessionManager
   data/preferences/  PreferenciasApp, DataStorePreferenciasApp
+  data/avisos/   notificaciones de estado (F6-T2): RevisorDeTramites, EstadosConocidos, NotificacionesTramites, RevisarTramitesWorker
   ui/format/     Fechas.kt (formato de fecha y hora en zona de Chile)
   data/repository/   Auth y Procedure (interfaz + implementación), mapeos, errores
   model/         modelos de dominio, respuestas de la API y estados de pantalla
@@ -296,7 +315,7 @@ docs/            plan, endpoints de Xano, esta guía y el resumen para personas
 ## 7. Lista de verificación antes de dar por terminada una tarea
 
 1. Código escrito y pruebas nuevas para la lógica (ViewModels, repositorios, validaciones).
-2. El dueño corre los dos comandos de verificación y confirma.
+2. El agente corre los dos comandos de verificación (0 fallos) y, si la tarea tiene pantalla, la prueba en el teléfono (sección 0.4).
 3. Commit de la tarea con autoría del dueño y sin atribuciones.
 4. Casilla `[x]` en `docs/PLAN_MEJORA_NOTARIAX.md` en un commit aparte.
 5. Push a `rangel` con la cuenta del dueño tras verificar autoría (sección 0.1) y resumen "✅ PUSH HECHO".
