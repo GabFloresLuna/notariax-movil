@@ -3,6 +3,42 @@
 Base: `https://x8ki-letl-twmt.n7.xano.io/api:notariax/` (workspace nuevo desde el 03-12-2026; el anterior `api:m4gqBliW` está en otra cuenta y ya no se usa). Plan gratuito: **10 peticiones cada 20 s**.
 Todos los endpoints con 🔒 llevan `Authorization: Bearer <authToken>` y activan **Authentication → tabla `user`** en el endpoint.
 
+## Índice: endpoints que usa la app (F8-T5, 04-12-2026)
+
+Lista completa según `app/src/main/java/cl/duoc/myapplication/data/remote/ApiService.kt`. El detalle de cada uno (tablas, *function stack*, pruebas) está en las secciones de abajo, ordenadas por tarea. «Pendiente en Xano» indica que la app ya lo usa pero, en la última revisión registrada en este documento, el endpoint aún no estaba creado en el servidor: si falta, la app muestra un mensaje de error comprensible en vez de cerrarse.
+
+| Método | Ruta | 🔒 | Para qué | Tarea |
+|---|---|---|---|---|
+| POST | `auth/login` | | Iniciar sesión; devuelve `authToken` | Base |
+| POST | `auth/signup` | | Crear usuario | Base |
+| POST | `auth/recover` | | Recuperar contraseña | Base |
+| GET | `auth/me` | 🔒 | Datos, rol y tipo de cuenta del usuario | Base, F5-T1, F3-T7 |
+| GET | `procedure` | 🔒 | Trámites del usuario | Base |
+| GET | `procedure/{id}` | 🔒 | Detalle de un trámite | Base |
+| POST | `procedure` | 🔒 | Crear trámite (o borrador) | Base, F3-T5 |
+| PATCH | `procedure/{id}` | 🔒 | Actualizar borrador o datos corregidos | F3-T5, F3-T6 |
+| DELETE | `procedure/{id}` | 🔒 | Eliminar borrador | F3-T5 |
+| GET | `documento?procedure_id=` | 🔒 | Documentos de un trámite | Base |
+| POST | `documento` | 🔒 | Registrar documento | Base |
+| DELETE | `documento/{id}` | 🔒 | Quitar documento | F3-T5 |
+| POST | `archivo` | 🔒 | Subir archivo (base64, opción A) | F2-T3 |
+| GET | `archivo/{id}` | 🔒 | Descargar archivo | F2-T3 |
+| GET | `procedure/{id}/eventos` | 🔒 | Historial de cambios de estado | F2-T2 |
+| GET | `procedure/{id}/observaciones` | 🔒 | Observaciones del notario | F2-T2 |
+| POST | `procedure/{id}/cancelar` | 🔒 | Cliente cancela | F2-T2 |
+| POST | `procedure/{id}/reenviar` | 🔒 | Cliente reenvía corregido | F2-T2, F3-T6 |
+| GET | `notario/bandeja` | 🔒 | Bandeja del notario | F5-T2 |
+| POST | `procedure/{id}/tomar` | 🔒 | Notario toma el trámite | F2-T2, F5-T3 |
+| POST | `procedure/{id}/aprobar` | 🔒 | Notario aprueba (genera código NX) | F2-T2, F4-T4 |
+| POST | `procedure/{id}/observar` | 🔒 | Notario devuelve con observaciones | F2-T2, F5-T3 |
+| POST | `procedure/{id}/rechazar` | 🔒 | Notario rechaza con motivo | F2-T2 |
+| GET | `verificar/{codigo}` | | Verificador público por código NX | F6-T1 |
+| GET | `formatos` | 🔒 | Catálogo de formatos | F3-T5 |
+| GET | `admin/tramites` | 🔒 | Panel admin: todos los trámites (pendiente en Xano) | F5-T4 |
+| GET | `admin/usuarios` | 🔒 | Panel admin: usuarios (pendiente en Xano) | F5-T4 |
+
+La URL base se configura por flavor (ver [`conectar-otro-servidor.md`](conectar-otro-servidor.md)). La versión demo no llama a ninguno de estos endpoints.
+
 ## Tablas (Database → Add Table)
 
 **procedure** (además de `id` y `created_at`, que Xano crea solo):
