@@ -2,7 +2,11 @@ package cl.duoc.myapplication.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import cl.duoc.myapplication.data.archivos.ArchivosRepository
 import cl.duoc.myapplication.data.repository.ProcedureRepository
+import cl.duoc.myapplication.domain.Comprobante
+import cl.duoc.myapplication.domain.DocumentoFinal
+import java.io.File
 import cl.duoc.myapplication.data.repository.SinConexionException
 import cl.duoc.myapplication.data.session.SessionManager
 import cl.duoc.myapplication.domain.ProcedureStateMachine
@@ -29,7 +33,8 @@ data class DetalleTramiteUiState(
     val errorMessage: String? = null,       // No se pudo cargar el trámite (pantalla de error)
     val aviso: String? = null,              // Se ve, pero con algo que avisar (ej: sin conexión)
     val avisoHistorial: String? = null,     // El historial u observaciones no se pudieron cargar
-    val accionEnCurso: Boolean = false
+    val accionEnCurso: Boolean = false,
+    val preparandoDocumento: Boolean = false // F6-T5: generando el PDF con el código y el QR
 ) {
     private val estado: ProcedureStatus? get() = tramite?.estado
 
@@ -53,6 +58,10 @@ data class DetalleTramiteUiState(
         get() = estado == ProcedureStatus.PENDIENTE_FIRMA && rol == Rol.CLIENTE &&
             tramite?.mecanismoFirma?.isNotBlank() == true && tramite.firmantes.any { !it.firmo }
 
+    /** F6-T5: el documento finalizado (con código y QR en el pie) se puede descargar y compartir. */
+    val puedeDescargarDocumento: Boolean
+        get() = tramite?.let { DocumentoFinal.disponible(it) } ?: false
+
     val puedeCompartirCodigo: Boolean
         get() = !tramite?.codigoVerificacion.isNullOrBlank()
 
@@ -66,11 +75,18 @@ data class DetalleTramiteUiState(
 
 sealed interface DetalleEvento {
     data class Mensaje(val texto: String) : DetalleEvento
+
+    /** F6-T5: abrir el selector "Guardar como" con este nombre sugerido. */
+    data class ElegirDondeGuardar(val nombreArchivo: String) : DetalleEvento
+
+    /** F6-T5: abrir el menú de compartir con este archivo (ruta en la caché) y un texto. */
+    data class CompartirArchivo(val ruta: String, val texto: String) : DetalleEvento
 }
 
 class DetalleTramiteViewModel(
     private val repository: ProcedureRepository,
-    private val sessionManager: SessionManager
+    private val sessionManager: SessionManager,
+    private val archivos: ArchivosRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(DetalleTramiteUiState())
@@ -80,6 +96,9 @@ class DetalleTramiteViewModel(
     val eventos = _eventos.receiveAsFlow()
 
     private var idCargado: String? = null
+
+    // F6-T5: último documento sellado, esperando que el usuario elija dónde guardarlo
+    private var documentoListo: File? = null
 
     /** Carga el trámite, su historial y sus observaciones (en paralelo). Solo la primera vez por id. */
     fun cargar(id: String) {
@@ -142,6 +161,53 @@ class DetalleTramiteViewModel(
     fun onTramiteCorregido() {
         viewModelScope.launch { _eventos.send(DetalleEvento.Mensaje("Trámite corregido y reenviado al notario")) }
         recargar()
+    }
+
+    // --- F6-T5: documento finalizado ---
+
+    /** Genera el PDF sellado y pide al usuario dónde guardarlo. */
+    fun descargarDocumento() = prepararDocumento { archivo, _ ->
+        documentoListo = archivo
+        _eventos.send(DetalleEvento.ElegirDondeGuardar(archivo.name))
+    }
+
+    /** El usuario eligió dónde guardar (null = canceló el selector). */
+    fun guardarDocumentoEn(destinoUri: String?) {
+        val archivo = documentoListo ?: return
+        if (destinoUri == null) return
+        viewModelScope.launch {
+            val resultado = runCatching { archivos.copiarA(archivo, destinoUri) }
+            _eventos.send(
+                DetalleEvento.Mensaje(if (resultado.isSuccess) "Documento guardado en tu teléfono" else "No se pudo guardar el documento. Intenta de nuevo.")
+            )
+        }
+    }
+
+    /** Genera el PDF sellado y abre el menú de compartir del teléfono. */
+    fun compartirDocumento() = prepararDocumento { archivo, codigo ->
+        _eventos.send(DetalleEvento.CompartirArchivo(archivo.path, DocumentoFinal.textoCompartir(codigo)))
+    }
+
+    private fun prepararDocumento(listo: suspend (File, String) -> Unit) {
+        val tramite = _uiState.value.tramite ?: return
+        if (_uiState.value.preparandoDocumento) return
+        val documento = DocumentoFinal.principal(tramite)
+        val codigo = Comprobante.codigoDe(tramite)
+        if (!DocumentoFinal.disponible(tramite) || documento == null || codigo == null) {
+            viewModelScope.launch { _eventos.send(DetalleEvento.Mensaje("El documento estará disponible cuando el trámite finalice")) }
+            return
+        }
+        _uiState.update { it.copy(preparandoDocumento = true) }
+        viewModelScope.launch {
+            val archivo = runCatching {
+                archivos.generarDocumentoSellado(
+                    documento, codigo, DocumentoFinal.lineasPie(tramite, codigo), DocumentoFinal.nombreArchivo(codigo, documento.nombre)
+                )
+            }
+            _uiState.update { it.copy(preparandoDocumento = false) }
+            archivo.onSuccess { listo(it, codigo) }
+                .onFailure { _eventos.send(DetalleEvento.Mensaje("No se pudo preparar el documento. Revisa tu conexión e intenta de nuevo.")) }
+        }
     }
 
     // Acción que cambia el estado: al terminar se recarga para traer el nuevo evento del historial

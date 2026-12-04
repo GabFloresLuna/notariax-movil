@@ -1,5 +1,11 @@
 package cl.duoc.myapplication.ui.screen
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import android.content.Context
+import androidx.core.content.FileProvider
+import java.io.File
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
@@ -106,6 +112,11 @@ fun DetalleTramiteScreen(
     val snackbar = remember { SnackbarHostState() }
     val vibracion = LocalHapticFeedback.current
     var confirmarCancelacion by rememberSaveable { mutableStateOf(false) }
+    val contexto = LocalContext.current
+    // F6-T5: "Guardar como" del sistema; no necesita permisos de almacenamiento
+    val guardarComo = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
+        viewModel.guardarDocumentoEn(uri?.toString())
+    }
 
     LaunchedEffect(Unit) {
         viewModel.eventos.collect { evento ->
@@ -114,6 +125,8 @@ fun DetalleTramiteScreen(
                     vibracion.performHapticFeedback(HapticFeedbackType.Confirm)
                     snackbar.showSnackbar(evento.texto)
                 }
+                is DetalleEvento.ElegirDondeGuardar -> guardarComo.launch(evento.nombreArchivo)
+                is DetalleEvento.CompartirArchivo -> compartirArchivo(contexto, File(evento.ruta), evento.texto)
             }
         }
     }
@@ -150,7 +163,9 @@ fun DetalleTramiteScreen(
                     onCancelar = { confirmarCancelacion = true },
                     onCorregir = { onCorregir(tramite.id) },
                     onContinuarBorrador = { onContinuarBorrador(tramite.id) },
-                    onSimularFirma = viewModel::simularFirma
+                    onSimularFirma = viewModel::simularFirma,
+                    onDescargarDocumento = viewModel::descargarDocumento,
+                    onCompartirDocumento = viewModel::compartirDocumento
                 )
             }
         }
@@ -208,7 +223,9 @@ private fun ContenidoDetalle(
     onCancelar: () -> Unit,
     onCorregir: () -> Unit,
     onContinuarBorrador: () -> Unit,
-    onSimularFirma: (String) -> Unit = {}
+    onSimularFirma: (String) -> Unit = {},
+    onDescargarDocumento: () -> Unit = {},
+    onCompartirDocumento: () -> Unit = {}
 ) {
     val contexto = LocalContext.current
     Column(
@@ -311,6 +328,9 @@ private fun ContenidoDetalle(
                 icon = Icons.AutoMirrored.Filled.Send
             )
         }
+        if (estado.puedeDescargarDocumento) {
+            DocumentoFinalizado(estado.preparandoDocumento, onDescargarDocumento, onCompartirDocumento)
+        }
         if (estado.puedeCompartirCodigo) {
             NxSecondaryButton(
                 text = "Compartir código ${tramite.codigoVerificacion}",
@@ -326,6 +346,34 @@ private fun ContenidoDetalle(
             NxSecondaryButton(text = "Cancelar trámite", onClick = onCancelar, enabled = !estado.accionEnCurso)
         }
     }
+}
+
+/** F6-T5: el documento con su código y QR en el pie, para guardarlo o enviarlo. */
+@Composable
+private fun DocumentoFinalizado(preparando: Boolean, onDescargar: () -> Unit, onCompartir: () -> Unit) {
+    NxCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(Dimens.EspacioM), verticalArrangement = Arrangement.spacedBy(Dimens.EspacioS)) {
+            Text("Documento finalizado", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "Incluye el código de verificación y su QR en el pie de cada página.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            NxPrimaryButton(text = "Descargar documento", onClick = onDescargar, isLoading = preparando, enabled = !preparando, icon = Icons.Filled.Download)
+            NxSecondaryButton(text = "Compartir documento", onClick = onCompartir, enabled = !preparando, icon = Icons.Filled.Share)
+        }
+    }
+}
+
+// Menú de compartir de Android con el PDF (vía FileProvider, solo lectura para la app elegida)
+private fun compartirArchivo(contexto: Context, archivo: File, texto: String) {
+    val uri = FileProvider.getUriForFile(contexto, "${contexto.packageName}.fileprovider", archivo)
+    val envio = Intent(Intent.ACTION_SEND)
+        .setType("application/pdf")
+        .putExtra(Intent.EXTRA_STREAM, uri)
+        .putExtra(Intent.EXTRA_TEXT, texto)
+        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    contexto.startActivity(Intent.createChooser(envio, "Compartir documento"))
 }
 
 @Composable

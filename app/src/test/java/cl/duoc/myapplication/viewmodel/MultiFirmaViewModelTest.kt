@@ -112,7 +112,7 @@ class MultiFirmaViewModelTest {
     fun detalle_conFirmantesPendientes_permiteSimularYLlamaAlRepositorio() {
         repositorio.detalle = Result.success(tramite(ProcedureStatus.PENDIENTE_FIRMA, listOf(pendiente)))
         repositorio.respuestaAccion = Result.success(tramite(ProcedureStatus.ENVIADO, listOf(pendiente.copy(firmadoEn = 5))))
-        val detalle = DetalleTramiteViewModel(repositorio, FakeSessionManager(token = "abc"))
+        val detalle = DetalleTramiteViewModel(repositorio, FakeSessionManager(token = "abc"), FakeArchivos())
         detalle.cargar("14")
         assertTrue(detalle.uiState.value.puedeSimularFirmas)
 
@@ -123,7 +123,7 @@ class MultiFirmaViewModelTest {
 
     @Test
     fun detalle_sinFirmaDelRepresentante_oYaEnviado_noPermiteSimular() {
-        val detalle = DetalleTramiteViewModel(repositorio, FakeSessionManager(token = "abc"))
+        val detalle = DetalleTramiteViewModel(repositorio, FakeSessionManager(token = "abc"), FakeArchivos())
         repositorio.detalle = Result.success(tramite(ProcedureStatus.PENDIENTE_FIRMA, listOf(pendiente), mecanismo = ""))
         detalle.cargar("14")
         assertFalse(detalle.uiState.value.puedeSimularFirmas)

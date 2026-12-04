@@ -13,4 +13,7 @@ object ColoresDocumento {
     const val TINTA_NEGRA: Int = 0xFF1A1A1A.toInt()
     const val TINTA_AZUL: Int = 0xFF1F3A93.toInt()
     const val PAPEL: Int = 0xFFFDFBF6.toInt()
+
+    // F6-T5: fondo de las páginas copiadas y del QR del pie
+    const val BLANCO: Int = 0xFFFFFFFF.toInt()
 }

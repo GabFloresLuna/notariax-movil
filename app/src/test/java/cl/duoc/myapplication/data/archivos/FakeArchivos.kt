@@ -65,4 +65,21 @@ class FakeArchivos(
     var paginaRenderizada: (Documento) -> File? = { if (it.mimeType == "application/pdf") File("pagina.png") else null }
 
     override suspend fun renderizarUltimaPagina(documento: Documento): File? = paginaRenderizada(documento)
+
+    /** F6-T5: documentos sellados pedidos (documento, código, nombre) y si la generación falla. */
+    val sellados = mutableListOf<Triple<Documento, String, String>>()
+    var falloAlSellar = false
+
+    override suspend fun generarDocumentoSellado(documento: Documento, codigo: String, lineasPie: List<String>, nombreArchivo: String): File {
+        if (falloAlSellar) throw java.io.IOException("No se pudo leer el documento")
+        sellados += Triple(documento, codigo, nombreArchivo)
+        return File("descargas/$nombreArchivo")
+    }
+
+    /** Copias hechas con [copiarA]: (archivo, uri destino). */
+    val copias = mutableListOf<Pair<File, String>>()
+
+    override suspend fun copiarA(origen: File, destinoUri: String) {
+        copias += origen to destinoUri
+    }
 }

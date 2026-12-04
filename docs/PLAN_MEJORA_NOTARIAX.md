@@ -317,7 +317,8 @@ Cada uno con 3–6 campos (`CampoFormato`) y su tipo de firma permitido.
   *Decisión del dueño (03-12-2026):* solo el botón "Simular huella", sin `BiometricPrompt`. Hecho: `CandadoAppViewModel` + `CandadoAppScreen` bloquean al abrir y al volver tras 30 s en segundo plano si la opción del perfil está activa y hay sesión. Probado en el teléfono (04-12-2026).
 - [x] **F6-T4 · Multi-firmante para empresas.** El trámite de empresa permite agregar firmantes ficticios (nombre + correo demo); cada uno aparece con su estado de firma; el trámite se envía al notario cuando todos firmaron (simulado). Refleja "invita a tus trabajadores a firmar" de la web.
   *Hecho (04-12-2026):* sección "Otros firmantes" en el asistente (empresa, hasta 5, correos `.test`); el trámite queda en PENDIENTE_FIRMA hasta que todos firman ("Simular firma" en el detalle) y luego pasa a ENVIADO. Probado en el teléfono (demo): trámite 14 semilla y uno nuevo llegan a la bandeja del notario. Xano: columna JSON `firmantes` pendiente (ver `docs/xano-endpoints.md`).
-- [ ] **F6-T5 · Descarga y compartir.** Descargar el documento finalizado con su código y QR estampados en el pie; compartir por `ShareSheet`.
+- [x] **F6-T5 · Descarga y compartir.** Descargar el documento finalizado con su código y QR estampados en el pie; compartir por `ShareSheet`.
+  *Hecho (04-12-2026):* en el detalle de un trámite FINALIZADO, "Descargar documento" (selector "Guardar como", sin permisos) y "Compartir documento" (ShareSheet vía FileProvider). Cada página se copia sin tapar el contenido y se le agrega abajo una franja con QR, código NX, fecha y aviso de simulación. Probado en el teléfono (demo, trámite N.º 6).
 - [ ] **F6-T6 · Precios y "checkout" simulado.** Mostrar precio de referencia por tipo de firma y un resumen tipo boleta **marcado como simulación** (sin integración de pagos).
 
 ### FASE 7 — Calidad, seguridad y rendimiento (robusto)

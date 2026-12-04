@@ -402,3 +402,7 @@ Cómo lo usa la app (`ProcedureRepositoryImpl`):
 - `enviarBorrador`: si hay firmantes sin firmar, hace `PATCH` con `firmantes` y `mecanismo_firma` y deja el trámite en `PENDIENTE_FIRMA`. **Mientras Xano no tenga la columna** (no la devuelve en la respuesta), la app envía el trámite igual (`ENVIADO`), para que nunca quede trabado.
 - `firmarComoFirmante` (botón "Simular firma" del detalle): lee el trámite, marca `firmado_en` del firmante y hace `PATCH` con la lista; con el último firmante manda también `estado = ENVIADO`.
 - No se envían correos: la invitación y la firma de cada firmante son simuladas (aviso "Simulación — MVP académico" en el detalle).
+
+## F6-T5 · Descarga y compartir (sin cambios en Xano)
+
+El PDF del documento finalizado (código NX y QR en el pie de cada página) se arma en el teléfono a partir del documento principal del trámite, que ya se baja con `GET archivo/{id}` (opción A). No requiere endpoints nuevos.

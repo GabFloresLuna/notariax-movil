@@ -1,5 +1,7 @@
 package cl.duoc.myapplication.viewmodel
 
+import cl.duoc.myapplication.data.archivos.FakeArchivos
+
 import app.cash.turbine.test
 import cl.duoc.myapplication.data.repository.FakeProcedureRepository
 import cl.duoc.myapplication.data.repository.NoEncontradoException
@@ -51,7 +53,7 @@ class DetalleTramiteViewModelTest {
         detalle = Result.success(tramite(ProcedureStatus.ENVIADO)),
         eventos = Result.success(historial)
     )
-    private val viewModel = DetalleTramiteViewModel(repositorio, FakeSessionManager(token = "abc"))
+    private val viewModel = DetalleTramiteViewModel(repositorio, FakeSessionManager(token = "abc"), FakeArchivos())
 
     @Test
     fun cargar_muestraTramiteHistorialYFechaDeFirma() {

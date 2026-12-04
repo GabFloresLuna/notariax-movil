@@ -204,6 +204,31 @@ class ArchivosAndroid(
         )
     }
 
+    override suspend fun generarDocumentoSellado(
+        documento: Documento,
+        codigo: String,
+        lineasPie: List<String>,
+        nombreArchivo: String
+    ): File = withContext(Dispatchers.IO) {
+        val origen = abrirLocal(documento)
+        val carpeta = File(appContext.cacheDir, CARPETA_DESCARGAS).apply { mkdirs() }
+        carpeta.listFiles()?.forEach { it.delete() } // solo se guarda el último generado
+        val destino = File(carpeta, nombreArchivo)
+        SelladorDocumento.sellar(origen, esPdf(origen), codigo, lineasPie, destino)
+    }
+
+    // Se mira el contenido ("%PDF"), no el nombre: un documento demo llamado .jpg igual es un PDF
+    private fun esPdf(archivo: File): Boolean {
+        val cabecera = archivo.inputStream().use { entrada -> ByteArray(4).also { entrada.read(it) } }
+        return String(cabecera, Charsets.US_ASCII) == "%PDF"
+    }
+
+    override suspend fun copiarA(origen: File, destinoUri: String) = withContext(Dispatchers.IO) {
+        resolver.openOutputStream(Uri.parse(destinoUri), "w")?.use { salida -> origen.inputStream().use { it.copyTo(salida) } }
+            ?: throw IOException("No se pudo guardar el documento")
+        Unit
+    }
+
     private fun descargar(url: String, destino: File) {
         val respuesta = clienteDescargas.newCall(Request.Builder().url(url).build()).execute()
         respuesta.use {
@@ -220,5 +245,6 @@ class ArchivosAndroid(
         const val CALIDAD_JPEG = 80
         const val ALTO_PNG_FIRMA = 400
         const val ANCHO_VISTA_PREVIA = 1080
+        const val CARPETA_DESCARGAS = "descargas"
     }
 }

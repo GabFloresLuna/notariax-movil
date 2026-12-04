@@ -46,4 +46,13 @@ interface ArchivosRepository {
 
     /** F4-T1: imagen (PNG) de la última página de un PDF, o null si no es un PDF o no se puede leer. */
     suspend fun renderizarUltimaPagina(documento: Documento): File?
+
+    /**
+     * F6-T5: PDF del [documento] con el QR de [codigo] y las [lineasPie] estampados en el pie de
+     * cada página. Queda en la caché de la app (carpeta de descargas), listo para compartir.
+     */
+    suspend fun generarDocumentoSellado(documento: Documento, codigo: String, lineasPie: List<String>, nombreArchivo: String): File
+
+    /** F6-T5: copia [origen] al lugar que eligió el usuario (uri del selector "Guardar como"). */
+    suspend fun copiarA(origen: File, destinoUri: String)
 }
