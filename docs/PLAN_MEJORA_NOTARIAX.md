@@ -284,7 +284,7 @@ Cada uno con 3–6 campos (`CampoFormato`) y su tipo de firma permitido.
 - [x] **F4-T1 · Firma simple mejorada.** Sobre la pantalla actual: grosor y color del trazo, botón deshacer trazo, limpiar, previsualizar la firma estampada sobre la última página del PDF, bloqueo de rotación mientras se firma. Guardar la firma como PNG **solo dentro del trámite ficticio**.
   *Aceptación:* firma vacía o de un solo punto se rechaza con mensaje claro.
 
-- [ ] **F4-T2 · Firma avanzada simulada.** Mantener mecanismos actuales (e-token, certificado digital, adquirir FEA) con flujo creíble:
+- [x] **F4-T2 · Firma avanzada simulada.** Mantener mecanismos actuales (e-token, certificado digital, adquirir FEA) con flujo creíble:
   - *Certificado digital:* elegir un "certificado de prueba" de una lista mock → ingresar PIN de prueba (`1234` documentado) → verificación animada.
   - *E-token:* como en la realidad depende del computador, mostrar un **código QR / código corto de vinculación** "Continúa en tu computador en notariax.cl/vincular" y simular la confirmación tras unos segundos (representa la dependencia del PC que menciona el caso 2.3).
   - *Adquirir FEA:* pantalla informativa con precio de referencia y botón "Simular compra" (sin pagos reales).
