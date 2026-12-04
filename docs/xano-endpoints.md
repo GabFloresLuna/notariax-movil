@@ -381,3 +381,7 @@ El inicio del usuario `ADMIN` es ahora un panel de solo lectura con tres pestañ
 ## F6-T1 · Verificador de documentos (sin cambios en Xano)
 
 La pantalla "Verificar documento" (pestaña del cliente y, sin sesión, desde el login) usa el endpoint público que ya existe, `GET verificar/{codigo}`: 200 con `{ codigo, valido, estado, tipo_firma, fecha }` o 404 si no existe (la app lo muestra como "Código no encontrado"). Para que un código del comprobante se pueda verificar en la versión xano hace falta el cambio de la Tarea 1 de `docs/PROMPT_XANO_PENDIENTES.md` (código válido desde que se firma y conservado al aprobar).
+
+## F6-T2 y F6-T3: sin cambios en Xano
+
+Los avisos de estado (F6-T2) usan `GET procedure` ya existente y el candado con huella simulada (F6-T3) es solo local. No requieren endpoints nuevos.
