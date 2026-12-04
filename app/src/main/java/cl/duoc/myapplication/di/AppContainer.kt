@@ -6,6 +6,8 @@ import cl.duoc.myapplication.data.archivos.ArchivosAndroid
 import cl.duoc.myapplication.data.archivos.ArchivosRepository
 import cl.duoc.myapplication.data.borrador.BorradorEnArchivo
 import cl.duoc.myapplication.data.borrador.BorradorLocal
+import cl.duoc.myapplication.data.firma.MockProveedorFirma
+import cl.duoc.myapplication.domain.ProveedorFirmaAvanzada
 import cl.duoc.myapplication.data.local.AppDatabase
 import cl.duoc.myapplication.data.preferences.DataStorePreferenciasApp
 import cl.duoc.myapplication.data.preferences.PreferenciasApp
@@ -30,6 +32,8 @@ interface AppContainer {
     val preferenciasApp: PreferenciasApp
     val archivos: ArchivosRepository
     val borradorLocal: BorradorLocal
+    /** Firma avanzada: simulada en los dos flavors (F4-T2). */
+    val proveedorFirma: ProveedorFirmaAvanzada
 }
 
 /**
@@ -64,6 +68,8 @@ class DefaultAppContainer(context: Context) : AppContainer {
     }
 
     override val borradorLocal: BorradorLocal by lazy { BorradorEnArchivo(appContext) }
+
+    override val proveedorFirma: ProveedorFirmaAvanzada by lazy { MockProveedorFirma() }
 
     private val database: AppDatabase by lazy { AppDatabase.crear(appContext) }
 

@@ -99,5 +99,7 @@ La forma más simple es instalar la versión **demo** en un celular o emulador y
 - ✅ Fase 1 completa (tema, piezas visuales, inicio y bienvenida, nombre e ícono, animaciones).
 - ✅ Fase 2 completa (etapas del trámite, historial, documentos con reglas, visor y pantalla de detalle). Falta que el equipo cree en Xano lo que está en la receta.
 - ✅ Fase 3 terminada: inicio con resumen y barra de navegación, "Mis trámites" con pestañas, buscador y filtros, el asistente "Nuevo trámite" de 5 pasos con catálogo de formatos, el PDF que se arma solo desde el formato, el guardado automático como borrador, la corrección tras observaciones y el perfil.
-- ⏳ Fases 4 a 8: por hacer.
+- ⏳ Fase 4 en curso: firma simple con grosor, tinta, deshacer y vista previa en el documento (F4-T1); firma avanzada simulada con certificado de prueba y PIN `1234`, e-token con código de vinculación que expira, y compra simulada de la firma (F4-T2). Faltan la firma notariada y el comprobante.
+- ✅ Fase 5 simple: inicio del notario con bandeja y revisión (aprobar, devolver con observaciones por documento, rechazar); el administrador tiene una pantalla "próximamente".
+- ⏳ Fases 6 a 8: por hacer.
 - Detalle técnico y reglas de trabajo para quien continúe: ver `docs/CONTINUAR_TRABAJO.md`. El plan completo está en `docs/PLAN_MEJORA_NOTARIAX.md`.

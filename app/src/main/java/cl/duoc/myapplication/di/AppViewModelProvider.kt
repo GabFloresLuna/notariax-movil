@@ -5,6 +5,7 @@ import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import cl.duoc.myapplication.NotariaXApp
+import cl.duoc.myapplication.viewmodel.AdvancedSignatureViewModel
 import cl.duoc.myapplication.viewmodel.CorreccionTramiteViewModel
 import cl.duoc.myapplication.viewmodel.DetalleTramiteViewModel
 import cl.duoc.myapplication.viewmodel.ForgotPasswordViewModel
@@ -23,7 +24,7 @@ import cl.duoc.myapplication.viewmodel.VisorDocumentoViewModel
 /**
  * Fábrica de ViewModels: les entrega los repositorios del AppContainer por constructor.
  * Uso en una pantalla: `viewModel(factory = AppViewModelProvider.Factory)`.
- * SimpleSignatureViewModel y AdvancedSignatureViewModel no tienen dependencias y usan `viewModel()`.
+ * SimpleSignatureViewModel no tiene dependencias y usa `viewModel()`.
  */
 object AppViewModelProvider {
 
@@ -47,6 +48,7 @@ object AppViewModelProvider {
         initializer { BandejaNotarioViewModel(contenedor().procedureRepository) }
         initializer { RevisionTramiteViewModel(contenedor().procedureRepository) }
         initializer { CorreccionTramiteViewModel(contenedor().procedureRepository, contenedor().archivos) }
+        initializer { AdvancedSignatureViewModel(contenedor().proveedorFirma) }
     }
 }
 
