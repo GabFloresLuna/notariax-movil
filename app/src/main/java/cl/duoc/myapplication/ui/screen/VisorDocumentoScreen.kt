@@ -186,7 +186,7 @@ private fun VisorPdf(archivo: File) {
                     verticalArrangement = Arrangement.spacedBy(Dimens.EspacioS),
                     modifier = Modifier.fillMaxSize()
                 ) {
-                    items(count = total, key = { it }) { indice ->
+                    items(count = total, key = { it }, contentType = { "pagina" }) { indice ->
                         PaginaPdf(paginas, indice, anchoPx, total)
                     }
                 }

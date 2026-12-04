@@ -311,8 +311,8 @@ private fun LazyListScope.seccionFormatos(estado: PanelAdminUiState, acciones: A
                 )
             }
             estado.formatos.groupBy { it.categoria }.forEach { (categoria, formatos) ->
-                item(key = "cat-$categoria") { Titulo("$categoria (${formatos.size})") }
-                items(formatos, key = { "f-${it.id}" }) { TarjetaFormato(it) }
+                item(key = "cat-$categoria", contentType = "categoria") { Titulo("$categoria (${formatos.size})") }
+                items(formatos, key = { "f-${it.id}" }, contentType = { "formato" }) { TarjetaFormato(it) }
             }
         }
     }
@@ -370,7 +370,7 @@ private fun LazyListScope.seccionUsuarios(estado: PanelAdminUiState, acciones: A
                     )
                 }
             }
-            items(visibles, key = { "u-${it.id}" }) { TarjetaUsuario(it) }
+            items(visibles, key = { "u-${it.id}" }, contentType = { "usuario" }) { TarjetaUsuario(it) }
         }
     }
 }

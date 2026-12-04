@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.androidx.baselineprofile)
 }
 
 android {
@@ -66,6 +67,25 @@ android {
     }
 }
 
+// F7-T6: Compose trata como estables los modelos inmutables (ver compose_stability.conf)
+composeCompiler {
+    stabilityConfigurationFiles.add(project.layout.projectDirectory.file("compose_stability.conf"))
+}
+
+// F7-T6: el perfil se genera con la versión demo (no necesita internet) y se guarda en
+// src/main, así lo usan las dos versiones. Regenerar: ./gradlew :app:generateDemoReleaseBaselineProfile
+baselineProfile {
+    mergeIntoMain = true
+    // Solo se regenera a mano (con un teléfono conectado), no en cada compilación de release
+    automaticGenerationDuringBuild = false
+    // Solo la versión demo genera el perfil (no usa servidor ni cuentas reales)
+    variants {
+        create("demo") {
+            from(project(":baselineprofile"))
+        }
+    }
+}
+
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
@@ -118,4 +138,6 @@ dependencies {
     // F7-T5: ListDetailPaneScaffold (lista y detalle lado a lado en pantallas anchas)
     implementation(libs.androidx.compose.material3.adaptive.layout)
     implementation(libs.androidx.compose.material3.adaptive.navigation)
+    // F7-T6: instala el Baseline Profile al instalar la app, para que el arranque sea más rápido
+    implementation(libs.androidx.profileinstaller)
 }

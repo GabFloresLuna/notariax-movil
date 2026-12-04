@@ -234,10 +234,10 @@ private fun Panel(
         contentPadding = PaddingValues(Dimens.EspacioM),
         verticalArrangement = Arrangement.spacedBy(Dimens.EspacioM)
     ) {
-        item(key = "saludo") { Saludo(nombre = estado.nombreUsuario) }
+        item(key = "saludo", contentType = "saludo") { Saludo(nombre = estado.nombreUsuario) }
 
         estado.aviso?.let { aviso ->
-            item(key = "aviso") {
+            item(key = "aviso", contentType = "aviso") {
                 Text(
                     text = aviso,
                     style = MaterialTheme.typography.bodySmall,
@@ -248,29 +248,29 @@ private fun Panel(
 
         // F3-T5: el trámite que quedó a medias en este teléfono va primero
         estado.borradorPendiente?.let { borrador ->
-            item(key = "borrador") { TarjetaBorrador(borrador, onContinuar = onNuevoTramite) }
+            item(key = "borrador", contentType = "borrador") { TarjetaBorrador(borrador, onContinuar = onNuevoTramite) }
         }
 
         if (resumen.requierenAtencion.isNotEmpty()) {
-            item(key = "atencion") {
+            item(key = "atencion", contentType = "atencion") {
                 TarjetaAtencion(tramites = resumen.requierenAtencion, onAbrirTramite = onAbrirTramite)
             }
         }
 
-        item(key = "contadores") { Contadores(contadores = resumen.contadores, onClick = onMisTramitesGrupo) }
+        item(key = "contadores", contentType = "contadores") { Contadores(contadores = resumen.contadores, onClick = onMisTramitesGrupo) }
 
-        item(key = "accesos") {
+        item(key = "accesos", contentType = "accesos") {
             AccesosRapidos(onNuevoTramite = onNuevoTramite, onVerificar = onVerificar, onFormatos = onFormatos)
         }
 
-        item(key = "titulo-ultimos") {
+        item(key = "titulo-ultimos", contentType = "titulo-ultimos") {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Titulo("Últimos trámites", modifier = Modifier.weight(1f))
                 NxTextButton(text = "Ver todos", onClick = onMisTramites)
             }
         }
 
-        items(resumen.ultimos, key = { "ultimo-${it.id}" }) { tramite ->
+        items(resumen.ultimos, key = { "ultimo-${it.id}" }, contentType = { "tramite" }) { tramite ->
             ProcedureCard(
                 procedure = tramite,
                 onClick = { onAbrirTramite(tramite.id) },

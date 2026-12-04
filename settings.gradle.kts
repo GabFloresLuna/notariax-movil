@@ -24,3 +24,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "notariaxmovil"
 include(":app")
+include(":baselineprofile") // F7-T6: genera el Baseline Profile de la app

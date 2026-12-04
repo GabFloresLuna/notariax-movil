@@ -104,8 +104,8 @@ private fun BandejaContenido(
                 contentPadding = PaddingValues(Dimens.EspacioM),
                 verticalArrangement = Arrangement.spacedBy(Dimens.EspacioS)
             ) {
-                item { Contadores(estado, onFiltro) }
-                item { Filtros(estado, onFiltro, onFirma) }
+                item(key = "contadores", contentType = "contadores") { Contadores(estado, onFiltro) }
+                item(key = "filtros", contentType = "filtros") { Filtros(estado, onFiltro, onFirma) }
                 estado.error?.let { error ->
                     item { Text(error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
                 }
@@ -129,7 +129,7 @@ private fun BandejaContenido(
                         }
                     }
                 }
-                items(visibles, key = { it.id }) { tramite ->
+                items(visibles, key = { it.id }, contentType = { "tramite" }) { tramite ->
                     TarjetaBandeja(tramite = tramite, ahora = estado.ahora, seleccionado = tramite.id == seleccionado, onClick = { onAbrirTramite(tramite.id) })
                 }
             }
