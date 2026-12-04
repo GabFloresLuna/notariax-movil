@@ -1,0 +1,103 @@
+package cl.duoc.myapplication.ui
+
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.After
+import org.junit.Before
+import org.junit.FixMethodOrder
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.junit.runners.MethodSorters
+
+/**
+ * Pruebas de UI de la app completa con la versión demo (F8-T1). Todo es ficticio y en memoria.
+ * Requieren un teléfono o emulador conectado:
+ *   ./gradlew connectedDemoDebugAndroidTest
+ *
+ * Los datos de la demo viven mientras dure el proceso, por eso los flujos que dependen uno de otro
+ * (el notario observa → el cliente corrige) van en orden dentro de una misma prueba.
+ */
+@RunWith(AndroidJUnit4::class)
+@FixMethodOrder(MethodSorters.NAME_ASCENDING)
+class FlujosDemoUiTest {
+
+    @get:Rule
+    val regla = createEmptyComposeRule()
+
+    private val app = AppDemoRobot(regla)
+
+    @Before
+    fun abrirApp() {
+        app.abrirSinSesion()
+    }
+
+    @After
+    fun cerrarApp() {
+        app.cerrar()
+    }
+
+    @Test
+    fun a_loginConClaveIncorrecta_muestraElError() {
+        app.tocar("Iniciar sesión")
+        app.escribir("Ingrese su correo", "cliente.demo@notariax.test")
+        app.escribir("Ingrese su contraseña", "otra-clave")
+        app.tocarBotonIngresar()
+
+        app.esperarTexto("incorrect", parcial = true)
+    }
+
+    @Test
+    fun b_cliente_iniciaSesionYVeSusTramites() {
+        app.iniciarSesion("cliente.demo@notariax.test")
+
+        app.esperarTexto("Hola", parcial = true)
+        app.tocar("Mis trámites")
+        app.escribir("Buscar por código NX, nombre o RUT", "Elena Ejemplar")
+        app.tocar("Elena Ejemplar")
+        app.esperarTexto("Documento finalizado")
+    }
+
+    @Test
+    fun c_verificador_codigoValidoYCodigoInexistente() {
+        app.tocar("Iniciar sesión")
+        app.tocar("Verificar un documento")
+
+        app.escribir("Código de verificación", "NX-4K7Q2M")
+        app.tocar("Verificar")
+        app.esperarTexto("Documento válido")
+
+        app.escribir("Código de verificación", "NX-ZZZZZZ")
+        app.tocar("Verificar")
+        app.esperarTexto("Código no encontrado")
+    }
+
+    @Test
+    fun d_notarioObserva_yElClienteCorrigeYReenvia() {
+        // 1. El notario devuelve un trámite en revisión con una observación
+        app.iniciarSesion("notario.demo@notariax.test")
+        app.esperarTexto("Bandeja de revisión")
+        app.bajarHasta("Pedro Prueba")
+        app.tocar("Pedro Prueba")
+        app.tocar("Devolver con observaciones")
+        app.escribir("Qué debe corregir", "Falta la firma del apoderado en la página 2 (prueba)")
+        app.tocar("Enviar observaciones al cliente")
+        app.esperarTexto("Devuelto al cliente", parcial = true)
+
+        // 2. El cliente ve la observación, la marca como atendida y reenvía
+        app.abrirSinSesion()
+        app.iniciarSesion("cliente.demo@notariax.test")
+        app.tocar("Mis trámites")
+        app.escribir("Buscar por código NX, nombre o RUT", "Pedro Prueba")
+        app.tocar("Pedro Prueba")
+        app.bajarHasta("Corregir y reenviar")
+        app.tocar("Corregir y reenviar")
+        app.esperarTexto("Falta la firma del apoderado en la página 2 (prueba)")
+        app.tocar("Marcar como atendida")
+        app.bajarHasta("Reenviar al notario")
+        app.tocar("Reenviar al notario")
+
+        // Vuelve al detalle: ya no hay nada que corregir
+        app.esperarTexto("Enviado")
+    }
+}

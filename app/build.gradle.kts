@@ -44,6 +44,12 @@ android {
                 }
             }
         }
+        debug {
+            // F8-T1: cobertura (JaCoCo integrado en AGP) de las pruebas unitarias.
+            // Informe: ./gradlew createDemoDebugUnitTestCoverageReport
+            // → app/build/reports/coverage/test/demo/debug/index.html
+            enableUnitTestCoverage = true
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
