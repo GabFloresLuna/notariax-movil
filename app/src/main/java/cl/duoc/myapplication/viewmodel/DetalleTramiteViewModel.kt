@@ -1,5 +1,7 @@
 package cl.duoc.myapplication.viewmodel
 
+import cl.duoc.myapplication.data.repository.esReintentable
+import cl.duoc.myapplication.data.repository.mensajeParaUsuario
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cl.duoc.myapplication.data.archivos.ArchivosRepository
@@ -74,7 +76,8 @@ data class DetalleTramiteUiState(
 }
 
 sealed interface DetalleEvento {
-    data class Mensaje(val texto: String) : DetalleEvento
+    /** F7-T2: con [reintentar] el Snackbar muestra la acción "Reintentar" (errores de red o servidor). */
+    data class Mensaje(val texto: String, val reintentar: (() -> Unit)? = null) : DetalleEvento
 
     /** F6-T5: abrir el selector "Guardar como" con este nombre sugerido. */
     data class ElegirDondeGuardar(val nombreArchivo: String) : DetalleEvento
@@ -130,17 +133,17 @@ class DetalleTramiteViewModel(
                     rol = rol,
                     isLoading = false,
                     errorMessage = if (tramite.isFailure && guardado == null && it.tramite == null) {
-                        error?.message ?: "No se pudo cargar el trámite"
+                        mensajeParaUsuario(error, "No se pudo cargar el trámite")
                     } else {
                         null
                     },
                     aviso = when {
                         tramite.isSuccess -> null
                         error is SinConexionException -> "Sin conexión: mostrando la última información guardada"
-                        else -> error?.message
+                        else -> error?.let { mensajeParaUsuario(it) }
                     },
                     avisoHistorial = (historialResultado.exceptionOrNull() ?: observacionesResultado.exceptionOrNull())
-                        ?.let { e -> "El historial no está disponible: ${e.message}" }
+                        ?.let { e -> "El historial no está disponible: ${mensajeParaUsuario(e).replaceFirstChar { it.lowercase() }}" }
                 )
             }
         }
@@ -224,7 +227,13 @@ class DetalleTramiteViewModel(
                 _eventos.send(DetalleEvento.Mensaje(exito(resultado.getOrThrow())))
                 recargar()
             } else {
-                _eventos.send(DetalleEvento.Mensaje(resultado.exceptionOrNull()?.message ?: "No se pudo completar la acción"))
+                val error = resultado.exceptionOrNull()
+                _eventos.send(
+                    DetalleEvento.Mensaje(
+                        mensajeParaUsuario(error, "No se pudo completar la acción"),
+                        reintentar = if (esReintentable(error)) ({ ejecutar(exito, accion) }) else null
+                    )
+                )
             }
         }
     }

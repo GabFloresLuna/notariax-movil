@@ -38,10 +38,9 @@ class AdminRepositoryImpl(
         } catch (e: HttpException) {
             Result.failure(
                 when (e.code()) {
-                    401 -> SesionExpiradaException()
                     403 -> ErrorParaUsuario(SOLO_ADMIN)
                     404 -> ErrorParaUsuario(SIN_ENDPOINT)
-                    else -> Exception("Error del servidor (${e.code()})")
+                    else -> errorHttpComun(e.code()) ?: Exception("El servidor rechazó la solicitud (${e.code()})")
                 }
             )
         } catch (e: IOException) {

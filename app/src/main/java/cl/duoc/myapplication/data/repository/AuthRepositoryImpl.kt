@@ -38,7 +38,8 @@ class AuthRepositoryImpl(
             tokenValidado = true
             Result.success(Unit)
         } catch (e: HttpException) {
-            Result.failure(Exception("Correo o contraseña incorrectos"))
+            // F7-T2: un servidor caído o saturado no es una clave incorrecta
+            Result.failure(if (e.code() == 429 || e.code() >= 500) errorHttpComun(e.code())!! else Exception("Correo o contraseña incorrectos"))
         } catch (e: IOException) {
             Result.failure(Exception("Sin conexión con el servidor"))
         }
@@ -63,7 +64,7 @@ class AuthRepositoryImpl(
             if (e.code() == 403) {
                 Result.failure(Exception("Este correo ya está registrado"))
             } else {
-                Result.failure(Exception("No se pudo crear el usuario: ${mensajeDelServidor(e)}"))
+                Result.failure(errorHttpComun(e.code()) ?: Exception("No se pudo crear el usuario: ${mensajeDelServidor(e)}"))
             }
         } catch (e: IOException) {
             Result.failure(Exception("Sin conexión con el servidor"))
@@ -76,7 +77,7 @@ class AuthRepositoryImpl(
             api.recover(RecoverRequest(email = correo))
             Result.success(Unit)
         } catch (e: HttpException) {
-            Result.failure(Exception("No se pudo enviar la solicitud"))
+            Result.failure(errorHttpComun(e.code()) ?: Exception("No se pudo enviar la solicitud"))
         } catch (e: IOException) {
             Result.failure(Exception("Sin conexión con el servidor"))
         }
@@ -90,7 +91,10 @@ class AuthRepositoryImpl(
         return try {
             val yo = api.me()
             // Sesiones guardadas antes de F5-T1 no tenían el rol: se actualiza aquí
-            sessionManager.iniciarSesion(usuario.correo, usuario.token, yo.aPerfil().rol, yo.aPerfil().nombreCompleto)
+            // F7-T1: el token de Room está cifrado; se usa el que entrega la sesión, ya descifrado
+            sessionManager.tokenActual()?.let { token ->
+                sessionManager.iniciarSesion(usuario.correo, token, yo.aPerfil().rol, yo.aPerfil().nombreCompleto)
+            }
             tokenValidado = true
             usuario.correo
         } catch (e: HttpException) {
@@ -112,7 +116,7 @@ class AuthRepositoryImpl(
             Result.success(api.me().aPerfil())
         } catch (e: HttpException) {
             // En un 401 AuthInterceptor ya cerró la sesión
-            Result.failure(if (e.code() == 401) SesionExpiradaException() else Exception("No se pudo cargar tu perfil (${mensajeDelServidor(e)})"))
+            Result.failure(errorHttpComun(e.code()) ?: Exception("No se pudo cargar tu perfil (${mensajeDelServidor(e)})"))
         } catch (e: IOException) {
             Result.failure(SinConexionException())
         }

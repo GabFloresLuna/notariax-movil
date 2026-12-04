@@ -1,5 +1,6 @@
 package cl.duoc.myapplication.viewmodel
 
+import cl.duoc.myapplication.data.repository.mensajeParaUsuario
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cl.duoc.myapplication.data.repository.ProcedureRepository
@@ -93,7 +94,7 @@ class VerificadorViewModel(private val repositorio: ProcedureRepository) : ViewM
                 it.copy(
                     verificando = false,
                     resultado = respuesta.getOrNull(),
-                    errorServidor = respuesta.exceptionOrNull()?.let { e -> e.message ?: "No se pudo verificar el código" }
+                    errorServidor = respuesta.exceptionOrNull()?.let { e -> mensajeParaUsuario(e, "No se pudo verificar el código") }
                 )
             }
         }

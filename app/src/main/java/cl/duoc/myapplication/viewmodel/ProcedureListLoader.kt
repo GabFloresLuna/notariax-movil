@@ -1,5 +1,6 @@
 package cl.duoc.myapplication.viewmodel
 
+import cl.duoc.myapplication.data.repository.mensajeParaUsuario
 import cl.duoc.myapplication.data.repository.ProcedureRepository
 import cl.duoc.myapplication.data.repository.SinConexionException
 import cl.duoc.myapplication.model.HistoryUiState
@@ -35,7 +36,7 @@ internal suspend fun refrescarLista(
         val aviso = if (error is SinConexionException) {
             "Sin conexión: mostrando la última lista guardada"
         } else {
-            error?.message ?: "Error al actualizar"
+            mensajeParaUsuario(error, "Error al actualizar")
         }
         actualizar(actual.copy(isRefreshing = false, aviso = aviso))
     }
@@ -56,7 +57,7 @@ internal suspend fun cargarConCache(
     }
 
     val error = resultado.exceptionOrNull()
-    val mensaje = error?.message ?: "Error al cargar"
+    val mensaje = mensajeParaUsuario(error, "Error al cargar")
     if (guardados.isEmpty()) {
         actualizar(HistoryUiState(errorMessage = mensaje))
     } else {

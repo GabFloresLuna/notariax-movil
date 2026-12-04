@@ -157,6 +157,23 @@ class DetalleTramiteViewModelTest {
     }
 
     @Test
+    fun accionSinConexion_ofreceReintentar_yReintentarRepiteLaAccion() = runTest {
+        repositorio.respuestaAccion = Result.failure(cl.duoc.myapplication.data.repository.SinConexionException())
+        viewModel.cargar("7")
+
+        viewModel.eventos.test {
+            viewModel.cancelar()
+            val mensaje = awaitItem() as DetalleEvento.Mensaje
+            assertEquals("Sin conexión con el servidor", mensaje.texto)
+
+            repositorio.respuestaAccion = Result.success(tramite(ProcedureStatus.CANCELADO))
+            mensaje.reintentar!!.invoke()
+            assertEquals("Trámite cancelado", (awaitItem() as DetalleEvento.Mensaje).texto)
+        }
+        assertEquals(listOf("cancelar:7", "cancelar:7"), repositorio.accionesLlamadas)
+    }
+
+    @Test
     fun accionRechazada_muestraElMensajeDelServidor() = runTest {
         repositorio.respuestaAccion = Result.failure(Exception("No tienes permiso para hacer este cambio"))
         viewModel.cargar("7")

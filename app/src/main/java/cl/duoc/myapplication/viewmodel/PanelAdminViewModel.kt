@@ -1,5 +1,6 @@
 package cl.duoc.myapplication.viewmodel
 
+import cl.duoc.myapplication.data.repository.mensajeParaUsuario
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cl.duoc.myapplication.data.repository.AdminRepository
@@ -90,5 +91,5 @@ class PanelAdminViewModel(
     fun onLimpiarFiltrosUsuario() = _uiState.update { it.copy(busquedaUsuario = "", filtroRol = null) }
 
     private fun mensaje(error: Throwable, que: String): String =
-        error.message?.takeIf { it.isNotBlank() } ?: "No se pudieron cargar $que"
+        mensajeParaUsuario(error, "No se pudieron cargar $que")
 }

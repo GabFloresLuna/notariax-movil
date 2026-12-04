@@ -1,5 +1,6 @@
 package cl.duoc.myapplication.viewmodel
 
+import cl.duoc.myapplication.data.repository.mensajeParaUsuario
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cl.duoc.myapplication.data.borrador.BorradorLocal
@@ -106,7 +107,7 @@ class NewProcedureViewModel(
                     borradorLocal.guardar(borrador)
                 }
                 .onFailure { error ->
-                    _uiState.update { it.copy(cargandoBorrador = false, errorBorrador = error.message ?: "No se pudo abrir el borrador") }
+                    _uiState.update { it.copy(cargandoBorrador = false, errorBorrador = mensajeParaUsuario(error, "No se pudo abrir el borrador")) }
                 }
         }
     }
@@ -181,7 +182,7 @@ class NewProcedureViewModel(
                 it.copy(
                     cargandoFormatos = false,
                     formatos = resultado.getOrDefault(it.formatos),
-                    errorFormatos = resultado.exceptionOrNull()?.message
+                    errorFormatos = resultado.exceptionOrNull()?.let { mensajeParaUsuario(it, "No se pudo cargar el catálogo") }
                 )
             }
         }
@@ -498,7 +499,7 @@ class NewProcedureViewModel(
                         tramiteEnviado = result.getOrNull()
                     )
                 } else {
-                    it.copy(isLoading = false, errorMessage = result.exceptionOrNull()?.message ?: "Error al crear el trámite")
+                    it.copy(isLoading = false, errorMessage = mensajeParaUsuario(result.exceptionOrNull(), "Error al crear el trámite"))
                 }
             }
         }

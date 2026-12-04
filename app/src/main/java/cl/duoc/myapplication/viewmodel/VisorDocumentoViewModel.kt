@@ -1,5 +1,6 @@
 package cl.duoc.myapplication.viewmodel
 
+import cl.duoc.myapplication.data.repository.mensajeParaUsuario
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cl.duoc.myapplication.data.archivos.ArchivosRepository
@@ -61,7 +62,7 @@ class VisorDocumentoViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                VisorUiState.Error(e.message ?: "No se pudo abrir el documento")
+                VisorUiState.Error(mensajeParaUsuario(e, "No se pudo abrir el documento"))
             }
         }
     }

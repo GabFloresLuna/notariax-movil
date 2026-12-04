@@ -23,6 +23,8 @@ object ApiClient {
             .readTimeout(NetworkConfig.TIMEOUT_SEGUNDOS, TimeUnit.SECONDS)
             .writeTimeout(NetworkConfig.TIMEOUT_SEGUNDOS, TimeUnit.SECONDS)
             .addInterceptor(AuthInterceptor(sessionManager))
+            // F7-T2: 429 y 5xx se reintentan con espera antes de llegar al repositorio
+            .addInterceptor(ReintentoInterceptor())
             .apply {
                 if (esDebug) {
                     addInterceptor(

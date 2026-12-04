@@ -1,5 +1,7 @@
 package cl.duoc.myapplication.ui.screen
 
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.SnackbarDuration
 import cl.duoc.myapplication.ui.components.NxBoleta
 import cl.duoc.myapplication.domain.Checkout
 import androidx.compose.material.icons.filled.ReceiptLong
@@ -126,7 +128,14 @@ fun DetalleTramiteScreen(
             when (evento) {
                 is DetalleEvento.Mensaje -> {
                     vibracion.performHapticFeedback(HapticFeedbackType.Confirm)
-                    snackbar.showSnackbar(evento.texto)
+                    val reintentar = evento.reintentar
+                    val resultado = snackbar.showSnackbar(
+                        message = evento.texto,
+                        actionLabel = if (reintentar != null) "Reintentar" else null,
+                        withDismissAction = reintentar != null,
+                        duration = if (reintentar != null) SnackbarDuration.Long else SnackbarDuration.Short
+                    )
+                    if (resultado == SnackbarResult.ActionPerformed) reintentar?.invoke()
                 }
                 is DetalleEvento.ElegirDondeGuardar -> guardarComo.launch(evento.nombreArchivo)
                 is DetalleEvento.CompartirArchivo -> compartirArchivo(contexto, File(evento.ruta), evento.texto)

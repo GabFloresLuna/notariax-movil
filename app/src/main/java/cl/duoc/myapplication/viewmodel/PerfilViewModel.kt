@@ -1,5 +1,6 @@
 package cl.duoc.myapplication.viewmodel
 
+import cl.duoc.myapplication.data.repository.mensajeParaUsuario
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cl.duoc.myapplication.data.avisos.RevisorDeTramites
@@ -71,7 +72,7 @@ class PerfilViewModel(
                     cargando = false,
                     perfil = resultado.getOrNull() ?: it.perfil,
                     sinSesion = error is SesionExpiradaException,
-                    error = error?.takeIf { e -> e !is SesionExpiradaException }?.message
+                    error = error?.takeIf { e -> e !is SesionExpiradaException }?.let { mensajeParaUsuario(it) }
                 )
             }
         }

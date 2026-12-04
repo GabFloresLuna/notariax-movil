@@ -1,5 +1,6 @@
 package cl.duoc.myapplication.viewmodel
 
+import cl.duoc.myapplication.data.repository.mensajeParaUsuario
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cl.duoc.myapplication.data.repository.ProcedureRepository
@@ -85,7 +86,7 @@ class RevisionTramiteViewModel(private val repository: ProcedureRepository) : Vi
             val tramite = resultado.getOrNull()
             if (tramite == null) {
                 _uiState.update {
-                    it.copy(cargando = false, errorCarga = resultado.exceptionOrNull()?.message ?: "No se pudo cargar el trámite")
+                    it.copy(cargando = false, errorCarga = mensajeParaUsuario(resultado.exceptionOrNull(), "No se pudo cargar el trámite"))
                 }
                 return@launch
             }
@@ -188,7 +189,7 @@ class RevisionTramiteViewModel(private val repository: ProcedureRepository) : Vi
         _uiState.update { it.copy(accionEnCurso = true, errorAccion = null) }
         viewModelScope.launch {
             val resultado = accion(id)
-            val error = resultado.exceptionOrNull()?.let { it.message ?: "No se pudo completar la acción" }
+            val error = resultado.exceptionOrNull()?.let { mensajeParaUsuario(it, "No se pudo completar la acción") }
             _uiState.update { estado ->
                 if (error != null) {
                     estado.copy(accionEnCurso = false, errorAccion = error, dialogo = null)

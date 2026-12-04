@@ -1,5 +1,6 @@
 package cl.duoc.myapplication.viewmodel
 
+import cl.duoc.myapplication.data.repository.mensajeParaUsuario
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cl.duoc.myapplication.data.repository.AuthRepository
@@ -63,7 +64,7 @@ class LoginViewModel(
             } else {
                 _uiState.value = _uiState.value.copy(
                     isLoading = false,
-                    passwordError = result.exceptionOrNull()?.message ?: "Error desconocido"
+                    passwordError = mensajeParaUsuario(result.exceptionOrNull())
                 )
             }
         }

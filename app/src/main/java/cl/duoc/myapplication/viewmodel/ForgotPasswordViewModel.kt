@@ -1,5 +1,6 @@
 package cl.duoc.myapplication.viewmodel
 
+import cl.duoc.myapplication.data.repository.mensajeParaUsuario
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cl.duoc.myapplication.data.repository.AuthRepository
@@ -41,7 +42,7 @@ class ForgotPasswordViewModel(
                 _uiState.value = _uiState.value.copy(
                     isLoading = false,
                     isSuccess = false,
-                    mensaje = result.exceptionOrNull()?.message ?: "Error desconocido"
+                    mensaje = mensajeParaUsuario(result.exceptionOrNull())
                 )
             }
         }

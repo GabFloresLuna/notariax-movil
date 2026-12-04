@@ -1,5 +1,6 @@
 package cl.duoc.myapplication.viewmodel
 
+import cl.duoc.myapplication.data.repository.mensajeParaUsuario
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cl.duoc.myapplication.data.repository.ProcedureRepository
@@ -50,7 +51,7 @@ class BandejaNotarioViewModel(
                 it.copy(
                     cargando = false,
                     tramites = resultado.getOrNull() ?: it.tramites,
-                    error = resultado.exceptionOrNull()?.let { e -> e.message ?: "No se pudo cargar la bandeja" },
+                    error = resultado.exceptionOrNull()?.let { e -> mensajeParaUsuario(e, "No se pudo cargar la bandeja") },
                     ahora = ahora()
                 )
             }

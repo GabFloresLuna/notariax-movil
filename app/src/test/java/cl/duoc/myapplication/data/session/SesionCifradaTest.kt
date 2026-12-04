@@ -68,3 +68,29 @@ class SesionCifradaTest {
         assertTrue(temporalesBorrados == 1)
     }
 }
+
+/** F7-T1: al validar el token guardado, AuthRepositoryImpl no debe cifrarlo dos veces. */
+class SesionCifradaConAuthTest {
+
+    private class CifradorFalso : CifradorToken {
+        override fun cifrar(texto: String) = CifradorToken.PREFIJO + texto.reversed()
+        override fun descifrar(cifrado: String) = cifrado.removePrefix(CifradorToken.PREFIJO).reversed()
+    }
+
+    @Test
+    fun validarElTokenAlAbrirLaApp_loVuelveAGuardarUnaSolaVezCifrado() = kotlinx.coroutines.runBlocking {
+        val dao = FakeUsuarioDao()
+        val sesion = RoomSessionManager(dao, FakeProcedureDao(), cifrador = CifradorFalso())
+        val api = io.mockk.mockk<cl.duoc.myapplication.data.remote.ApiService>()
+        io.mockk.coEvery { api.me() } returns cl.duoc.myapplication.model.MeResponse(
+            email = "a@notariax.test", id = 1, name = "Cliente", apellidos = "Demo", role = "CLIENTE"
+        )
+        dao.usuarios["a@notariax.test"] = UsuarioEntity("a@notariax.test", "", logueado = true, token = "v1:oterces")
+        val auth = cl.duoc.myapplication.data.repository.AuthRepositoryImpl(api, dao, sesion)
+
+        assertEquals("a@notariax.test", auth.getUsuarioLogueado())
+
+        assertEquals("v1:oterces", dao.usuarios.getValue("a@notariax.test").token)
+        assertEquals("secreto", sesion.tokenActual())
+    }
+}

@@ -453,12 +453,11 @@ class ProcedureRepositoryImpl(
 
     private fun errorHttp(e: HttpException): Exception {
         return when (e.code()) {
-            401 -> SesionExpiradaException()
-            403 -> SinPermisoException()
+            401, 403, 429, in 500..599 -> errorHttpComun(e.code())!!
             404 -> NoEncontradoException()
             // Xano no tiene 409: una regla de negocio que bloquea el cambio llega como 400 con su mensaje
             400, 409 -> Exception(mensajeDelServidor(e) ?: "El trámite ya no permite este cambio en su estado actual")
-            else -> Exception("Error del servidor (${e.code()})")
+            else -> Exception("El servidor rechazó la solicitud (${e.code()})")
         }
     }
 }
