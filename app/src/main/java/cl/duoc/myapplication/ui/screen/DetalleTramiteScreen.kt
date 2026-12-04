@@ -1,5 +1,7 @@
 package cl.duoc.myapplication.ui.screen
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.SnackbarDuration
 import cl.duoc.myapplication.ui.components.NxBoleta
@@ -280,7 +282,7 @@ private fun ContenidoDetalle(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 48.dp)
-                        .clickable(onClickLabel = "Abrir documento") { onVerDocumento(documento) },
+                        .clickable(onClickLabel = "Abrir documento", role = Role.Button) { onVerDocumento(documento) },
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(Dimens.EspacioS)
                 ) {
@@ -404,7 +406,7 @@ private fun Cabecera(tramite: Procedure) {
                 Text(
                     tramite.nombreCompleto,
                     style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).semantics { heading() },
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )

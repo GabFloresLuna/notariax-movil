@@ -1,5 +1,6 @@
 package cl.duoc.myapplication.ui.screen
 
+import androidx.compose.ui.semantics.heading
 import cl.duoc.myapplication.ui.components.PantallaProtegida
 import android.app.Activity
 import android.content.Context
@@ -313,7 +314,7 @@ private fun DialogoVistaPrevia(
                 Modifier.verticalScroll(rememberScrollState()).padding(Dimens.EspacioM),
                 verticalArrangement = Arrangement.spacedBy(Dimens.EspacioM)
             ) {
-                Text("Vista previa", style = MaterialTheme.typography.titleLarge)
+                Text("Vista previa", style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
                 Text(
                     when {
                         vista.cargando -> "Preparando la vista previa…"

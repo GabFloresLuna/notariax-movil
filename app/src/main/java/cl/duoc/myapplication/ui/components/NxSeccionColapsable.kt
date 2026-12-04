@@ -1,5 +1,7 @@
 package cl.duoc.myapplication.ui.components
 
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -54,7 +56,7 @@ fun NxSeccionColapsable(
             horizontalArrangement = Arrangement.spacedBy(Dimens.EspacioS)
         ) {
             Icon(icono, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-            Text(titulo, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            Text(titulo, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f).semantics { heading() })
             if (resumen != null) {
                 Text(resumen, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }

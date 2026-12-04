@@ -1,5 +1,6 @@
 package cl.duoc.myapplication.ui.screen
 
+import androidx.compose.ui.semantics.heading
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -184,7 +185,8 @@ private fun Pagina(pagina: PaginaDeOnboarding) {
         Text(
             text = pagina.titulo,
             style = MaterialTheme.typography.headlineMedium,
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Center,
+            modifier = Modifier.semantics { heading() }
         )
         Text(
             text = pagina.descripcion,

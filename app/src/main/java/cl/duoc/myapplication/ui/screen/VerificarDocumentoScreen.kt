@@ -1,5 +1,6 @@
 package cl.duoc.myapplication.ui.screen
 
+import androidx.compose.ui.semantics.heading
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -189,7 +190,8 @@ private fun TarjetaResultado(resultado: ResultadoVerificacion, tipo: TipoResulta
                     TipoResultado.NO_EXISTE -> "Código no encontrado"
                 },
                 style = MaterialTheme.typography.titleLarge,
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Center,
+                modifier = Modifier.semantics { heading() }
             )
             Text(
                 when (tipo) {

@@ -1,5 +1,7 @@
 package cl.duoc.myapplication.ui.screen
 
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -205,7 +207,7 @@ private fun ContenidoRevision(tramite: Procedure, estado: RevisionUiState, modif
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 48.dp)
-                        .clickable(onClickLabel = "Abrir documento") { acciones.onVerDocumento(documento) },
+                        .clickable(onClickLabel = "Abrir documento", role = Role.Button) { acciones.onVerDocumento(documento) },
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(Dimens.EspacioS)
                 ) {
@@ -293,7 +295,7 @@ private fun CabeceraRevision(tramite: Procedure) {
     NxCard(modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(Dimens.EspacioM), verticalArrangement = Arrangement.spacedBy(Dimens.EspacioS)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.EspacioS)) {
-                Text(tramite.nombreCompleto, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(tramite.nombreCompleto, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).semantics { heading() }, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 StatusChip(estado = tramite.estado)
             }
             Text(

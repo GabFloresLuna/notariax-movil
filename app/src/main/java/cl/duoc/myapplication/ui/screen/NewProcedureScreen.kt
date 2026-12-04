@@ -1,5 +1,6 @@
 package cl.duoc.myapplication.ui.screen
 
+import androidx.compose.ui.semantics.heading
 import android.content.Context
 import android.net.Uri
 import androidx.activity.compose.BackHandler
@@ -270,7 +271,7 @@ private fun ContenidoAsistente(
                         .padding(Dimens.EspacioM),
                     verticalArrangement = Arrangement.spacedBy(Dimens.EspacioM)
                 ) {
-                    Text(paso.titulo, style = MaterialTheme.typography.headlineSmall)
+                    Text(paso.titulo, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
                     when (paso) {
                         PasoAsistente.ORIGEN -> PasoOrigen(estado, acciones)
                         PasoAsistente.ANTECEDENTES -> PasoAntecedentes(estado, acciones)

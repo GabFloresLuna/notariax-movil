@@ -1,5 +1,6 @@
 package cl.duoc.myapplication.ui.screen
 
+import androidx.compose.ui.semantics.heading
 import android.Manifest
 import android.content.Intent
 import android.os.Build
@@ -128,7 +129,8 @@ private fun ContenidoComprobante(
         Text(
             if (faltan > 0) "¡Firmaste el trámite!" else "¡Trámite firmado y enviado!",
             style = MaterialTheme.typography.headlineSmall,
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Center,
+            modifier = Modifier.semantics { heading() }
         )
         Text(
             if (faltan > 0) {
