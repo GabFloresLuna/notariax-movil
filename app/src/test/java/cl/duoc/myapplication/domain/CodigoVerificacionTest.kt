@@ -2,6 +2,7 @@ package cl.duoc.myapplication.domain
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.random.Random
@@ -34,5 +35,21 @@ class CodigoVerificacionTest {
         assertFalse(CodigoVerificacion.esValido("NX-4K7Q2MM"))
         assertFalse(CodigoVerificacion.esValido("AB-4K7Q2M"))
         assertFalse(CodigoVerificacion.esValido("NX-4K7Q2O"))
+    }
+
+    @Test
+    fun desdeQr_aceptaElCodigoSoloOUnaUrl() {
+        assertEquals("NX-4K7Q2M", CodigoVerificacion.desdeQr("NX-4K7Q2M"))
+        assertEquals("NX-4K7Q2M", CodigoVerificacion.desdeQr("  nx4k7q2m "))
+        assertEquals("NX-4K7Q2M", CodigoVerificacion.desdeQr("https://notariax.cl/verificar/NX-4K7Q2M"))
+        assertEquals("NX-4K7Q2M", CodigoVerificacion.desdeQr("https://notariax.cl/verificar?codigo=nx-4k7q2m&x=1"))
+    }
+
+    @Test
+    fun desdeQr_rechazaLoQueNoEsUnCodigo() {
+        assertNull(CodigoVerificacion.desdeQr("https://ejemplo.test"))
+        assertNull(CodigoVerificacion.desdeQr("NX-2101BE")) // hexadecimal: trae 0 y 1
+        assertNull(CodigoVerificacion.desdeQr("NX-4K7Q2MZ")) // un carácter de más
+        assertNull(CodigoVerificacion.desdeQr(""))
     }
 }

@@ -37,6 +37,7 @@ fun LoginScreen(
     onBackClick: () -> Unit = {},
     onNavigateToRegisterScreen: () -> Unit = {},
     onNavigateToForgotPassword: () -> Unit = {},
+    onVerificarDocumento: () -> Unit = {},
     onLoginSuccess: () -> Unit = {}
 ) {
 
@@ -134,6 +135,15 @@ fun LoginScreen(
                     CustomButton(
                         text = "Crear usuario",
                         onClick = onNavigateToRegisterScreen,
+                        type = ButtonType.TEXT
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    // F6-T1: verificar un documento no requiere cuenta
+                    CustomButton(
+                        text = "Verificar un documento",
+                        onClick = onVerificarDocumento,
                         type = ButtonType.TEXT
                     )
                 }

@@ -375,3 +375,9 @@ El inicio del usuario `ADMIN` es ahora un panel de solo lectura con tres pestañ
 **Qué muestra la app si faltan:** 404 → "El panel de administración aún no está publicado en el servidor (Xano)"; 403 → "Solo el administrador puede ver este panel". Cada pestaña muestra su propio error, así que la de Formatos funciona aunque las otras dos aún no existan.
 
 **Métricas (calculadas en la app):** total, por estado (los 9), firmados por tipo de firma (sin borradores ni pendientes de firma), por revisar (ENVIADO + EN_REVISION), observados, finalizados, creados en los últimos 7 días, % de finalizados sobre cerrados (finalizado, rechazado, cancelado), tiempo promedio creación → finalización y monto referencial de los finalizados (precio referencial del tipo de firma; no son cobros reales).
+
+---
+
+## F6-T1 · Verificador de documentos (sin cambios en Xano)
+
+La pantalla "Verificar documento" (pestaña del cliente y, sin sesión, desde el login) usa el endpoint público que ya existe, `GET verificar/{codigo}`: 200 con `{ codigo, valido, estado, tipo_firma, fecha }` o 404 si no existe (la app lo muestra como "Código no encontrado"). Para que un código del comprobante se pueda verificar en la versión xano hace falta el cambio de la Tarea 1 de `docs/PROMPT_XANO_PENDIENTES.md` (código válido desde que se firma y conservado al aprobar).

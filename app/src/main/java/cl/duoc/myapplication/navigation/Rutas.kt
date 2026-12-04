@@ -28,6 +28,8 @@ import kotlinx.serialization.Serializable
 
 // --- Pestañas aún en construcción (F6-T1 verificar, F3-T7 perfil) ---
 @Serializable data object Verificar
+// F6-T1: verificador sin sesión (desde el login), sin barra de pestañas
+@Serializable data object VerificarPublico
 @Serializable data object Perfil
 
 // --- Nuevo trámite (sub-grafo del cliente) ---

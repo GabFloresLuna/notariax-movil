@@ -33,6 +33,7 @@ import cl.duoc.myapplication.di.AppViewModelProvider
 import cl.duoc.myapplication.model.TipoFirma
 import cl.duoc.myapplication.ui.screen.AdvancedSignatureScreen
 import cl.duoc.myapplication.ui.screen.ComprobanteFirmaScreen
+import cl.duoc.myapplication.ui.screen.VerificarDocumentoScreen
 import cl.duoc.myapplication.ui.screen.VerificacionIdentidadScreen
 import cl.duoc.myapplication.ui.screen.ForgotPasswordScreen
 import cl.duoc.myapplication.ui.screen.SimpleSignatureScreen
@@ -43,7 +44,6 @@ import cl.duoc.myapplication.ui.screen.MisTramitesScreen
 import cl.duoc.myapplication.domain.GrupoTramites
 import cl.duoc.myapplication.ui.screen.mainMenuScreen
 import cl.duoc.myapplication.ui.screen.OnboardingScreen
-import cl.duoc.myapplication.ui.screen.ProximamenteScreen
 import cl.duoc.myapplication.ui.components.NxBottomBar
 import cl.duoc.myapplication.ui.components.PestanaCliente
 import cl.duoc.myapplication.viewmodel.DestinoInicial
@@ -143,14 +143,17 @@ fun appNavigation(inicio: DestinoInicial) {
                     }
                 }
 
-                // Pestaña provisional: se reemplaza en F6-T1 (Verificar)
+                // F6-T1: verificador de documentos (pestaña del cliente)
                 composable<Verificar> {
-                    ProximamenteScreen(
-                        titulo = "Verificar documento",
-                        mensaje = "Aquí podrás comprobar si un documento NotariaX es válido con su código NX o su QR.",
+                    VerificarDocumentoScreen(
                         pestana = PestanaCliente.VERIFICAR,
                         onPestana = { navController.irAPestana(it) }
                     )
+                }
+
+                // F6-T1: el mismo verificador sin sesión, desde el login
+                composable<VerificarPublico> {
+                    VerificarDocumentoScreen(onNavigateBack = { navController.popBackStack() })
                 }
 
                 composable<Perfil> {
@@ -178,6 +181,7 @@ fun appNavigation(inicio: DestinoInicial) {
                             onBackClick = { navController.popBackStack() },
                             onNavigateToRegisterScreen = { navController.navigate(Register) },
                             onNavigateToForgotPassword = { navController.navigate(ForgotPassword) },
+                            onVerificarDocumento = { navController.navigate(VerificarPublico) },
                             onLoginSuccess = { navController.volverAlMenu() }
                         )
                     }

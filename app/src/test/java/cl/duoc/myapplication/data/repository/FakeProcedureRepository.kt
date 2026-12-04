@@ -129,8 +129,14 @@ class FakeProcedureRepository(
 
     override suspend fun rechazar(id: String, motivo: String) = registrar("rechazar:$id")
 
-    override suspend fun verificar(codigo: String): Result<ResultadoVerificacion> =
-        Result.success(ResultadoVerificacion(codigo = codigo, valido = false))
+    /** F6-T1: respuesta del verificador (por defecto, código no encontrado) y códigos consultados. */
+    var respuestaVerificar: ((String) -> Result<ResultadoVerificacion>) = { Result.success(ResultadoVerificacion(codigo = it, valido = false)) }
+    val codigosVerificados = mutableListOf<String>()
+
+    override suspend fun verificar(codigo: String): Result<ResultadoVerificacion> {
+        codigosVerificados += codigo
+        return respuestaVerificar(codigo)
+    }
 
     private fun registrar(accion: String): Result<Procedure> {
         accionesLlamadas += accion

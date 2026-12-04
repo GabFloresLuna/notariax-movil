@@ -96,4 +96,6 @@ dependencies {
     implementation(libs.okhttp.logging.interceptor)
     // F4-T4: QR del código de verificación en el comprobante (solo generación)
     implementation(libs.zxing.core)
+    // F6-T1: escanear el QR del verificador con el lector de Google (la app no pide la cámara)
+    implementation(libs.play.services.code.scanner)
 }

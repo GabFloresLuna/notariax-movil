@@ -26,4 +26,14 @@ object CodigoVerificacion {
     }
 
     fun esValido(codigo: String): Boolean = FORMATO.matches(codigo)
+
+    // Dentro de un texto más largo: "NX-4K7Q2M", "nx4k7q2m" o una URL ".../verificar/NX-4K7Q2M"
+    private val EN_TEXTO = Regex("NX-?([$ALFABETO]{6})(?![A-Z0-9])")
+
+    /**
+     * F6-T1: código que trae un QR. Acepta el código solo o una URL que lo contenga;
+     * devuelve null si no hay un código NotariaX válido.
+     */
+    fun desdeQr(texto: String): String? =
+        EN_TEXTO.find(texto.trim().uppercase())?.let { "NX-" + it.groupValues[1] }
 }

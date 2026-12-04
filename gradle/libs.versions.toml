@@ -21,8 +21,11 @@ kotlinxCoroutines = "1.10.2"
 turbine = "1.2.1"
 # F4-T4: solo para generar el QR del comprobante (sin cámara ni lectura)
 zxing = "3.5.3"
+# F6-T1: lector de QR de Google Play services (sin permiso de cámara en la app)
+codeScanner = "16.1.0"
 
 [libraries]
+play-services-code-scanner = { group = "com.google.android.gms", name = "play-services-code-scanner", version.ref = "codeScanner" }
 zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxing" }
 androidx-core-splashscreen = { group = "androidx.core", name = "core-splashscreen", version.ref = "coreSplashscreen" }
 androidx-datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastore" }
