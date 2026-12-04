@@ -178,7 +178,7 @@ Pruebas tras F5-T3: 247 (xano) y 271 (demo), 0 fallos; `assembleDebug` OK. Falta
 
 Pruebas tras F4-T1: 261 (xano) y 285 (demo), 0 fallos; `assembleDebug` OK. Falta probarlo en el teléfono.
 
-| Xano | **Workspace nuevo conectado** (`NetworkConfig.BASE_URL = …/api:notariax/`, timeout 30 s). **Archivos, opción A** (decisión del equipo, ❓ 5 resuelta): el plan Free no guarda archivos, así que van en base64 a la tabla `archivo` (`POST archivo`, `GET archivo/{id}`); el documento queda con `uri = xano-archivo://{id}` y se descarga al abrirlo. Límite bajado a 2 MB por archivo; máximo 4 documentos en el servidor (3 del cliente + firma). Corregido: la firma PNG de F4-T1 ya no cuenta para el máximo de 3. Todo probado por API (ver `docs/xano-endpoints.md`). Probado en el teléfono (03-12-2026): ciclo completo cliente crea con formato y firma simple → notario ve PDF y firma descargados de Xano y devuelve → cliente corrige y reenvía → notario aprueba → FINALIZADO. |
+| Xano | **Workspace nuevo conectado** (`URL_SERVIDOR = …/api:notariax/` en el ContainerFactory del flavor xano, timeout 30 s). **Archivos, opción A** (decisión del equipo, ❓ 5 resuelta): el plan Free no guarda archivos, así que van en base64 a la tabla `archivo` (`POST archivo`, `GET archivo/{id}`); el documento queda con `uri = xano-archivo://{id}` y se descarga al abrirlo. Límite bajado a 2 MB por archivo; máximo 4 documentos en el servidor (3 del cliente + firma). Corregido: la firma PNG de F4-T1 ya no cuenta para el máximo de 3. Todo probado por API (ver `docs/xano-endpoints.md`). Probado en el teléfono (03-12-2026): ciclo completo cliente crea con formato y firma simple → notario ve PDF y firma descargados de Xano y devuelve → cliente corrige y reenvía → notario aprueba → FINALIZADO. |
 | Xano | `observar` guarda `documento_nombre` (campo opcional `documentos`, mismo largo que `observaciones`; 400 si no coincide). Verificado por API y en el teléfono: el cliente ve a qué documento se refiere cada observación. |
 
 Pruebas tras el cambio a Xano: 264 (xano) y 288 (demo), 0 fallos; `assembleDebug` OK.
@@ -260,7 +260,7 @@ Cambios sin commitear (el agente los escribió; **no se han compilado**):
 ## 5. Decisiones técnicas ya tomadas (no deshacer sin avisar)
 
 - **DI manual** con `AppContainer` (interfaz) y `AppViewModelProvider.Factory`; cada flavor define `crearContenedor(context)` en `src/<flavor>/`.
-- **URL de Xano** en `NetworkConfig.BASE_URL` (no en BuildConfig, por el cambio del DSL en AGP 9).
+- **URL del servidor** por flavor: `URL_SERVIDOR` en `app/src/xano/java/cl/duoc/myapplication/di/ContainerFactory.kt` (no en BuildConfig, por el cambio del DSL en AGP 9). Para conectar otro backend, ver `docs/conectar-otro-servidor.md`.
 - **401 del servidor:** el interceptor cierra la sesión y emite un evento global; la app muestra un aviso y lleva al login. `/auth/me` con 401 cierra en silencio.
 - **Base Room:** versión 5 (desde F2-T3) con `fallbackToDestructiveMigration()` (al subir de versión se recrea y el usuario vuelve a iniciar sesión). Cerrar sesión borra la caché de trámites.
 - **Offline-first en las listas:** primero se muestra lo guardado y luego lo del servidor; si no hay internet y hay lista guardada, se ve con el aviso "Sin conexión: mostrando la última lista guardada".

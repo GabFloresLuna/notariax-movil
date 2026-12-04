@@ -16,6 +16,7 @@ import cl.duoc.myapplication.data.local.AppDatabase
 import cl.duoc.myapplication.data.preferences.DataStorePreferenciasApp
 import cl.duoc.myapplication.data.preferences.PreferenciasApp
 import cl.duoc.myapplication.data.remote.ApiClient
+import cl.duoc.myapplication.data.remote.NetworkConfig
 import cl.duoc.myapplication.data.remote.ApiService
 import cl.duoc.myapplication.data.repository.AdminRepository
 import cl.duoc.myapplication.data.repository.AdminRepositoryImpl
@@ -50,7 +51,14 @@ interface AppContainer {
  * Implementación real: Room local + API de Xano. Cada objeto se crea una sola vez, cuando
  * se pide por primera vez.
  */
-class DefaultAppContainer(context: Context) : AppContainer {
+/**
+ * Contenedor que habla con un servidor real.
+ * @param urlServidor URL base de la API; la entrega cada flavor (ej: xano) en su ContainerFactory.
+ */
+class DefaultAppContainer(context: Context, urlServidor: String) : AppContainer {
+
+    // Se valida al crear el contenedor: una URL mal escrita falla al abrir la app, no a mitad de uso
+    private val urlApi = NetworkConfig.urlServidor(urlServidor)
 
     private val appContext = context.applicationContext
 
@@ -95,7 +103,7 @@ class DefaultAppContainer(context: Context) : AppContainer {
     // El log HTTP solo se activa en builds debug
     private val esDebug = (appContext.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
 
-    private val api: ApiService by lazy { ApiClient.crear(sessionManager, esDebug) }
+    private val api: ApiService by lazy { ApiClient.crear(sessionManager, esDebug, urlApi) }
 
     override val authRepository: AuthRepository by lazy {
         AuthRepositoryImpl(api, database.usuarioDao(), sessionManager)

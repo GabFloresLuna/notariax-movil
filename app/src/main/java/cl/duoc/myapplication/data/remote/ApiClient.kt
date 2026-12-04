@@ -16,7 +16,7 @@ object ApiClient {
     fun crear(
         sessionManager: SessionManager,
         esDebug: Boolean,
-        baseUrl: String = NetworkConfig.BASE_URL
+        baseUrl: String
     ): ApiService {
         val cliente = OkHttpClient.Builder()
             .connectTimeout(NetworkConfig.TIMEOUT_SEGUNDOS, TimeUnit.SECONDS)
