@@ -58,6 +58,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import cl.duoc.myapplication.domain.CampoFormato
 import cl.duoc.myapplication.domain.CatalogoFirmas
+import cl.duoc.myapplication.domain.Checkout
+import cl.duoc.myapplication.ui.components.NxBoleta
 import cl.duoc.myapplication.domain.Formato
 import cl.duoc.myapplication.domain.MultiFirma
 import cl.duoc.myapplication.ui.components.NxFilaFirmante
@@ -550,6 +552,8 @@ internal fun PasoResumen(estado: ProcedureUiState, acciones: AccionesAsistente) 
             Linea("Firma ${estado.tipoFirma.etiqueta.lowercase()} · ${formatearPesos(info.precioReferencia)} (referencial)")
             Linea("Tiempo estimado: ${info.tiempoEstimado}")
         }
+        // F6-T6: cobro simulado, tipo boleta (no hay pagos reales)
+        NxBoleta(Checkout.boleta(estado.tipoFirma, estado.formato?.nombre.takeIf { estado.origen == OrigenTramite.FORMATO }))
 
         Row(
             modifier = Modifier

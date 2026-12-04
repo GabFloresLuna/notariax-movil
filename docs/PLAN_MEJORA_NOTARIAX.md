@@ -319,7 +319,8 @@ Cada uno con 3–6 campos (`CampoFormato`) y su tipo de firma permitido.
   *Hecho (04-12-2026):* sección "Otros firmantes" en el asistente (empresa, hasta 5, correos `.test`); el trámite queda en PENDIENTE_FIRMA hasta que todos firman ("Simular firma" en el detalle) y luego pasa a ENVIADO. Probado en el teléfono (demo): trámite 14 semilla y uno nuevo llegan a la bandeja del notario. Xano: columna JSON `firmantes` pendiente (ver `docs/xano-endpoints.md`).
 - [x] **F6-T5 · Descarga y compartir.** Descargar el documento finalizado con su código y QR estampados en el pie; compartir por `ShareSheet`.
   *Hecho (04-12-2026):* en el detalle de un trámite FINALIZADO, "Descargar documento" (selector "Guardar como", sin permisos) y "Compartir documento" (ShareSheet vía FileProvider). Cada página se copia sin tapar el contenido y se le agrega abajo una franja con QR, código NX, fecha y aviso de simulación. Probado en el teléfono (demo, trámite N.º 6).
-- [ ] **F6-T6 · Precios y "checkout" simulado.** Mostrar precio de referencia por tipo de firma y un resumen tipo boleta **marcado como simulación** (sin integración de pagos).
+- [x] **F6-T6 · Precios y "checkout" simulado.** Mostrar precio de referencia por tipo de firma y un resumen tipo boleta **marcado como simulación** (sin integración de pagos).
+  *Hecho (04-12-2026):* `Checkout.boleta` (precio de referencia del tipo de firma, neto + IVA 19 % incluido) y componente `NxBoleta` con `SimulationBanner`: en el resumen del asistente antes de firmar y en el detalle ("Boleta (simulada)", N.º SIM-000123) una vez firmado. Sin datos de pago. Pendiente de mirar en el teléfono.
 
 ### FASE 7 — Calidad, seguridad y rendimiento (robusto)
 

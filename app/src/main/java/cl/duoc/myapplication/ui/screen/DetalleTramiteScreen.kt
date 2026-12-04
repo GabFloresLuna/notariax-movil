@@ -1,5 +1,8 @@
 package cl.duoc.myapplication.ui.screen
 
+import cl.duoc.myapplication.ui.components.NxBoleta
+import cl.duoc.myapplication.domain.Checkout
+import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import android.content.Context
@@ -283,6 +286,13 @@ private fun ContenidoDetalle(
             Dato("Tipo de firma", tramite.tipoFirma.etiqueta)
             Dato("Mecanismo", tramite.mecanismoFirma.ifBlank { "Aún sin firmar" })
             Dato("Fecha de firma", estado.firmadoEn?.let { formatearFechaHora(it) } ?: "Aún sin firmar")
+        }
+
+        // F6-T6: boleta simulada del trámite ya firmado (precio de referencia, sin cobro real)
+        if (tramite.mecanismoFirma.isNotBlank()) {
+            NxSeccionColapsable(titulo = "Boleta (simulada)", icono = Icons.Filled.ReceiptLong, abiertaAlInicio = false) {
+                NxBoleta(Checkout.boleta(tramite.tipoFirma), titulo = "Boleta N.º SIM-${tramite.id.padStart(6, '0')}")
+            }
         }
 
         NxSeccionColapsable(
