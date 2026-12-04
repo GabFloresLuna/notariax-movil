@@ -110,7 +110,7 @@ fun mainMenuScreen(
     if (uiState.estaLogueado) {
         when (uiState.rol) {
             Rol.NOTARIO -> return BandejaNotarioScreen(onPerfil = onPerfil, onAbrirTramite = onRevisarTramite)
-            Rol.ADMIN -> return InicioAdmin(nombre = uiState.nombreUsuario, onPerfil = onPerfil)
+            Rol.ADMIN -> return PanelAdminScreen(onPerfil = onPerfil) // F5-T4
             else -> Unit
         }
     }

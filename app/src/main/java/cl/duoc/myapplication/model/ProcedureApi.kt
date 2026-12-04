@@ -163,3 +163,13 @@ data class CampoFormatoResponse(
     val obligatorio: Boolean?,
     val opciones: List<String>? = null
 )
+
+// F5-T4: usuario en GET admin/usuarios (solo admin; nunca la clave)
+data class UsuarioAdminResponse(
+    val id: Int = 0,
+    val name: String? = null,
+    val apellidos: String? = null,
+    val email: String? = null,
+    val role: String? = null,
+    val tipo: String? = null
+)

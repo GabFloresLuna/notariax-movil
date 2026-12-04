@@ -358,3 +358,20 @@ Al enviar un trámite firmado, la app muestra un **comprobante** con el código 
 1. En `POST procedure` (cuando se crea ENVIADO) y en `POST procedure/{id}/enviar`, generar el código con el alfabeto de arriba (no hexadecimal).
 2. En `POST procedure/{id}/aprobar`, si el trámite ya tiene `codigo_verificacion` válido, **conservarlo**; solo generar uno nuevo si está vacío.
 3. `verificar/{codigo}` sigue igual: `valido = (estado == FINALIZADO)`, así un código de un trámite aún en revisión responde `valido: false` con su estado.
+
+---
+
+## F5-T4 · Panel de administración (2 endpoints nuevos, pendientes de crear en Xano)
+
+El inicio del usuario `ADMIN` es ahora un panel de solo lectura con tres pestañas: **Resumen** (métricas calculadas en la app con `domain/PanelAdmin.metricas`), **Formatos** (usa el `GET formatos` que ya existe) y **Usuarios**. No cambia ningún endpoint existente; se agregan dos:
+
+| # | Método | Ruta | Auth | Respuesta |
+|---|---|---|---|---|
+| 21 | GET | admin/tramites | 🔒 solo `role = ADMIN` | lista de `procedure` de **todos** los usuarios, con los mismos campos que `GET procedure` (incluye `codigo_verificacion`, `created_at`, `updated_at`) |
+| 22 | GET | admin/usuarios | 🔒 solo `role = ADMIN` | lista de `{ id, name, apellidos, email, role, tipo }`: **nunca** `password` ni `rut` |
+
+**Cómo armarlos en Xano:** Authentication `user`; primer paso `Get Record` del usuario del token y, si `role != "ADMIN"`, `Precondition`/`Throw Error` con código **403** (no 200). Luego `Query All Records` en `procedure` (sin filtro) o en `user`; en `admin/usuarios`, en la Response elegir solo los 6 campos de la tabla de arriba.
+
+**Qué muestra la app si faltan:** 404 → "El panel de administración aún no está publicado en el servidor (Xano)"; 403 → "Solo el administrador puede ver este panel". Cada pestaña muestra su propio error, así que la de Formatos funciona aunque las otras dos aún no existan.
+
+**Métricas (calculadas en la app):** total, por estado (los 9), firmados por tipo de firma (sin borradores ni pendientes de firma), por revisar (ENVIADO + EN_REVISION), observados, finalizados, creados en los últimos 7 días, % de finalizados sobre cerrados (finalizado, rechazado, cancelado), tiempo promedio creación → finalización y monto referencial de los finalizados (precio referencial del tipo de firma; no son cobros reales).

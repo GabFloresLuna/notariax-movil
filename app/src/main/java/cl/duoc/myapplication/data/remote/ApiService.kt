@@ -3,6 +3,7 @@ package cl.duoc.myapplication.data.remote
 import cl.duoc.myapplication.model.ArchivoContenidoResponse
 import cl.duoc.myapplication.model.ArchivoGuardadoResponse
 import cl.duoc.myapplication.model.ArchivoRequest
+import cl.duoc.myapplication.model.UsuarioAdminResponse
 import cl.duoc.myapplication.model.AuthResponse
 import cl.duoc.myapplication.model.ComentarioRequest
 import cl.duoc.myapplication.model.EventoResponse
@@ -115,4 +116,11 @@ interface ApiService {
 
     @GET("formatos")
     suspend fun getFormatos(): List<FormatoResponse>
+
+    // F5-T4: panel de administración (solo rol ADMIN)
+    @GET("admin/tramites")
+    suspend fun getTramitesAdmin(): List<ProcedureResponse>
+
+    @GET("admin/usuarios")
+    suspend fun getUsuariosAdmin(): List<UsuarioAdminResponse>
 }

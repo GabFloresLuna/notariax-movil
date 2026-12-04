@@ -62,6 +62,9 @@ class DemoAuthRepository(
         return Result.success(perfiles[correo] ?: PerfilUsuario(correo.substringBefore('@'), "", "", correo, Rol.CLIENTE, TipoCuenta.PERSONA))
     }
 
+    /** F5-T4: todas las cuentas (las 4 de demostración y las registradas en esta sesión), para el panel admin. */
+    fun perfiles(): List<PerfilUsuario> = perfiles.values.toList()
+
     override suspend fun logout() {
         sesion.cerrarSesion()
     }

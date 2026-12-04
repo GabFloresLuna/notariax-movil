@@ -7,6 +7,7 @@ import cl.duoc.myapplication.data.borrador.BorradorEnArchivo
 import cl.duoc.myapplication.data.borrador.BorradorLocal
 import cl.duoc.myapplication.data.preferences.DataStorePreferenciasApp
 import cl.duoc.myapplication.data.preferences.PreferenciasApp
+import cl.duoc.myapplication.data.repository.AdminRepository
 import cl.duoc.myapplication.data.repository.AuthRepository
 import cl.duoc.myapplication.data.repository.ProcedureRepository
 import cl.duoc.myapplication.data.session.SessionManager
@@ -24,8 +25,11 @@ class DemoAppContainer(context: Context) : AppContainer {
     private val sesionDemo = DemoSessionManager { borradorLocal.borrar() }
 
     override val sessionManager: SessionManager = sesionDemo
-    override val authRepository: AuthRepository = DemoAuthRepository(sesionDemo)
+    private val authDemo = DemoAuthRepository(sesionDemo)
+    override val authRepository: AuthRepository = authDemo
     override val preferenciasApp: PreferenciasApp = DataStorePreferenciasApp(context)
     override val archivos: ArchivosRepository = ArchivosAndroid(context)
-    override val procedureRepository: ProcedureRepository = DemoProcedureRepository(sesionDemo, archivos = archivos)
+    private val tramitesDemo = DemoProcedureRepository(sesionDemo, archivos = archivos)
+    override val procedureRepository: ProcedureRepository = tramitesDemo
+    override val adminRepository: AdminRepository = DemoAdminRepository(sesionDemo, tramitesDemo, authDemo)
 }

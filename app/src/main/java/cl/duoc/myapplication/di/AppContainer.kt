@@ -13,6 +13,8 @@ import cl.duoc.myapplication.data.preferences.DataStorePreferenciasApp
 import cl.duoc.myapplication.data.preferences.PreferenciasApp
 import cl.duoc.myapplication.data.remote.ApiClient
 import cl.duoc.myapplication.data.remote.ApiService
+import cl.duoc.myapplication.data.repository.AdminRepository
+import cl.duoc.myapplication.data.repository.AdminRepositoryImpl
 import cl.duoc.myapplication.data.repository.AuthRepository
 import cl.duoc.myapplication.data.repository.AuthRepositoryImpl
 import cl.duoc.myapplication.data.repository.ProcedureRepository
@@ -34,6 +36,8 @@ interface AppContainer {
     val borradorLocal: BorradorLocal
     /** Firma avanzada: simulada en los dos flavors (F4-T2). */
     val proveedorFirma: ProveedorFirmaAvanzada
+    /** Panel de administración (F5-T4). */
+    val adminRepository: AdminRepository
 }
 
 /**
@@ -88,4 +92,6 @@ class DefaultAppContainer(context: Context) : AppContainer {
     override val procedureRepository: ProcedureRepository by lazy {
         ProcedureRepositoryImpl(api, sessionManager, database.procedureDao(), archivos)
     }
+
+    override val adminRepository: AdminRepository by lazy { AdminRepositoryImpl(api, sessionManager) }
 }
