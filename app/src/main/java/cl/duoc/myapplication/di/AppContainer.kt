@@ -3,29 +3,29 @@ package cl.duoc.myapplication.di
 import android.content.Context
 import android.content.pm.ApplicationInfo
 import cl.duoc.myapplication.data.archivos.ArchivosAndroid
+import cl.duoc.myapplication.data.archivos.ArchivosRepository
 import cl.duoc.myapplication.data.avisos.DataStoreEstadosConocidos
 import cl.duoc.myapplication.data.avisos.NotificacionesTramites
 import cl.duoc.myapplication.data.avisos.RevisorDeTramites
-import cl.duoc.myapplication.data.archivos.ArchivosRepository
-import cl.duoc.myapplication.data.session.CifradorKeystore
 import cl.duoc.myapplication.data.borrador.BorradorEnArchivo
 import cl.duoc.myapplication.data.borrador.BorradorLocal
 import cl.duoc.myapplication.data.firma.MockProveedorFirma
-import cl.duoc.myapplication.domain.ProveedorFirmaAvanzada
 import cl.duoc.myapplication.data.local.AppDatabase
 import cl.duoc.myapplication.data.preferences.DataStorePreferenciasApp
 import cl.duoc.myapplication.data.preferences.PreferenciasApp
 import cl.duoc.myapplication.data.remote.ApiClient
-import cl.duoc.myapplication.data.remote.NetworkConfig
 import cl.duoc.myapplication.data.remote.ApiService
+import cl.duoc.myapplication.data.remote.NetworkConfig
 import cl.duoc.myapplication.data.repository.AdminRepository
 import cl.duoc.myapplication.data.repository.AdminRepositoryImpl
 import cl.duoc.myapplication.data.repository.AuthRepository
 import cl.duoc.myapplication.data.repository.AuthRepositoryImpl
 import cl.duoc.myapplication.data.repository.ProcedureRepository
 import cl.duoc.myapplication.data.repository.ProcedureRepositoryImpl
+import cl.duoc.myapplication.data.session.CifradorKeystore
 import cl.duoc.myapplication.data.session.RoomSessionManager
 import cl.duoc.myapplication.data.session.SessionManager
+import cl.duoc.myapplication.domain.ProveedorFirmaAvanzada
 
 /**
  * Contenedor de dependencias: lo único que los ViewModels necesitan para construirse.
@@ -39,10 +39,13 @@ interface AppContainer {
     val preferenciasApp: PreferenciasApp
     val archivos: ArchivosRepository
     val borradorLocal: BorradorLocal
+
     /** Firma avanzada: simulada en los dos flavors (F4-T2). */
     val proveedorFirma: ProveedorFirmaAvanzada
+
     /** Panel de administración (F5-T4). */
     val adminRepository: AdminRepository
+
     /** Avisos de cambios de estado de los trámites (F6-T2). */
     val revisorDeTramites: RevisorDeTramites
 }
@@ -51,6 +54,7 @@ interface AppContainer {
  * Implementación real: Room local + API de Xano. Cada objeto se crea una sola vez, cuando
  * se pide por primera vez.
  */
+
 /**
  * Contenedor que habla con un servidor real.
  * @param urlServidor URL base de la API; la entrega cada flavor (ej: xano) en su ContainerFactory.
@@ -92,13 +96,15 @@ class DefaultAppContainer(context: Context, urlServidor: String) : AppContainer 
     private val database: AppDatabase by lazy { AppDatabase.crear(appContext) }
 
     // Sesión única: la usan el interceptor de red y los repositorios
-    override val sessionManager: SessionManager by lazy { RoomSessionManager(
+    override val sessionManager: SessionManager by lazy {
+        RoomSessionManager(
             database.usuarioDao(),
             database.procedureDao(),
             // F7-T1: al salir no quedan en el teléfono el borrador ni los documentos abiertos o descargados
             alCerrarSesion = { borradorLocal.borrar(); archivos.borrarTemporales() },
             cifrador = CifradorKeystore()
-        ) }
+        )
+    }
 
     // El log HTTP solo se activa en builds debug
     private val esDebug = (appContext.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0

@@ -6,8 +6,8 @@ import cl.duoc.myapplication.domain.FirmaAvanzada
 import cl.duoc.myapplication.domain.ProveedorFirmaAvanzada
 import cl.duoc.myapplication.domain.ResultadoFirmaAvanzada
 import cl.duoc.myapplication.domain.VinculacionEToken
-import kotlinx.coroutines.delay
 import kotlin.random.Random
+import kotlinx.coroutines.delay
 
 /**
  * Firma avanzada simulada (F4-T2): certificados ficticios con PIN de prueba, e-token que se

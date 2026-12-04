@@ -22,6 +22,7 @@ import org.junit.Test
 class BandejaNotarioViewModelTest {
 
     @Before fun usarDispatcherDePrueba() = Dispatchers.setMain(UnconfinedTestDispatcher())
+
     @After fun restaurarDispatcher() = Dispatchers.resetMain()
 
     private fun tramite(id: String, estado: ProcedureStatus, creado: Long, firma: TipoFirma = TipoFirma.SIMPLE) =

@@ -5,21 +5,21 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.pdf.PdfRenderer
-import android.os.ParcelFileDescriptor
-import cl.duoc.myapplication.domain.FirmaDibujada
-import cl.duoc.myapplication.domain.FirmaManuscrita
-import cl.duoc.myapplication.ui.theme.ColoresDocumento
 import android.net.Uri
+import android.os.ParcelFileDescriptor
 import android.provider.OpenableColumns
 import cl.duoc.myapplication.domain.ContenidoDocumento
+import cl.duoc.myapplication.domain.FirmaDibujada
+import cl.duoc.myapplication.domain.FirmaManuscrita
 import cl.duoc.myapplication.domain.ValidadorArchivos
 import cl.duoc.myapplication.model.Documento
+import cl.duoc.myapplication.ui.theme.ColoresDocumento
+import java.io.File
+import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import java.io.File
-import java.io.IOException
 
 /**
  * Implementación real con ContentResolver; todo el trabajo con archivos corre fuera del hilo principal.

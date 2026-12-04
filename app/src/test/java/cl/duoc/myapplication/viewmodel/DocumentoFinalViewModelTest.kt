@@ -8,6 +8,7 @@ import cl.duoc.myapplication.model.Documento
 import cl.duoc.myapplication.model.Procedure
 import cl.duoc.myapplication.model.ProcedureStatus
 import cl.duoc.myapplication.model.TipoFirma
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -20,13 +21,13 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import java.io.File
 
 /** F6-T5: descargar y compartir el documento finalizado desde el detalle. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class DocumentoFinalViewModelTest {
 
     @Before fun usarDispatcherDePrueba() = Dispatchers.setMain(UnconfinedTestDispatcher())
+
     @After fun restaurarDispatcher() = Dispatchers.resetMain()
 
     private val documento = Documento("demo://documento/Poder simple demo.pdf", "Poder simple demo.pdf")

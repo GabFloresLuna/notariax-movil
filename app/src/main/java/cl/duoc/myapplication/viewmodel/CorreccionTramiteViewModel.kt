@@ -1,10 +1,10 @@
 package cl.duoc.myapplication.viewmodel
 
-import cl.duoc.myapplication.data.repository.mensajeParaUsuario
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cl.duoc.myapplication.data.archivos.ArchivosRepository
 import cl.duoc.myapplication.data.repository.ProcedureRepository
+import cl.duoc.myapplication.data.repository.mensajeParaUsuario
 import cl.duoc.myapplication.domain.CorreccionTramite
 import cl.duoc.myapplication.domain.Formato
 import cl.duoc.myapplication.domain.ValidadorArchivos
@@ -196,7 +196,9 @@ class CorreccionTramiteViewModel(
             val resultado = repository.reenviarCorregido(
                 tramite.id, datos.takeIf { cambios.isNotEmpty() }, estado.reemplazos, resumen
             )
-            _uiState.update { it.copy(enviando = false, errorEnvio = resultado.exceptionOrNull()?.let { e -> mensajeParaUsuario(e, "No se pudo reenviar") }) }
+            _uiState.update {
+                it.copy(enviando = false, errorEnvio = resultado.exceptionOrNull()?.let { e -> mensajeParaUsuario(e, "No se pudo reenviar") })
+            }
             if (resultado.isSuccess) _eventos.send(CorreccionEvento.Reenviado)
         }
     }

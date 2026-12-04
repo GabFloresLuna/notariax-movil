@@ -9,7 +9,11 @@ import java.time.format.ResolverStyle
 
 /** Tipo de dato de un campo de formato; decide el teclado y la validación. */
 enum class TipoCampo {
-    TEXTO, RUT, FECHA, MONTO, SELECCION;
+    TEXTO,
+    RUT,
+    FECHA,
+    MONTO,
+    SELECCION;
 
     companion object {
         fun desdeTexto(texto: String?): TipoCampo =

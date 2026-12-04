@@ -5,11 +5,11 @@ import cl.duoc.myapplication.model.DatosTramite
 import cl.duoc.myapplication.model.Documento
 import cl.duoc.myapplication.model.EventoTramite
 import cl.duoc.myapplication.model.Firmante
-import cl.duoc.myapplication.model.Observacion
 import cl.duoc.myapplication.model.NuevaObservacion
+import cl.duoc.myapplication.model.Observacion
 import cl.duoc.myapplication.model.Procedure
-import cl.duoc.myapplication.model.ReemplazoDocumento
 import cl.duoc.myapplication.model.ProcedureStatus
+import cl.duoc.myapplication.model.ReemplazoDocumento
 import cl.duoc.myapplication.model.ResultadoVerificacion
 import cl.duoc.myapplication.model.TipoFirma
 
@@ -62,12 +62,14 @@ class FakeProcedureRepository(
 
     /** Cada guardado en el servidor: (id recibido, datos). */
     val borradoresGuardados = mutableListOf<Pair<String?, DatosTramite>>()
+
     /** Lo que responde guardarBorrador; por defecto un borrador con id "50". */
     var respuestaBorrador: (String?, DatosTramite) -> Result<Procedure> = { id, datos ->
         Result.success(
             Procedure(id ?: "50", datos.rut, datos.nombreCompleto, datos.tipoPersona, datos.tipoFirma, ProcedureStatus.BORRADOR, 0L)
         )
     }
+
     /** Cada envío de borrador: (id, documentos, mecanismo). */
     val borradoresEnviados = mutableListOf<Triple<String, List<Documento>, String>>()
     var respuestaEnviarBorrador: Result<Procedure> = Result.failure(UnsupportedOperationException())

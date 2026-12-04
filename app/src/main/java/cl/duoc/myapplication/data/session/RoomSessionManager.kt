@@ -29,6 +29,7 @@ class RoomSessionManager(
     override val sesionExpirada: SharedFlow<Unit> = _sesionExpirada.asSharedFlow()
 
     @Volatile private var token: String? = null
+
     @Volatile private var cargado = false
 
     override fun tokenActual(): String? {

@@ -34,9 +34,15 @@ internal object GeneradorDocumentoFormato {
     private class Dibujante(private val pdf: PdfDocument, private val contenido: ContenidoDocumento) {
 
         private val marca = Paint().apply { color = ColoresDocumento.DORADO; textSize = 14f; typeface = Typeface.DEFAULT_BOLD; isAntiAlias = true }
-        private val titulo = Paint().apply { color = ColoresDocumento.NEGRO; textSize = 20f; typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD); isAntiAlias = true }
-        private val subtitulo = Paint().apply { color = ColoresDocumento.NEGRO; textSize = 12f; typeface = Typeface.DEFAULT_BOLD; isAntiAlias = true }
-        private val etiqueta = Paint().apply { color = ColoresDocumento.GRIS_TEXTO; textSize = 10f; typeface = Typeface.DEFAULT_BOLD; isAntiAlias = true }
+        private val titulo = Paint().apply {
+            color = ColoresDocumento.NEGRO; textSize = 20f; typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD); isAntiAlias = true
+        }
+        private val subtitulo = Paint().apply {
+            color = ColoresDocumento.NEGRO; textSize = 12f; typeface = Typeface.DEFAULT_BOLD; isAntiAlias = true
+        }
+        private val etiqueta = Paint().apply {
+            color = ColoresDocumento.GRIS_TEXTO; textSize = 10f; typeface = Typeface.DEFAULT_BOLD; isAntiAlias = true
+        }
         private val texto = Paint().apply { color = ColoresDocumento.NEGRO; textSize = 11f; isAntiAlias = true }
         private val pie = Paint().apply { color = ColoresDocumento.GRIS_TEXTO; textSize = 8.5f; isAntiAlias = true }
         private val linea = Paint().apply { color = ColoresDocumento.DORADO; strokeWidth = 2f }

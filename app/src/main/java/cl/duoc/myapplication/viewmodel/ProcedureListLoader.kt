@@ -1,8 +1,8 @@
 package cl.duoc.myapplication.viewmodel
 
-import cl.duoc.myapplication.data.repository.mensajeParaUsuario
 import cl.duoc.myapplication.data.repository.ProcedureRepository
 import cl.duoc.myapplication.data.repository.SinConexionException
+import cl.duoc.myapplication.data.repository.mensajeParaUsuario
 import cl.duoc.myapplication.model.HistoryUiState
 import cl.duoc.myapplication.model.Procedure
 

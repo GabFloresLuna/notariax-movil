@@ -1,6 +1,5 @@
 package cl.duoc.myapplication.ui.screen
 
-import androidx.compose.ui.semantics.selected
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -28,6 +27,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -159,7 +159,7 @@ private fun Contadores(estado: BandejaNotarioUiState, onFiltro: (FiltroBandeja) 
 }
 
 @Composable
-private fun Contador(etiqueta: String, valor: Int, modifier: Modifier, onClick: () -> Unit) {
+private fun Contador(etiqueta: String, valor: Int, modifier: Modifier = Modifier, onClick: () -> Unit) {
     NxCard(
         modifier = modifier.semantics(mergeDescendants = true) { contentDescription = "$etiqueta: $valor. Toca para filtrar" },
         onClick = onClick

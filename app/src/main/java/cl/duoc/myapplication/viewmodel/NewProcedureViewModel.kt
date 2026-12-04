@@ -1,32 +1,30 @@
 package cl.duoc.myapplication.viewmodel
 
-import cl.duoc.myapplication.data.repository.mensajeParaUsuario
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import cl.duoc.myapplication.data.archivos.ArchivosRepository
 import cl.duoc.myapplication.data.borrador.BorradorLocal
 import cl.duoc.myapplication.data.repository.NoEncontradoException
-import cl.duoc.myapplication.domain.BorradorAsistente
-import cl.duoc.myapplication.model.DatosTramite
-import cl.duoc.myapplication.model.EstadoGuardado
-import cl.duoc.myapplication.model.MecanismoFirma
-import cl.duoc.myapplication.model.ProcedureStatus
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
-import cl.duoc.myapplication.data.archivos.ArchivosRepository
 import cl.duoc.myapplication.data.repository.ProcedureRepository
+import cl.duoc.myapplication.data.repository.mensajeParaUsuario
 import cl.duoc.myapplication.domain.AsistenteTramite
+import cl.duoc.myapplication.domain.BorradorAsistente
 import cl.duoc.myapplication.domain.DocumentoFormato
-import cl.duoc.myapplication.model.VistaPreviaFirma
 import cl.duoc.myapplication.domain.FirmaDibujada
 import cl.duoc.myapplication.domain.Formato
 import cl.duoc.myapplication.domain.MultiFirma
 import cl.duoc.myapplication.domain.OrigenTramite
 import cl.duoc.myapplication.domain.PasoAsistente
 import cl.duoc.myapplication.domain.ValidadorArchivos
+import cl.duoc.myapplication.model.DatosTramite
 import cl.duoc.myapplication.model.Documento
+import cl.duoc.myapplication.model.EstadoGuardado
+import cl.duoc.myapplication.model.MecanismoFirma
+import cl.duoc.myapplication.model.ProcedureStatus
 import cl.duoc.myapplication.model.ProcedureUiState
 import cl.duoc.myapplication.model.TipoFirma
 import cl.duoc.myapplication.model.TipoPersona
+import cl.duoc.myapplication.model.VistaPreviaFirma
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -34,6 +32,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 sealed interface NuevoTramiteEvento {
     /** El resumen está confirmado: hay que pasar a la pantalla de firma. */
@@ -272,7 +272,13 @@ class NewProcedureViewModel(
         }
     }
 
-    fun onQuitarFirmante(correo: String) = _uiState.update { estado -> estado.copy(firmantes = estado.firmantes.filterNot { it.correo == correo }) }
+    fun onQuitarFirmante(correo: String) = _uiState.update { estado ->
+        estado.copy(
+            firmantes = estado.firmantes.filterNot {
+                it.correo == correo
+            }
+        )
+    }
 
     fun onCampoFormatoChange(clave: String, valor: String) {
         _uiState.update { it.copy(datosFormato = it.datosFormato + (clave to valor), erroresFormato = it.erroresFormato - clave) }

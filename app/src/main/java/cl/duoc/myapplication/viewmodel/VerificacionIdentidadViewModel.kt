@@ -14,12 +14,15 @@ import kotlinx.coroutines.launch
 enum class EtapaIdentidad {
     /** Explicación antes de empezar. */
     INICIO,
+
     /** La guía animada recorre las instrucciones. */
     GUIA,
+
     /** Terminó la guía: quien hace la demo elige el resultado. */
     ELEGIR_RESULTADO,
     VERIFICADA,
     FALLIDA,
+
     /** Se agotaron los intentos. */
     BLOQUEADA
 }

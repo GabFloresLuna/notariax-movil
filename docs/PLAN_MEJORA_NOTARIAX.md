@@ -333,7 +333,7 @@ Cada uno con 3–6 campos (`CampoFormato`) y su tipo de firma permitido.
 - [x] **F7-T4 · Accesibilidad.** `contentDescription` en todos los íconos e imágenes, tamaños táctiles ≥ 48 dp, soporte de escala de fuente 200 %, orden de foco lógico, TalkBack probado en el flujo principal. Revisar con `accessibility-review` del plugin Design.
 - [x] **F7-T5 · Adaptativo y edge-to-edge.** Insets correctos (ya se llama `enableEdgeToEdge()`), layouts que funcionen en teléfonos pequeños y en tablet/plegable (lista-detalle con `ListDetailPaneScaffold` para la bandeja del notario).
 - [x] **F7-T6 · Rendimiento.** `LazyColumn` con `key` y `contentType`, evitar recomposiciones (parámetros estables), *Baseline Profile* para el arranque.
-- [ ] **F7-T7 · Calidad de código.** `ktlint` o `detekt` + Android Lint en CI; cero warnings nuevos.
+- [x] **F7-T7 · Calidad de código.** `ktlint` o `detekt` + Android Lint en CI; cero warnings nuevos.
 
 ### FASE 8 — Pruebas, documentación y entrega
 

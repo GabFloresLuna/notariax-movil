@@ -6,9 +6,8 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import cl.duoc.myapplication.NotariaXApp
 import cl.duoc.myapplication.viewmodel.AdvancedSignatureViewModel
+import cl.duoc.myapplication.viewmodel.BandejaNotarioViewModel
 import cl.duoc.myapplication.viewmodel.CandadoAppViewModel
-import cl.duoc.myapplication.viewmodel.PanelAdminViewModel
-import cl.duoc.myapplication.viewmodel.VerificadorViewModel
 import cl.duoc.myapplication.viewmodel.CorreccionTramiteViewModel
 import cl.duoc.myapplication.viewmodel.DetalleTramiteViewModel
 import cl.duoc.myapplication.viewmodel.ForgotPasswordViewModel
@@ -18,10 +17,11 @@ import cl.duoc.myapplication.viewmodel.MainViewModel
 import cl.duoc.myapplication.viewmodel.MisTramitesViewModel
 import cl.duoc.myapplication.viewmodel.NewProcedureViewModel
 import cl.duoc.myapplication.viewmodel.OnboardingViewModel
+import cl.duoc.myapplication.viewmodel.PanelAdminViewModel
 import cl.duoc.myapplication.viewmodel.PerfilViewModel
-import cl.duoc.myapplication.viewmodel.BandejaNotarioViewModel
-import cl.duoc.myapplication.viewmodel.RevisionTramiteViewModel
 import cl.duoc.myapplication.viewmodel.RegisterViewModel
+import cl.duoc.myapplication.viewmodel.RevisionTramiteViewModel
+import cl.duoc.myapplication.viewmodel.VerificadorViewModel
 import cl.duoc.myapplication.viewmodel.VisorDocumentoViewModel
 
 /**

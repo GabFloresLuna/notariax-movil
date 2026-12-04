@@ -2,26 +2,25 @@ package cl.duoc.myapplication.data.repository
 
 import cl.duoc.myapplication.data.local.DocumentoEntity
 import cl.duoc.myapplication.data.local.ProcedureEntity
+import cl.duoc.myapplication.domain.CampoFormato
+import cl.duoc.myapplication.domain.Formato
+import cl.duoc.myapplication.domain.TipoCampo
 import cl.duoc.myapplication.model.Documento
 import cl.duoc.myapplication.model.DocumentoResponse
 import cl.duoc.myapplication.model.EventoResponse
 import cl.duoc.myapplication.model.EventoTramite
 import cl.duoc.myapplication.model.Firmante
 import cl.duoc.myapplication.model.FirmanteApi
+import cl.duoc.myapplication.model.FormatoResponse
 import cl.duoc.myapplication.model.Observacion
 import cl.duoc.myapplication.model.ObservacionResponse
-import cl.duoc.myapplication.model.ResultadoVerificacion
-import cl.duoc.myapplication.model.Rol
-import cl.duoc.myapplication.model.VerificacionResponse
 import cl.duoc.myapplication.model.Procedure
 import cl.duoc.myapplication.model.ProcedureResponse
 import cl.duoc.myapplication.model.ProcedureStatus
+import cl.duoc.myapplication.model.ResultadoVerificacion
+import cl.duoc.myapplication.model.Rol
 import cl.duoc.myapplication.model.TipoFirma
-import cl.duoc.myapplication.domain.CampoFormato
-import cl.duoc.myapplication.domain.Formato
-import cl.duoc.myapplication.domain.TipoCampo
-import cl.duoc.myapplication.model.FormatoResponse
-
+import cl.duoc.myapplication.model.VerificacionResponse
 import com.google.gson.Gson
 import com.google.gson.JsonObject
 

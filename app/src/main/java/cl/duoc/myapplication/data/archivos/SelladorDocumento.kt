@@ -112,7 +112,9 @@ internal object SelladorDocumento {
 
         // Textos a la derecha del QR; el primero destacado
         val tamano = (ancho / 60f).coerceIn(7f, 10f)
-        val destacado = Paint().apply { color = ColoresDocumento.NEGRO; textSize = tamano + 1.5f; typeface = Typeface.DEFAULT_BOLD; isAntiAlias = true }
+        val destacado = Paint().apply {
+            color = ColoresDocumento.NEGRO; textSize = tamano + 1.5f; typeface = Typeface.DEFAULT_BOLD; isAntiAlias = true
+        }
         val normal = Paint().apply { color = ColoresDocumento.GRIS_TEXTO; textSize = tamano; isAntiAlias = true }
         val xTexto = xQr + ladoQr + MARGEN_PIE
         val anchoTexto = ancho - xTexto - MARGEN_PIE

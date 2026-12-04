@@ -1,11 +1,11 @@
 package cl.duoc.myapplication.data.remote
 
 import cl.duoc.myapplication.data.session.SessionManager
+import java.util.concurrent.TimeUnit
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
-import java.util.concurrent.TimeUnit
 
 /**
  * Crea el cliente de red de la app: timeouts, token automático y log solo en debug.

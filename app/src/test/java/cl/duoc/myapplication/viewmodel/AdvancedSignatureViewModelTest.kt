@@ -30,6 +30,7 @@ class AdvancedSignatureViewModelTest {
     private val dispatcher = StandardTestDispatcher()
 
     @Before fun usarDispatcherDePrueba() = Dispatchers.setMain(dispatcher)
+
     @After fun restaurarDispatcher() = Dispatchers.resetMain()
 
     // El proveedor usa el reloj virtual de la prueba: las pausas y la confirmación no esperan de verdad

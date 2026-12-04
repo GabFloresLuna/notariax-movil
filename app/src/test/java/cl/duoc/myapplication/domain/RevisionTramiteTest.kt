@@ -44,7 +44,12 @@ class RevisionTramiteTest {
             RevisionTramite.errorDevolucion(listOf(NuevaObservacion("  ", "a.pdf")))
         )
         assertNull(RevisionTramite.errorDevolucion(listOf(NuevaObservacion(" Falta la firma "))))
-        assertEquals(listOf("Falta la firma"), RevisionTramite.validas(listOf(NuevaObservacion(" Falta la firma "), NuevaObservacion(""))).map { it.texto })
+        assertEquals(
+            listOf("Falta la firma"),
+            RevisionTramite.validas(listOf(NuevaObservacion(" Falta la firma "), NuevaObservacion(""))).map {
+                it.texto
+            }
+        )
     }
 
     @Test

@@ -6,6 +6,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.androidx.baselineprofile)
+    alias(libs.plugins.ktlint)
 }
 
 android {
@@ -52,6 +53,16 @@ android {
         compose = true
     }
 
+    // F7-T7: Android Lint. Lo que ya existía queda en lint-baseline.xml; cualquier error nuevo
+    // detiene la compilación de lint. Regenerar el baseline: ./gradlew :app:updateLintBaseline
+    lint {
+        baseline = file("lint-baseline.xml")
+        abortOnError = true
+        checkDependencies = false
+        // Los avisos de versiones nuevas de librerías se revisan a mano, no frenan el build
+        disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion")
+    }
+
     // Dos versiones de la app: "xano" usa el servidor real y "demo" funciona sola, sin internet
     flavorDimensions += "ambiente"
     productFlavors {
@@ -64,6 +75,18 @@ android {
             applicationIdSuffix = ".demo"
             versionNameSuffix = "-demo"
         }
+    }
+}
+
+// F7-T7: ktlint (estilo android_studio + reglas de Compose, ver .editorconfig). Lo que ya
+// existía queda en config/ktlint/baseline.xml; ./gradlew ktlintCheck falla solo con problemas nuevos.
+// Corregir el formato automáticamente: ./gradlew ktlintFormat
+ktlint {
+    version.set(libs.versions.ktlint)
+    android.set(true)
+    baseline.set(file("config/ktlint/baseline.xml"))
+    filter {
+        exclude { it.file.path.contains("generated") || it.file.path.contains("build") }
     }
 }
 
@@ -140,4 +163,6 @@ dependencies {
     implementation(libs.androidx.compose.material3.adaptive.navigation)
     // F7-T6: instala el Baseline Profile al instalar la app, para que el arranque sea más rápido
     implementation(libs.androidx.profileinstaller)
+    // F7-T7: reglas de Compose para ktlint (solo análisis, no va en la app)
+    ktlintRuleset(libs.compose.rules.ktlint)
 }

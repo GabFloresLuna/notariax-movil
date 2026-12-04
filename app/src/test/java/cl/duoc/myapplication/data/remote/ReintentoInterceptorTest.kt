@@ -21,6 +21,7 @@ class ReintentoInterceptorTest {
         .build()
 
     @Before fun iniciar() = servidor.start()
+
     @After fun detener() = servidor.shutdown()
 
     private fun llamar(post: Boolean = false): Int {

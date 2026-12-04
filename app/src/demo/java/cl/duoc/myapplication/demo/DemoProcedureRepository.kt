@@ -18,8 +18,8 @@ import cl.duoc.myapplication.model.Firmante
 import cl.duoc.myapplication.model.NuevaObservacion
 import cl.duoc.myapplication.model.Observacion
 import cl.duoc.myapplication.model.Procedure
-import cl.duoc.myapplication.model.ReemplazoDocumento
 import cl.duoc.myapplication.model.ProcedureStatus
+import cl.duoc.myapplication.model.ReemplazoDocumento
 import cl.duoc.myapplication.model.ResultadoVerificacion
 import cl.duoc.myapplication.model.Rol
 import cl.duoc.myapplication.model.TipoFirma
@@ -60,7 +60,14 @@ class DemoProcedureRepository(
         firmantes: List<Firmante>
     ): Result<Procedure> {
         if (!sesion.haySesion()) return Result.failure(SesionExpiradaException())
-        ValidadorArchivos.validarCantidad(0, ValidadorArchivos.cuentanParaElMaximo(documentos.map { it.nombre }))?.let { return Result.failure(IllegalArgumentException(it)) }
+        ValidadorArchivos.validarCantidad(
+            0,
+            ValidadorArchivos.cuentanParaElMaximo(
+                documentos.map {
+                    it.nombre
+                }
+            )
+        )?.let { return Result.failure(IllegalArgumentException(it)) }
         delay(esperaMs)
         val guardados = documentos.map { archivos?.guardarCopiaLocal(it) ?: it }
 
@@ -128,7 +135,14 @@ class DemoProcedureRepository(
         mecanismoFirma: String
     ): Result<Procedure> {
         if (!sesion.haySesion()) return Result.failure(SesionExpiradaException())
-        ValidadorArchivos.validarCantidad(0, ValidadorArchivos.cuentanParaElMaximo(documentos.map { it.nombre }))?.let { return Result.failure(IllegalArgumentException(it)) }
+        ValidadorArchivos.validarCantidad(
+            0,
+            ValidadorArchivos.cuentanParaElMaximo(
+                documentos.map {
+                    it.nombre
+                }
+            )
+        )?.let { return Result.failure(IllegalArgumentException(it)) }
         delay(esperaMs)
         val guardados = documentos.map { archivos?.guardarCopiaLocal(it) ?: it }
         val momento = ahora()

@@ -22,6 +22,7 @@ class VerificacionIdentidadViewModelTest {
     private val dispatcher = StandardTestDispatcher()
 
     @Before fun usarDispatcherDePrueba() = Dispatchers.setMain(dispatcher)
+
     @After fun restaurarDispatcher() = Dispatchers.resetMain()
 
     private fun terminarGuia(vm: VerificacionIdentidadViewModel, scope: kotlinx.coroutines.test.TestScope) {

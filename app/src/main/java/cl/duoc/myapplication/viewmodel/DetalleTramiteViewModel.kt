@@ -1,22 +1,22 @@
 package cl.duoc.myapplication.viewmodel
 
-import cl.duoc.myapplication.data.repository.esReintentable
-import cl.duoc.myapplication.data.repository.mensajeParaUsuario
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cl.duoc.myapplication.data.archivos.ArchivosRepository
 import cl.duoc.myapplication.data.repository.ProcedureRepository
+import cl.duoc.myapplication.data.repository.SinConexionException
+import cl.duoc.myapplication.data.repository.esReintentable
+import cl.duoc.myapplication.data.repository.mensajeParaUsuario
+import cl.duoc.myapplication.data.session.SessionManager
 import cl.duoc.myapplication.domain.Comprobante
 import cl.duoc.myapplication.domain.DocumentoFinal
-import java.io.File
-import cl.duoc.myapplication.data.repository.SinConexionException
-import cl.duoc.myapplication.data.session.SessionManager
 import cl.duoc.myapplication.domain.ProcedureStateMachine
 import cl.duoc.myapplication.model.EventoTramite
 import cl.duoc.myapplication.model.Observacion
 import cl.duoc.myapplication.model.Procedure
 import cl.duoc.myapplication.model.ProcedureStatus
 import cl.duoc.myapplication.model.Rol
+import java.io.File
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,9 +32,9 @@ data class DetalleTramiteUiState(
     val observaciones: List<Observacion> = emptyList(),
     val rol: Rol = Rol.CLIENTE,
     val isLoading: Boolean = true,
-    val errorMessage: String? = null,       // No se pudo cargar el trámite (pantalla de error)
-    val aviso: String? = null,              // Se ve, pero con algo que avisar (ej: sin conexión)
-    val avisoHistorial: String? = null,     // El historial u observaciones no se pudieron cargar
+    val errorMessage: String? = null, // No se pudo cargar el trámite (pantalla de error)
+    val aviso: String? = null, // Se ve, pero con algo que avisar (ej: sin conexión)
+    val avisoHistorial: String? = null, // El historial u observaciones no se pudieron cargar
     val accionEnCurso: Boolean = false,
     val preparandoDocumento: Boolean = false // F6-T5: generando el PDF con el código y el QR
 ) {

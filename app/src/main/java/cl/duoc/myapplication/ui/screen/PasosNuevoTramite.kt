@@ -24,11 +24,11 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Email
-import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material.icons.filled.Search
@@ -56,19 +56,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import cl.duoc.myapplication.domain.AsistenteTramite
 import cl.duoc.myapplication.domain.CampoFormato
 import cl.duoc.myapplication.domain.CatalogoFirmas
 import cl.duoc.myapplication.domain.Checkout
-import cl.duoc.myapplication.ui.components.NxBoleta
 import cl.duoc.myapplication.domain.Formato
 import cl.duoc.myapplication.domain.MultiFirma
-import cl.duoc.myapplication.ui.components.NxFilaFirmante
-import cl.duoc.myapplication.ui.components.NxQuitarFirmante
 import cl.duoc.myapplication.domain.OrigenTramite
-import cl.duoc.myapplication.domain.AsistenteTramite
-import cl.duoc.myapplication.domain.ValidadorArchivos
 import cl.duoc.myapplication.domain.PasoAsistente
 import cl.duoc.myapplication.domain.TipoCampo
+import cl.duoc.myapplication.domain.ValidadorArchivos
 import cl.duoc.myapplication.domain.formatearPesos
 import cl.duoc.myapplication.model.Documento
 import cl.duoc.myapplication.model.ProcedureUiState
@@ -80,7 +77,10 @@ import cl.duoc.myapplication.ui.components.CustomRadioGroup
 import cl.duoc.myapplication.ui.components.EmptyState
 import cl.duoc.myapplication.ui.components.ErrorState
 import cl.duoc.myapplication.ui.components.LoadingSkeleton
+import cl.duoc.myapplication.ui.components.NxBoleta
 import cl.duoc.myapplication.ui.components.NxCard
+import cl.duoc.myapplication.ui.components.NxFilaFirmante
+import cl.duoc.myapplication.ui.components.NxQuitarFirmante
 import cl.duoc.myapplication.ui.components.NxSecondaryButton
 import cl.duoc.myapplication.ui.components.NxTextButton
 import cl.duoc.myapplication.ui.components.NxTextField
@@ -283,22 +283,36 @@ internal fun PasoAntecedentes(estado: ProcedureUiState, acciones: AccionesAsiste
             onOptionSelected = acciones.onTipoPersona
         )
         if (estado.tipoPersona == TipoPersona.EMPRESA) {
-            NxTextField(estado.rut, acciones.onRut, "RUT de la empresa", placeholder = "76.123.456-0",
-                leadingIcon = Icons.Filled.Badge, errorMessage = estado.rutError)
-            NxTextField(estado.razonSocial, acciones.onRazonSocial, "Razón social",
-                leadingIcon = Icons.Filled.Business, errorMessage = estado.razonSocialError)
-            NxTextField(estado.direccion, acciones.onDireccion, "Dirección",
-                leadingIcon = Icons.Filled.LocationOn, errorMessage = estado.direccionError)
-            NxTextField(estado.representante, acciones.onRepresentante, "Representante legal",
-                leadingIcon = Icons.Filled.Person, errorMessage = estado.representanteError)
+            NxTextField(
+                estado.rut, acciones.onRut, "RUT de la empresa", placeholder = "76.123.456-0",
+                leadingIcon = Icons.Filled.Badge, errorMessage = estado.rutError
+            )
+            NxTextField(
+                estado.razonSocial, acciones.onRazonSocial, "Razón social",
+                leadingIcon = Icons.Filled.Business, errorMessage = estado.razonSocialError
+            )
+            NxTextField(
+                estado.direccion, acciones.onDireccion, "Dirección",
+                leadingIcon = Icons.Filled.LocationOn, errorMessage = estado.direccionError
+            )
+            NxTextField(
+                estado.representante, acciones.onRepresentante, "Representante legal",
+                leadingIcon = Icons.Filled.Person, errorMessage = estado.representanteError
+            )
             OtrosFirmantes(estado, acciones)
         } else {
-            NxTextField(estado.rut, acciones.onRut, "RUT", placeholder = "12.345.678-5",
-                leadingIcon = Icons.Filled.Badge, errorMessage = estado.rutError)
-            NxTextField(estado.nombre, acciones.onNombre, "Nombre",
-                leadingIcon = Icons.Filled.Person, errorMessage = estado.nombreError)
-            NxTextField(estado.apellido, acciones.onApellido, "Apellido",
-                leadingIcon = Icons.Filled.Person, errorMessage = estado.apellidoError)
+            NxTextField(
+                estado.rut, acciones.onRut, "RUT", placeholder = "12.345.678-5",
+                leadingIcon = Icons.Filled.Badge, errorMessage = estado.rutError
+            )
+            NxTextField(
+                estado.nombre, acciones.onNombre, "Nombre",
+                leadingIcon = Icons.Filled.Person, errorMessage = estado.nombreError
+            )
+            NxTextField(
+                estado.apellido, acciones.onApellido, "Apellido",
+                leadingIcon = Icons.Filled.Person, errorMessage = estado.apellidoError
+            )
         }
 
         estado.formato?.let { formato ->
@@ -333,11 +347,15 @@ private fun OtrosFirmantes(estado: ProcedureUiState, acciones: AccionesAsistente
         NxFilaFirmante(firmante, accion = { NxQuitarFirmante(firmante) { acciones.onQuitarFirmante(firmante.correo) } })
     }
     if (estado.firmantes.size < MultiFirma.MAXIMO) {
-        NxTextField(estado.nombreFirmante, acciones.onNombreFirmante, "Nombre del firmante",
-            leadingIcon = Icons.Filled.Person, errorMessage = estado.nombreFirmanteError)
-        NxTextField(estado.correoFirmante, acciones.onCorreoFirmante, "Correo del firmante",
+        NxTextField(
+            estado.nombreFirmante, acciones.onNombreFirmante, "Nombre del firmante",
+            leadingIcon = Icons.Filled.Person, errorMessage = estado.nombreFirmanteError
+        )
+        NxTextField(
+            estado.correoFirmante, acciones.onCorreoFirmante, "Correo del firmante",
             placeholder = "nombre@notariax.test", leadingIcon = Icons.Filled.Email,
-            keyboardType = KeyboardType.Email, errorMessage = estado.correoFirmanteError)
+            keyboardType = KeyboardType.Email, errorMessage = estado.correoFirmanteError
+        )
         NxSecondaryButton(text = "Agregar firmante", onClick = acciones.onAgregarFirmante, icon = Icons.Filled.PersonAdd)
     } else {
         Ayuda("Llegaste al máximo de ${MultiFirma.MAXIMO} firmantes.")

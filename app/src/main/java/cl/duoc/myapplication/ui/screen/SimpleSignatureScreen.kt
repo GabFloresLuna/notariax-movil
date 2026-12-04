@@ -1,7 +1,5 @@
 package cl.duoc.myapplication.ui.screen
 
-import androidx.compose.ui.semantics.heading
-import cl.duoc.myapplication.ui.components.PantallaProtegida
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -42,8 +40,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -64,6 +62,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -83,6 +82,7 @@ import cl.duoc.myapplication.model.VistaPreviaFirma
 import cl.duoc.myapplication.ui.components.AppHeader
 import cl.duoc.myapplication.ui.components.NxPrimaryButton
 import cl.duoc.myapplication.ui.components.NxSecondaryButton
+import cl.duoc.myapplication.ui.components.PantallaProtegida
 import cl.duoc.myapplication.ui.components.SimulationBanner
 import cl.duoc.myapplication.ui.theme.ColoresFirma
 import cl.duoc.myapplication.ui.theme.Dimens
@@ -166,7 +166,7 @@ private fun ContenidoFirma(
     state: SimpleSignatureUiState,
     errorEnvio: String?,
     enviando: Boolean,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
     onTamano: (Float, Float) -> Unit,
     onTrazoIniciado: (Offset) -> Unit,
     onTrazoContinuado: (Offset) -> Unit,
@@ -290,7 +290,7 @@ private fun DrawScope.dibujarTrazo(trazo: List<Offset>, color: androidx.compose.
 
 /** Dibuja una firma en coordenadas relativas ocupando todo el espacio del modificador. */
 @Composable
-private fun FirmaEscalada(firma: FirmaDibujada, modifier: Modifier) {
+private fun FirmaEscalada(firma: FirmaDibujada, modifier: Modifier = Modifier) {
     val tinta = ColoresFirma.tinta(firma.tinta)
     Canvas(modifier.aspectRatio(firma.proporcion)) {
         val ancho = firma.grosor.fraccionAlto * size.height

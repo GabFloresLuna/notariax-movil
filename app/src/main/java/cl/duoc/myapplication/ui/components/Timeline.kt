@@ -106,11 +106,13 @@ private fun Punto(estado: EstadoDeEvento) {
     val primario = MaterialTheme.colorScheme.primary
     val modificador = when (estado) {
         EstadoDeEvento.COMPLETADO -> Modifier.background(primario, CircleShape)
-        EstadoDeEvento.ACTUAL -> Modifier
-            .background(Color.Transparent, CircleShape)
-            .border(3.dp, primario, CircleShape)
-        EstadoDeEvento.PENDIENTE -> Modifier
-            .border(Dimens.AnchoBorde, MaterialTheme.colorScheme.outline, CircleShape)
+        EstadoDeEvento.ACTUAL ->
+            Modifier
+                .background(Color.Transparent, CircleShape)
+                .border(3.dp, primario, CircleShape)
+        EstadoDeEvento.PENDIENTE ->
+            Modifier
+                .border(Dimens.AnchoBorde, MaterialTheme.colorScheme.outline, CircleShape)
     }
     Box(modifier = Modifier.padding(vertical = 4.dp).size(14.dp).then(modificador))
 }

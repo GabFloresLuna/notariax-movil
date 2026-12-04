@@ -2,19 +2,19 @@ package cl.duoc.myapplication.model
 
 /**
  * Representa el estado de la interfaz de usuario para la pantalla "Creación de usuario".
- * 
+ *
  * @param nombre Texto ingresado en el campo Nombre.
  * @param apellidos Texto ingresado en el campo Apellidos.
  * @param rut Texto ingresado en el campo RUT.
  * @param correo Texto ingresado en el campo Correo.
  * @param password Texto ingresado en el campo Contraseña.
- * 
+ *
  * @param nombreError Mensaje de error si el nombre es inválido (null si es correcto).
  * @param apellidosError Mensaje de error si el apellido es inválido.
  * @param rutError Mensaje de error si el RUT es inválido.
  * @param correoError Mensaje de error si el correo es inválido.
  * @param passwordError Mensaje de error si la contraseña no cumple los requisitos.
- * 
+ *
  * @param isLoading Indica si se está procesando el registro (para mostrar el loader en el botón).
  */
 data class UserUiState(

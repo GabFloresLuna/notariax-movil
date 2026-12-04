@@ -32,6 +32,7 @@ import org.junit.Test
 class CorreccionTramiteViewModelTest {
 
     @Before fun usarDispatcherDePrueba() = Dispatchers.setMain(UnconfinedTestDispatcher())
+
     @After fun restaurarDispatcher() = Dispatchers.resetMain()
 
     private val poder = Formato(

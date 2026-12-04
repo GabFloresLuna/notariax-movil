@@ -1,6 +1,5 @@
 package cl.duoc.myapplication.ui.screen
 
-import cl.duoc.myapplication.ui.components.PantallaProtegida
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -35,9 +34,9 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -49,6 +48,7 @@ import cl.duoc.myapplication.ui.components.AppHeader
 import cl.duoc.myapplication.ui.components.NxCheckAnimado
 import cl.duoc.myapplication.ui.components.NxPrimaryButton
 import cl.duoc.myapplication.ui.components.NxSecondaryButton
+import cl.duoc.myapplication.ui.components.PantallaProtegida
 import cl.duoc.myapplication.ui.components.SimulationBanner
 import cl.duoc.myapplication.ui.components.animacionesReducidas
 import cl.duoc.myapplication.ui.theme.Dimens

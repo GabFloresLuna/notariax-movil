@@ -3,12 +3,12 @@ package cl.duoc.myapplication.data.borrador
 import android.content.Context
 import cl.duoc.myapplication.domain.BorradorAsistente
 import com.google.gson.Gson
+import java.io.File
+import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import java.io.File
-import java.io.IOException
 
 /**
  * Guarda el borrador como JSON en la carpeta privada de la app (nadie más puede leerla).

@@ -21,6 +21,7 @@ object MecanismoFirma {
     const val E_TOKEN = "E-token"
     const val CERTIFICADO = "Certificado digital"
     const val ADQUIRIR = "Adquirir firma electrónica avanzada"
+
     /** F4-T3: firma notariada = firma manuscrita tras la validación de identidad simulada. */
     const val MANUSCRITA_CON_IDENTIDAD = "Firma manuscrita digital · identidad verificada (simulada)"
 }
@@ -59,13 +60,13 @@ data class ProcedureUiState(
     // --- Asistente por pasos (F3-T3) ---
     val paso: PasoAsistente = PasoAsistente.ORIGEN,
     val origen: OrigenTramite? = null,
-    val formatos: List<Formato> = emptyList(),      // Catálogo completo
+    val formatos: List<Formato> = emptyList(), // Catálogo completo
     val cargandoFormatos: Boolean = false,
     val errorFormatos: String? = null,
     val busquedaFormato: String = "",
-    val categoriaFormato: String? = null,          // null = todas las categorías
-    val formato: Formato? = null,                  // Formato elegido (solo si origen = FORMATO)
-    val datosFormato: Map<String, String> = emptyMap(),   // clave del campo -> valor escrito
+    val categoriaFormato: String? = null, // null = todas las categorías
+    val formato: Formato? = null, // Formato elegido (solo si origen = FORMATO)
+    val datosFormato: Map<String, String> = emptyMap(), // clave del campo -> valor escrito
     val erroresFormato: Map<String, String> = emptyMap(), // clave del campo -> error (se muestran al intentar avanzar)
     val declaracionAceptada: Boolean = false,
     val declaracionError: String? = null,

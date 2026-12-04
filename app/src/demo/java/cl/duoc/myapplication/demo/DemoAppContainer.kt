@@ -2,12 +2,13 @@ package cl.duoc.myapplication.demo
 
 import android.content.Context
 import cl.duoc.myapplication.data.archivos.ArchivosAndroid
+import cl.duoc.myapplication.data.archivos.ArchivosRepository
 import cl.duoc.myapplication.data.avisos.DataStoreEstadosConocidos
 import cl.duoc.myapplication.data.avisos.NotificacionesTramites
 import cl.duoc.myapplication.data.avisos.RevisorDeTramites
-import cl.duoc.myapplication.data.archivos.ArchivosRepository
 import cl.duoc.myapplication.data.borrador.BorradorEnArchivo
 import cl.duoc.myapplication.data.borrador.BorradorLocal
+import cl.duoc.myapplication.data.firma.MockProveedorFirma
 import cl.duoc.myapplication.data.preferences.DataStorePreferenciasApp
 import cl.duoc.myapplication.data.preferences.PreferenciasApp
 import cl.duoc.myapplication.data.repository.AdminRepository
@@ -15,7 +16,6 @@ import cl.duoc.myapplication.data.repository.AuthRepository
 import cl.duoc.myapplication.data.repository.ProcedureRepository
 import cl.duoc.myapplication.data.session.SessionManager
 import cl.duoc.myapplication.di.AppContainer
-import cl.duoc.myapplication.data.firma.MockProveedorFirma
 import cl.duoc.myapplication.domain.ProveedorFirmaAvanzada
 
 /** Contenedor del flavor demo: nada de red ni de Room, todo en memoria (salvo preferencias como el onboarding). */

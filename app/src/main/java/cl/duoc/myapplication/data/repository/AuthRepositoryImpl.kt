@@ -7,14 +7,14 @@ import cl.duoc.myapplication.model.ApiError
 import cl.duoc.myapplication.model.LoginRequest
 import cl.duoc.myapplication.model.MeResponse
 import cl.duoc.myapplication.model.PerfilUsuario
-import cl.duoc.myapplication.model.Rol
-import cl.duoc.myapplication.model.TipoCuenta
 import cl.duoc.myapplication.model.RecoverRequest
+import cl.duoc.myapplication.model.Rol
 import cl.duoc.myapplication.model.SignupRequest
+import cl.duoc.myapplication.model.TipoCuenta
 import com.google.gson.Gson
 import com.google.gson.JsonSyntaxException
-import retrofit2.HttpException
 import java.io.IOException
+import retrofit2.HttpException
 
 class AuthRepositoryImpl(
     private val api: ApiService,

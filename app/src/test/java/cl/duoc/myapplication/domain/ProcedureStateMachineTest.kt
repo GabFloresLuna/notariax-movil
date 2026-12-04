@@ -24,12 +24,19 @@ class ProcedureStateMachineTest {
     // --- Transiciones válidas (una por cada flecha del diagrama 4.1) ---
 
     @Test fun cliente_completaBorrador() = assertTrue(maquina.puedeTransicionar(BORRADOR, PENDIENTE_FIRMA, Rol.CLIENTE))
+
     @Test fun cliente_firmaYEnvia() = assertTrue(maquina.puedeTransicionar(PENDIENTE_FIRMA, ENVIADO, Rol.CLIENTE))
+
     @Test fun notario_tomaElTramite() = assertTrue(maquina.puedeTransicionar(ENVIADO, EN_REVISION, Rol.NOTARIO))
+
     @Test fun notario_aprueba() = assertTrue(maquina.puedeTransicionar(EN_REVISION, APROBADO, Rol.NOTARIO))
+
     @Test fun sistema_finalizaAlGenerarCodigo() = assertTrue(maquina.puedeTransicionar(APROBADO, FINALIZADO, Rol.SISTEMA))
+
     @Test fun notario_observa() = assertTrue(maquina.puedeTransicionar(EN_REVISION, OBSERVADO, Rol.NOTARIO))
+
     @Test fun cliente_reenviaCorregido() = assertTrue(maquina.puedeTransicionar(OBSERVADO, ENVIADO, Rol.CLIENTE))
+
     @Test fun notario_rechaza() = assertTrue(maquina.puedeTransicionar(EN_REVISION, RECHAZADO, Rol.NOTARIO))
 
     @Test
@@ -42,19 +49,29 @@ class ProcedureStateMachineTest {
     // --- Transiciones inválidas por rol ---
 
     @Test fun cliente_noPuedeAprobarSuPropioTramite() = assertFalse(maquina.puedeTransicionar(EN_REVISION, APROBADO, Rol.CLIENTE))
+
     @Test fun cliente_noPuedeTomarElTramite() = assertFalse(maquina.puedeTransicionar(ENVIADO, EN_REVISION, Rol.CLIENTE))
+
     @Test fun cliente_noPuedeObservar() = assertFalse(maquina.puedeTransicionar(EN_REVISION, OBSERVADO, Rol.CLIENTE))
+
     @Test fun cliente_noPuedeRechazar() = assertFalse(maquina.puedeTransicionar(EN_REVISION, RECHAZADO, Rol.CLIENTE))
+
     @Test fun notario_noPuedeFirmarPorElCliente() = assertFalse(maquina.puedeTransicionar(PENDIENTE_FIRMA, ENVIADO, Rol.NOTARIO))
+
     @Test fun notario_noPuedeCancelar() = assertFalse(maquina.puedeTransicionar(ENVIADO, CANCELADO, Rol.NOTARIO))
+
     @Test fun notario_noPuedeReenviarPorElCliente() = assertFalse(maquina.puedeTransicionar(OBSERVADO, ENVIADO, Rol.NOTARIO))
+
     @Test fun notario_noFinalizaAMano() = assertFalse(maquina.puedeTransicionar(APROBADO, FINALIZADO, Rol.NOTARIO))
+
     @Test fun admin_noCambiaEstados() = assertTrue(ProcedureStatus.entries.all { maquina.siguientes(it, Rol.ADMIN).isEmpty() })
 
     // --- Transiciones inválidas para cualquiera ---
 
     @Test fun clienteNoPuedeCancelarEnRevision() = assertFalse(maquina.puedeTransicionar(EN_REVISION, CANCELADO, Rol.CLIENTE))
+
     @Test fun noSeSaltaLaRevision() = assertFalse(maquina.puedeTransicionar(ENVIADO, APROBADO, Rol.NOTARIO))
+
     @Test fun borradorNoSeEnviaSinFirmar() = assertFalse(maquina.puedeTransicionar(BORRADOR, ENVIADO, Rol.CLIENTE))
 
     @Test

@@ -3,10 +3,10 @@ package cl.duoc.myapplication.domain
 import cl.duoc.myapplication.model.ProcedureUiState
 import cl.duoc.myapplication.model.TipoFirma
 import cl.duoc.myapplication.model.TipoPersona
+import java.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import java.time.Instant
 
 /** Contenido del PDF que NotariaX arma desde un formato (F3-T4). */
 class DocumentoFormatoTest {

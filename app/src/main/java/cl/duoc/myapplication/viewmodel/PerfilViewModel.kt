@@ -1,12 +1,12 @@
 package cl.duoc.myapplication.viewmodel
 
-import cl.duoc.myapplication.data.repository.mensajeParaUsuario
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cl.duoc.myapplication.data.avisos.RevisorDeTramites
 import cl.duoc.myapplication.data.preferences.PreferenciasApp
 import cl.duoc.myapplication.data.repository.AuthRepository
 import cl.duoc.myapplication.data.repository.SesionExpiradaException
+import cl.duoc.myapplication.data.repository.mensajeParaUsuario
 import cl.duoc.myapplication.model.PerfilUsuario
 import cl.duoc.myapplication.model.PreferenciaTema
 import kotlinx.coroutines.channels.Channel
@@ -108,7 +108,9 @@ class PerfilViewModel(
         _uiState.update { it.copy(cerrandoSesion = true) }
         viewModelScope.launch {
             authRepository.logout()
-            _uiState.update { PerfilUiState(tema = it.tema, notificaciones = it.notificaciones, desbloqueoBiometrico = it.desbloqueoBiometrico, cargando = false, sinSesion = true) }
+            _uiState.update {
+                PerfilUiState(tema = it.tema, notificaciones = it.notificaciones, desbloqueoBiometrico = it.desbloqueoBiometrico, cargando = false, sinSesion = true)
+            }
             _eventos.send(PerfilEvento.SesionCerrada)
         }
     }

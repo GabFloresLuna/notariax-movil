@@ -1,7 +1,7 @@
 package cl.duoc.myapplication.viewmodel
 
-import cl.duoc.myapplication.data.borrador.FakeBorradorLocal
 import cl.duoc.myapplication.data.archivos.FakeArchivos
+import cl.duoc.myapplication.data.borrador.FakeBorradorLocal
 import cl.duoc.myapplication.data.repository.FakeProcedureRepository
 import cl.duoc.myapplication.model.Documento
 import kotlinx.coroutines.Dispatchers
@@ -19,6 +19,7 @@ import org.junit.Test
 class NuevoTramiteDocumentosTest {
 
     @Before fun usarDispatcherDePrueba() = Dispatchers.setMain(UnconfinedTestDispatcher())
+
     @After fun restaurarDispatcher() = Dispatchers.resetMain()
 
     private val archivos = FakeArchivos(
@@ -27,6 +28,7 @@ class NuevoTramiteDocumentosTest {
             "content://word" to Documento("content://word", "carta.docx", "application/msword", 1_000)
         )
     )
+
     // Se crea en cada prueba después de fijar el dispatcher (el ViewModel carga el catálogo al nacer)
     private val viewModel by lazy { NewProcedureViewModel(FakeProcedureRepository(), archivos, FakeBorradorLocal()) }
 

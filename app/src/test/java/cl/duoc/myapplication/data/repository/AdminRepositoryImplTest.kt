@@ -8,6 +8,7 @@ import cl.duoc.myapplication.model.TipoCuenta
 import cl.duoc.myapplication.model.UsuarioAdminResponse
 import io.mockk.coEvery
 import io.mockk.mockk
+import java.io.IOException
 import kotlinx.coroutines.runBlocking
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
@@ -15,7 +16,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import retrofit2.HttpException
 import retrofit2.Response
-import java.io.IOException
 
 /** Panel de administración contra Xano (F5-T4): mapeo de datos y mensajes de error. */
 class AdminRepositoryImplTest {

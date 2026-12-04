@@ -59,6 +59,7 @@ interface ProveedorFirmaAvanzada {
     suspend fun certificados(): List<CertificadoPrueba>
     suspend fun firmarConCertificado(certificadoId: String, pin: String): ResultadoFirmaAvanzada
     suspend fun iniciarVinculacion(): VinculacionEToken
+
     /** Se consulta cada segundo, como se haría con un servidor real, hasta que cambie de PENDIENTE. */
     suspend fun estadoVinculacion(codigo: String): EstadoVinculacion
     suspend fun comprarFirma(): ResultadoFirmaAvanzada
@@ -72,6 +73,7 @@ object FirmaAvanzada {
     const val MAX_INTENTOS = 3
     const val URL_VINCULACION = "notariax.cl/vincular"
     const val DURACION_VINCULACION_S = 60
+
     /** Precio referencial ficticio de una FEA por un año: no se cobra nada. */
     const val PRECIO_FEA = 14_990
 

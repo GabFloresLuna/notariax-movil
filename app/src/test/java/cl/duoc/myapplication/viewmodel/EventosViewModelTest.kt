@@ -1,13 +1,13 @@
 package cl.duoc.myapplication.viewmodel
 
-import cl.duoc.myapplication.data.borrador.FakeBorradorLocal
 import app.cash.turbine.test
+import cl.duoc.myapplication.data.archivos.FakeArchivos
+import cl.duoc.myapplication.data.borrador.FakeBorradorLocal
 import cl.duoc.myapplication.data.repository.AuthRepository
 import cl.duoc.myapplication.data.repository.FakeProcedureRepository
-import cl.duoc.myapplication.data.archivos.FakeArchivos
-import cl.duoc.myapplication.model.TipoFirma
 import cl.duoc.myapplication.domain.OrigenTramite
 import cl.duoc.myapplication.domain.PasoAsistente
+import cl.duoc.myapplication.model.TipoFirma
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers

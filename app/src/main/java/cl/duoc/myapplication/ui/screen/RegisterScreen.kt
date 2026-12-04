@@ -21,15 +21,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import cl.duoc.myapplication.viewmodel.RegistroEvento
 import cl.duoc.myapplication.di.AppViewModelProvider
 import cl.duoc.myapplication.ui.components.AppHeader
 import cl.duoc.myapplication.ui.components.ButtonType
 import cl.duoc.myapplication.ui.components.CustomButton
 import cl.duoc.myapplication.ui.components.CustomTextField
 import cl.duoc.myapplication.viewmodel.RegisterViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import cl.duoc.myapplication.viewmodel.RegistroEvento
 
 @Composable
 public fun RegisterScreen(
@@ -37,7 +37,7 @@ public fun RegisterScreen(
     onNavigateBack: () -> Unit,
     onRegisterSuccess: () -> Unit,
     modifier: Modifier = Modifier
-){
+) {
     val state = viewModel.uiState.collectAsStateWithLifecycle().value
     var showSuccessDialog by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) {
@@ -48,13 +48,13 @@ public fun RegisterScreen(
         }
     }
 
-    if (showSuccessDialog){
+    if (showSuccessDialog) {
         AlertDialog(
             onDismissRequest = {
                 showSuccessDialog = false
             },
-            title = {Text(text="¡Registro Exitoso!")},
-            text = {Text(text="Tu cuenta ha sido creada correctamente. Ya puedes iniciar sesión")},
+            title = { Text(text = "¡Registro Exitoso!") },
+            text = { Text(text = "Tu cuenta ha sido creada correctamente. Ya puedes iniciar sesión") },
             confirmButton = {
                 CustomButton(
                     text = "Aceptar",
@@ -69,7 +69,7 @@ public fun RegisterScreen(
     }
 
     Scaffold(
-        topBar ={
+        topBar = {
             AppHeader(title = "Creación de usuario", onBackClick = onNavigateBack)
         },
         modifier = modifier
@@ -146,6 +146,5 @@ public fun RegisterScreen(
                 isLoading = state.isLoading
             )
         }
-
     }
 }

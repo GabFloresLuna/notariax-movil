@@ -1,6 +1,5 @@
 package cl.duoc.myapplication.ui.screen
 
-import cl.duoc.myapplication.ui.components.PantallaProtegida
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Paint
@@ -72,15 +71,16 @@ import cl.duoc.myapplication.domain.ValidadorArchivos
 import cl.duoc.myapplication.model.Documento
 import cl.duoc.myapplication.ui.components.ErrorState
 import cl.duoc.myapplication.ui.components.NxTopBar
+import cl.duoc.myapplication.ui.components.PantallaProtegida
 import cl.duoc.myapplication.ui.theme.Dimens
 import cl.duoc.myapplication.viewmodel.MARCA_DE_AGUA
 import cl.duoc.myapplication.viewmodel.TipoVisor
 import cl.duoc.myapplication.viewmodel.VisorDocumentoViewModel
 import cl.duoc.myapplication.viewmodel.VisorUiState
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
 
 /**
  * Visor de PDF (PdfRenderer del sistema, sin librerías) e imágenes, con zoom de dos dedos,

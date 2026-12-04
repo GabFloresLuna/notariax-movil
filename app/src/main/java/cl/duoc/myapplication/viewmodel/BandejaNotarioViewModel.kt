@@ -1,9 +1,9 @@
 package cl.duoc.myapplication.viewmodel
 
-import cl.duoc.myapplication.data.repository.mensajeParaUsuario
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cl.duoc.myapplication.data.repository.ProcedureRepository
+import cl.duoc.myapplication.data.repository.mensajeParaUsuario
 import cl.duoc.myapplication.domain.BandejaNotario
 import cl.duoc.myapplication.domain.FiltroBandeja
 import cl.duoc.myapplication.domain.ResumenBandeja

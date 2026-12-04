@@ -77,11 +77,13 @@ internal object DemoData {
         return listOf(
             t(15, 11111111, "Ana Demostración", persona, S, ProcedureStatus.BORRADOR, 0, sinFirmar, documentos("Poder simple demo.pdf")),
             // F6-T4: el representante ya firmó; de los otros dos firmantes falta uno (la socia firmó antes del último cambio)
-            t(14, 22222222, "Empresa Demo SpA", empresa, A, ProcedureStatus.PENDIENTE_FIRMA, 1, certificado, documentos("Acta de directorio demo.pdf", "Poder especial demo.pdf"), "Calle Ficticia 123, Ciudad Demo", "Rep. Legal Demo",
+            t(
+                14, 22222222, "Empresa Demo SpA", empresa, A, ProcedureStatus.PENDIENTE_FIRMA, 1, certificado, documentos("Acta de directorio demo.pdf", "Poder especial demo.pdf"), "Calle Ficticia 123, Ciudad Demo", "Rep. Legal Demo",
                 firmantes = listOf(
                     Firmante("Socia Demo Uno", "socia.uno@notariax.test", firmadoEn = haceDias(1, ahora) + DIA_MS / 4),
                     Firmante("Socio Demo Dos", "socio.dos@notariax.test")
-                )),
+                )
+            ),
             t(13, 12345678, "Luis Ficticio", persona, S, ProcedureStatus.ENVIADO, 2, manuscrita, documentos("Declaración jurada demo.pdf")),
             t(12, 13131313, "Marta Simulada", persona, N, ProcedureStatus.ENVIADO, 3, notariada, documentos("Contrato de arriendo demo.pdf")),
             t(11, 14141414, "Comercial Ejemplo Ltda", empresa, A, ProcedureStatus.EN_REVISION, 4, certificado, documentos("Finiquito demo.pdf"), "Avenida Inventada 456, Ciudad Demo", "Gerente Demo"),

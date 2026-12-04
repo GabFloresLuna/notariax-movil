@@ -4,14 +4,14 @@ import cl.duoc.myapplication.data.archivos.FakeArchivos
 import cl.duoc.myapplication.data.local.FakeProcedureDao
 import cl.duoc.myapplication.data.remote.ApiService
 import cl.duoc.myapplication.data.session.FakeSessionManager
+import cl.duoc.myapplication.domain.FirmaManuscrita
+import cl.duoc.myapplication.domain.ValidadorArchivos
 import cl.duoc.myapplication.model.ArchivoGuardadoResponse
 import cl.duoc.myapplication.model.ComentarioRequest
 import cl.duoc.myapplication.model.Documento
 import cl.duoc.myapplication.model.DocumentoResponse
 import cl.duoc.myapplication.model.EventoResponse
 import cl.duoc.myapplication.model.FormatoResponse
-import cl.duoc.myapplication.domain.FirmaManuscrita
-import cl.duoc.myapplication.domain.ValidadorArchivos
 import cl.duoc.myapplication.model.NuevaObservacion
 import cl.duoc.myapplication.model.ObservarRequest
 import cl.duoc.myapplication.model.ProcedureResponse
@@ -173,10 +173,12 @@ class ProcedureRepositorySeguimientoTest {
         ).getOrThrow()
 
         coVerify {
-            api.subirArchivo(match {
-                it.nombre == "hoja.pdf" && it.mimeType == "application/pdf" && it.tamanoBytes == 10L &&
-                    it.contenido == java.util.Base64.getEncoder().encodeToString(ByteArray(10))
-            })
+            api.subirArchivo(
+                match {
+                    it.nombre == "hoja.pdf" && it.mimeType == "application/pdf" && it.tamanoBytes == 10L &&
+                        it.contenido == java.util.Base64.getEncoder().encodeToString(ByteArray(10))
+                }
+            )
         }
         coVerify { api.createDocumento(match { it.uri == "xano-archivo://43" && it.mimeType == "application/pdf" }) }
     }

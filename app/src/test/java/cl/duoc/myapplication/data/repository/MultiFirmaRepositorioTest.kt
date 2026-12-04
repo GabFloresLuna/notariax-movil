@@ -80,9 +80,12 @@ class MultiFirmaRepositorioTest {
 
         assertEquals(ProcedureStatus.ENVIADO, tramite.estado)
         coVerify {
-            api.patchProcedure(50, match { cuerpo ->
-                cuerpo.estado == "ENVIADO" && cuerpo.firmantes?.all { it.firmadoEn != null } == true
-            })
+            api.patchProcedure(
+                50,
+                match { cuerpo ->
+                    cuerpo.estado == "ENVIADO" && cuerpo.firmantes?.all { it.firmadoEn != null } == true
+                }
+            )
         }
     }
 

@@ -74,4 +74,3 @@ fun StatusChip(estado: ProcedureStatus, modifier: Modifier = Modifier) {
     }
     StatusChip(texto = estado.etiqueta(), colores = par, modifier = modifier, icono = icono)
 }
-

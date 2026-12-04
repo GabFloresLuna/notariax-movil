@@ -28,6 +28,7 @@ import org.junit.Test
 class FirmaNotariadaTest {
 
     @Before fun usarDispatcherDePrueba() = Dispatchers.setMain(UnconfinedTestDispatcher())
+
     @After fun restaurarDispatcher() = Dispatchers.resetMain()
 
     private val poder = Formato(

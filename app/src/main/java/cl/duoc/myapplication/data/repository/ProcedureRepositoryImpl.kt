@@ -1,39 +1,39 @@
 package cl.duoc.myapplication.data.repository
 
+import cl.duoc.myapplication.data.archivos.ArchivoServidor
+import cl.duoc.myapplication.data.archivos.ArchivosRepository
 import cl.duoc.myapplication.data.local.ProcedureDao
 import cl.duoc.myapplication.data.remote.ApiService
 import cl.duoc.myapplication.data.session.SessionManager
-import cl.duoc.myapplication.data.archivos.ArchivosRepository
 import cl.duoc.myapplication.domain.CodigoVerificacion
-import cl.duoc.myapplication.domain.MultiFirma
-import cl.duoc.myapplication.model.Firmante
-import cl.duoc.myapplication.domain.ValidadorArchivos
-import cl.duoc.myapplication.model.ComentarioRequest
-import cl.duoc.myapplication.model.ArchivoRequest
-import cl.duoc.myapplication.data.archivos.ArchivoServidor
-import java.util.Base64
-import cl.duoc.myapplication.model.NuevaObservacion
-import cl.duoc.myapplication.model.ApiError
-import com.google.gson.Gson
 import cl.duoc.myapplication.domain.Formato
+import cl.duoc.myapplication.domain.MultiFirma
+import cl.duoc.myapplication.domain.ValidadorArchivos
+import cl.duoc.myapplication.model.ApiError
+import cl.duoc.myapplication.model.ArchivoRequest
+import cl.duoc.myapplication.model.ComentarioRequest
 import cl.duoc.myapplication.model.DatosTramite
 import cl.duoc.myapplication.model.Documento
+import cl.duoc.myapplication.model.DocumentoRequest
 import cl.duoc.myapplication.model.EventoTramite
+import cl.duoc.myapplication.model.Firmante
+import cl.duoc.myapplication.model.NuevaObservacion
 import cl.duoc.myapplication.model.Observacion
 import cl.duoc.myapplication.model.ObservarRequest
-import cl.duoc.myapplication.model.ResultadoVerificacion
-import cl.duoc.myapplication.model.DocumentoRequest
 import cl.duoc.myapplication.model.Procedure
-import cl.duoc.myapplication.model.ReemplazoDocumento
 import cl.duoc.myapplication.model.ProcedurePatchRequest
 import cl.duoc.myapplication.model.ProcedureRequest
 import cl.duoc.myapplication.model.ProcedureResponse
 import cl.duoc.myapplication.model.ProcedureStatus
+import cl.duoc.myapplication.model.ReemplazoDocumento
+import cl.duoc.myapplication.model.ResultadoVerificacion
 import cl.duoc.myapplication.model.TipoFirma
-import okhttp3.ResponseBody.Companion.toResponseBody
-import retrofit2.Response
-import retrofit2.HttpException
+import com.google.gson.Gson
 import java.io.IOException
+import java.util.Base64
+import okhttp3.ResponseBody.Companion.toResponseBody
+import retrofit2.HttpException
+import retrofit2.Response
 
 class ProcedureRepositoryImpl(
     private val api: ApiService,
@@ -59,7 +59,14 @@ class ProcedureRepositoryImpl(
         firmantes: List<Firmante>
     ): Result<Procedure> {
         if (!sessionManager.haySesion()) return Result.failure(SesionExpiradaException())
-        ValidadorArchivos.validarCantidad(0, ValidadorArchivos.cuentanParaElMaximo(documentos.map { it.nombre }))?.let { return Result.failure(IllegalArgumentException(it)) }
+        ValidadorArchivos.validarCantidad(
+            0,
+            ValidadorArchivos.cuentanParaElMaximo(
+                documentos.map {
+                    it.nombre
+                }
+            )
+        )?.let { return Result.failure(IllegalArgumentException(it)) }
 
         // F6-T4: con otros firmantes se usa el camino del borrador, que deja el trámite en PENDIENTE_FIRMA
         if (firmantes.isNotEmpty()) {
@@ -141,7 +148,14 @@ class ProcedureRepositoryImpl(
         documentos: List<Documento>,
         mecanismoFirma: String
     ): Result<Procedure> {
-        ValidadorArchivos.validarCantidad(0, ValidadorArchivos.cuentanParaElMaximo(documentos.map { it.nombre }))?.let { return Result.failure(IllegalArgumentException(it)) }
+        ValidadorArchivos.validarCantidad(
+            0,
+            ValidadorArchivos.cuentanParaElMaximo(
+                documentos.map {
+                    it.nombre
+                }
+            )
+        )?.let { return Result.failure(IllegalArgumentException(it)) }
         val enviado = conSesion(id) { idNumerico -> firmarBorrador(idNumerico, datos, documentos, mecanismoFirma) }
         return enviado.fold(onSuccess = { getProcedure(id) }, onFailure = { Result.failure(it) })
     }
@@ -367,6 +381,7 @@ class ProcedureRepositoryImpl(
      * Sube el archivo a Xano y devuelve el documento con la URL del servidor. Si el endpoint
      * documento/archivo aún no existe (404), se guarda como antes: solo la uri del teléfono.
      */
+
     /**
      * Sube el archivo como base64 (opción A) y devuelve el documento con uri "xano-archivo://{id}".
      * Uno que ya está en el servidor no se vuelve a subir. Si el endpoint aún no existe (404) se

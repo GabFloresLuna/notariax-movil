@@ -1,8 +1,8 @@
 package cl.duoc.myapplication.viewmodel
 
-import cl.duoc.myapplication.data.borrador.FakeBorradorLocal
 import app.cash.turbine.test
 import cl.duoc.myapplication.data.archivos.FakeArchivos
+import cl.duoc.myapplication.data.borrador.FakeBorradorLocal
 import cl.duoc.myapplication.data.repository.FakeProcedureRepository
 import cl.duoc.myapplication.data.repository.SinConexionException
 import cl.duoc.myapplication.domain.AsistenteTramite
@@ -35,6 +35,7 @@ import org.junit.Test
 class NuevoTramiteAsistenteTest {
 
     @Before fun usarDispatcherDePrueba() = Dispatchers.setMain(UnconfinedTestDispatcher())
+
     @After fun restaurarDispatcher() = Dispatchers.resetMain()
 
     private val poder = Formato(
@@ -51,6 +52,7 @@ class NuevoTramiteAsistenteTest {
     private val repositorio = FakeProcedureRepository(formatos = Result.success(listOf(poder, viaje)))
     private val archivos = FakeArchivos()
     private val borradorLocal = FakeBorradorLocal()
+
     // Se crea después de fijar el dispatcher: el ViewModel carga el catálogo al nacer
     private val vm by lazy { NewProcedureViewModel(repositorio, archivos, borradorLocal) }
 
@@ -256,6 +258,7 @@ class NuevoTramiteAsistenteTest {
         assertEquals(PasoAsistente.ORIGEN, vm.uiState.value.paso)
         assertEquals(2, vm.uiState.value.formatos.size) // el catálogo no se vuelve a pedir
     }
+
     @Test
     fun alFirmarConFormato_generaElPdfYLoAdjuntaComoPrimerDocumento() {
         repositorio.respuestaCrear = Result.success(

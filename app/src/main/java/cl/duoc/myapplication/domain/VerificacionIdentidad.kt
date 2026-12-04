@@ -16,8 +16,9 @@ object VerificacionIdentidad {
     const val MAX_INTENTOS = 3
 
     fun mensajeFallo(intentosRestantes: Int): String = when (intentosRestantes) {
-        0 -> "No pudimos verificar tu identidad después de $MAX_INTENTOS intentos (simulado). " +
-            "Vuelve atrás y elige firma simple o avanzada, o acude a la notaría."
+        0 ->
+            "No pudimos verificar tu identidad después de $MAX_INTENTOS intentos (simulado). " +
+                "Vuelve atrás y elige firma simple o avanzada, o acude a la notaría."
         1 -> "No pudimos verificar tu identidad (simulado). Busca buena luz y vuelve a intentarlo: te queda 1 intento"
         else -> "No pudimos verificar tu identidad (simulado). Busca buena luz y vuelve a intentarlo: te quedan $intentosRestantes intentos"
     }

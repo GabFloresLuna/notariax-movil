@@ -1,6 +1,5 @@
 package cl.duoc.myapplication.ui.screen
 
-import cl.duoc.myapplication.ui.components.PantallaProtegida
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -58,6 +57,7 @@ import cl.duoc.myapplication.ui.components.NxProgresoVerificacion
 import cl.duoc.myapplication.ui.components.NxSecondaryButton
 import cl.duoc.myapplication.ui.components.NxTextButton
 import cl.duoc.myapplication.ui.components.NxTextField
+import cl.duoc.myapplication.ui.components.PantallaProtegida
 import cl.duoc.myapplication.ui.components.SimulationBanner
 import cl.duoc.myapplication.ui.theme.Dimens
 import cl.duoc.myapplication.ui.theme.NotariaxmovilTheme

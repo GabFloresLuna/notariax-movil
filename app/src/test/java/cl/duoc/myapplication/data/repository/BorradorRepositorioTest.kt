@@ -6,7 +6,6 @@ import cl.duoc.myapplication.data.remote.ApiService
 import cl.duoc.myapplication.data.session.FakeSessionManager
 import cl.duoc.myapplication.model.ArchivoGuardadoResponse
 import cl.duoc.myapplication.model.ComentarioRequest
-import cl.duoc.myapplication.model.ReemplazoDocumento
 import cl.duoc.myapplication.model.DatosTramite
 import cl.duoc.myapplication.model.Documento
 import cl.duoc.myapplication.model.DocumentoResponse
@@ -14,6 +13,7 @@ import cl.duoc.myapplication.model.ProcedurePatchRequest
 import cl.duoc.myapplication.model.ProcedureRequest
 import cl.duoc.myapplication.model.ProcedureResponse
 import cl.duoc.myapplication.model.ProcedureStatus
+import cl.duoc.myapplication.model.ReemplazoDocumento
 import cl.duoc.myapplication.model.TipoFirma
 import com.google.gson.JsonParser
 import io.mockk.coEvery

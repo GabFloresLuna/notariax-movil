@@ -185,7 +185,7 @@ private fun Indicadores(m: MetricasAdmin) {
 }
 
 @Composable
-private fun Indicador(etiqueta: String, valor: String, modifier: Modifier) {
+private fun Indicador(etiqueta: String, valor: String, modifier: Modifier = Modifier) {
     NxCard(modifier = modifier.semantics(mergeDescendants = true) { contentDescription = "$etiqueta: $valor" }) {
         Column(Modifier.padding(Dimens.EspacioM).fillMaxWidth()) {
             Text(valor, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
@@ -446,8 +446,10 @@ private val estadoEjemplo = PanelAdminUiState(
     cargando = false,
     metricas = metricasEjemplo,
     formatos = listOf(
-        Formato("1", "DJ-SIMPLE", "Declaración jurada simple", "Personal", "Declara bajo juramento un hecho personal.",
-            listOf(CampoFormato("a", "Nombre", TipoCampo.TEXTO)), TipoFirma.entries.toSet(), 2_990)
+        Formato(
+            "1", "DJ-SIMPLE", "Declaración jurada simple", "Personal", "Declara bajo juramento un hecho personal.",
+            listOf(CampoFormato("a", "Nombre", TipoCampo.TEXTO)), TipoFirma.entries.toSet(), 2_990
+        )
     ),
     usuarios = listOf(
         UsuarioResumen("1", "Cliente Demo", "cliente.demo@notariax.test", Rol.CLIENTE, TipoCuenta.PERSONA),

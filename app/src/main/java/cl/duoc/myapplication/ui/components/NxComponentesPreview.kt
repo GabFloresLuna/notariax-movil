@@ -56,10 +56,14 @@ private fun PreviewBotones() = EnAmbosTemas {
 @Composable
 private fun PreviewCampos() = EnAmbosTemas {
     Column(verticalArrangement = Arrangement.spacedBy(Dimens.EspacioS)) {
-        NxTextField(value = "ana@notariax.test", onValueChange = {}, label = "Correo",
-            leadingIcon = Icons.Filled.Email, helperText = "Usa el correo con el que te registraste", maxLength = 40)
-        NxTextField(value = "12345678-9", onValueChange = {}, label = "RUT",
-            errorMessage = "El dígito verificador no corresponde")
+        NxTextField(
+            value = "ana@notariax.test", onValueChange = {}, label = "Correo",
+            leadingIcon = Icons.Filled.Email, helperText = "Usa el correo con el que te registraste", maxLength = 40
+        )
+        NxTextField(
+            value = "12345678-9", onValueChange = {}, label = "RUT",
+            errorMessage = "El dígito verificador no corresponde"
+        )
     }
 }
 

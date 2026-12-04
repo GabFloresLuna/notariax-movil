@@ -5,11 +5,11 @@ import cl.duoc.myapplication.model.DatosTramite
 import cl.duoc.myapplication.model.Documento
 import cl.duoc.myapplication.model.EventoTramite
 import cl.duoc.myapplication.model.Firmante
-import cl.duoc.myapplication.model.Observacion
-import cl.duoc.myapplication.model.ResultadoVerificacion
 import cl.duoc.myapplication.model.NuevaObservacion
+import cl.duoc.myapplication.model.Observacion
 import cl.duoc.myapplication.model.Procedure
 import cl.duoc.myapplication.model.ReemplazoDocumento
+import cl.duoc.myapplication.model.ResultadoVerificacion
 import cl.duoc.myapplication.model.TipoFirma
 
 interface ProcedureRepository {

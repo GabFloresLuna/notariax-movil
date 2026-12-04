@@ -1,8 +1,7 @@
 package cl.duoc.myapplication.viewmodel
 
-import cl.duoc.myapplication.data.archivos.FakeArchivos
-
 import app.cash.turbine.test
+import cl.duoc.myapplication.data.archivos.FakeArchivos
 import cl.duoc.myapplication.data.repository.FakeProcedureRepository
 import cl.duoc.myapplication.data.repository.NoEncontradoException
 import cl.duoc.myapplication.data.repository.SinConexionException
@@ -33,6 +32,7 @@ import org.junit.Test
 class DetalleTramiteViewModelTest {
 
     @Before fun usarDispatcherDePrueba() = Dispatchers.setMain(UnconfinedTestDispatcher())
+
     @After fun restaurarDispatcher() = Dispatchers.resetMain()
 
     private fun tramite(estado: ProcedureStatus, codigo: String? = null) = Procedure(

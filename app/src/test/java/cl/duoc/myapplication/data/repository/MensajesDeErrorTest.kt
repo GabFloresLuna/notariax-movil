@@ -1,12 +1,12 @@
 package cl.duoc.myapplication.data.repository
 
 import com.google.gson.JsonSyntaxException
+import java.io.IOException
+import java.net.SocketTimeoutException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.IOException
-import java.net.SocketTimeoutException
 
 /** F7-T2: nunca se muestra un detalle técnico; los errores conocidos llevan su mensaje. */
 class MensajesDeErrorTest {

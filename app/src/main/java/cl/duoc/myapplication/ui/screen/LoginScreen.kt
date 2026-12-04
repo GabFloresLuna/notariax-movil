@@ -13,23 +13,22 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.runtime.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import androidx.compose.runtime.*
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import cl.duoc.myapplication.viewmodel.LoginEvento
+import cl.duoc.myapplication.R
 import cl.duoc.myapplication.di.AppViewModelProvider
 import cl.duoc.myapplication.ui.components.AppHeader
 import cl.duoc.myapplication.ui.components.ButtonType
 import cl.duoc.myapplication.ui.components.CustomButton
+import cl.duoc.myapplication.viewmodel.LoginEvento
 import cl.duoc.myapplication.viewmodel.LoginViewModel
-import cl.duoc.myapplication.R
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-
 
 @Composable
 fun LoginScreen(
@@ -40,8 +39,7 @@ fun LoginScreen(
     onVerificarDocumento: () -> Unit = {},
     onLoginSuccess: () -> Unit = {}
 ) {
-
-    val uiState = viewModel.uiState.collectAsStateWithLifecycle().value  //conectado con el LoginUiState
+    val uiState = viewModel.uiState.collectAsStateWithLifecycle().value  // conectado con el LoginUiState
 
     LaunchedEffect(Unit) {
         viewModel.eventos.collect { evento ->
@@ -50,7 +48,6 @@ fun LoginScreen(
             }
         }
     }
-
 
     Scaffold(
         topBar = {
@@ -77,7 +74,6 @@ fun LoginScreen(
             Column(
                 modifier = Modifier.padding(10.dp)
             ) {
-
                 Text(text = "Correo")
                 OutlinedTextField(
                     value = uiState.correo,
@@ -108,7 +104,6 @@ fun LoginScreen(
 
                 Spacer(modifier = Modifier.height(32.dp))
 
-
                 CustomButton(
                     text = "Iniciar Sesión",
                     onClick = { viewModel.onLoginClick() },
@@ -117,7 +112,6 @@ fun LoginScreen(
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
-
 
                 Column(
                     modifier = Modifier.fillMaxWidth(),

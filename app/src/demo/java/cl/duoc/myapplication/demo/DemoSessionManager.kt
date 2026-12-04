@@ -17,6 +17,7 @@ class DemoSessionManager(
 
     @Volatile var correoActual: String? = null
         private set
+
     @Volatile private var token: String? = null
 
     override fun tokenActual(): String? = token

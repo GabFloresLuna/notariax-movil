@@ -1,9 +1,9 @@
 package cl.duoc.myapplication.viewmodel
 
-import cl.duoc.myapplication.data.repository.mensajeParaUsuario
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cl.duoc.myapplication.data.repository.ProcedureRepository
+import cl.duoc.myapplication.data.repository.mensajeParaUsuario
 import cl.duoc.myapplication.domain.CodigoVerificacion
 import cl.duoc.myapplication.model.ResultadoVerificacion
 import kotlinx.coroutines.Job
@@ -17,8 +17,10 @@ import kotlinx.coroutines.launch
 enum class TipoResultado {
     /** El trámite existe y está finalizado: el documento es válido. */
     VALIDO,
+
     /** El trámite existe pero todavía no termina (en revisión, observado, rechazado…). */
     NO_FINALIZADO,
+
     /** Ningún trámite tiene ese código. */
     NO_EXISTE
 }

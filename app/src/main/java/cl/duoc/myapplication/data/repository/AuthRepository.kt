@@ -8,7 +8,7 @@ import cl.duoc.myapplication.model.PerfilUsuario
  * sin tener que cambiar el resto de la aplicación.
  */
 interface AuthRepository {
-    
+
     /**
      * Intenta iniciar sesión con las credenciales dadas.
      * @return Result.success(Unit) si es correcto, Result.failure(Exception) si falla.

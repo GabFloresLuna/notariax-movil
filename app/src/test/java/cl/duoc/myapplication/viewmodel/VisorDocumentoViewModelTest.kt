@@ -2,6 +2,8 @@ package cl.duoc.myapplication.viewmodel
 
 import cl.duoc.myapplication.data.archivos.FakeArchivos
 import cl.duoc.myapplication.model.Documento
+import java.io.File
+import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -12,13 +14,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import java.io.File
-import java.io.IOException
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class VisorDocumentoViewModelTest {
 
     @Before fun usarDispatcherDePrueba() = Dispatchers.setMain(UnconfinedTestDispatcher())
+
     @After fun restaurarDispatcher() = Dispatchers.resetMain()
 
     private val archivos = FakeArchivos()

@@ -37,6 +37,7 @@ import org.junit.Test
 class FirmaSimpleTest {
 
     @Before fun usarDispatcherDePrueba() = Dispatchers.setMain(UnconfinedTestDispatcher())
+
     @After fun restaurarDispatcher() = Dispatchers.resetMain()
 
     // --- Pantalla de firma ---

@@ -5,8 +5,8 @@ import cl.duoc.myapplication.data.session.SessionManager
 import cl.duoc.myapplication.domain.UsuarioResumen
 import cl.duoc.myapplication.model.Procedure
 import cl.duoc.myapplication.model.TipoCuenta
-import retrofit2.HttpException
 import java.io.IOException
+import retrofit2.HttpException
 
 /** Panel de administración contra Xano: `GET admin/tramites` y `GET admin/usuarios` (ver docs/xano-endpoints.md). */
 class AdminRepositoryImpl(

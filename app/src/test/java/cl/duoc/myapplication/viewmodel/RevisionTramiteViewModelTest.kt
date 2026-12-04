@@ -26,6 +26,7 @@ import org.junit.Test
 class RevisionTramiteViewModelTest {
 
     @Before fun usarDispatcherDePrueba() = Dispatchers.setMain(UnconfinedTestDispatcher())
+
     @After fun restaurarDispatcher() = Dispatchers.resetMain()
 
     private fun tramite(estado: ProcedureStatus, codigo: String? = null) = Procedure(

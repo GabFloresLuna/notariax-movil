@@ -1,10 +1,16 @@
 package cl.duoc.myapplication.viewmodel
 
 import app.cash.turbine.test
+import cl.duoc.myapplication.data.avisos.FakeEstadosConocidos
+import cl.duoc.myapplication.data.avisos.ResultadoRevision
+import cl.duoc.myapplication.data.avisos.ResumenRevision
+import cl.duoc.myapplication.data.avisos.RevisorDeTramites
 import cl.duoc.myapplication.data.preferences.FakePreferenciasApp
 import cl.duoc.myapplication.data.repository.AuthRepository
+import cl.duoc.myapplication.data.repository.FakeProcedureRepository
 import cl.duoc.myapplication.data.repository.SesionExpiradaException
 import cl.duoc.myapplication.data.repository.SinConexionException
+import cl.duoc.myapplication.data.session.FakeSessionManager
 import cl.duoc.myapplication.model.PerfilUsuario
 import cl.duoc.myapplication.model.PreferenciaTema
 import cl.duoc.myapplication.model.Rol
@@ -23,12 +29,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import cl.duoc.myapplication.data.avisos.FakeEstadosConocidos
-import cl.duoc.myapplication.data.avisos.ResultadoRevision
-import cl.duoc.myapplication.data.avisos.ResumenRevision
-import cl.duoc.myapplication.data.avisos.RevisorDeTramites
-import cl.duoc.myapplication.data.repository.FakeProcedureRepository
-import cl.duoc.myapplication.data.session.FakeSessionManager
 import org.junit.Before
 import org.junit.Test
 
@@ -37,6 +37,7 @@ import org.junit.Test
 class PerfilViewModelTest {
 
     @Before fun usarDispatcherDePrueba() = Dispatchers.setMain(UnconfinedTestDispatcher())
+
     @After fun restaurarDispatcher() = Dispatchers.resetMain()
 
     private val cliente = PerfilUsuario("Cliente", "Demo", "11111111-1", "cliente.demo@notariax.test", Rol.CLIENTE, TipoCuenta.PERSONA)

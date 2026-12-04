@@ -1,7 +1,5 @@
 package cl.duoc.myapplication.ui.screen
 
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -45,6 +43,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -63,8 +63,8 @@ import cl.duoc.myapplication.ui.components.ErrorState
 import cl.duoc.myapplication.ui.components.LoadingSkeleton
 import cl.duoc.myapplication.ui.components.NxCard
 import cl.duoc.myapplication.ui.components.NxPrimaryButton
-import cl.duoc.myapplication.ui.components.NxSecondaryButton
 import cl.duoc.myapplication.ui.components.NxSeccionColapsable
+import cl.duoc.myapplication.ui.components.NxSecondaryButton
 import cl.duoc.myapplication.ui.components.NxTextButton
 import cl.duoc.myapplication.ui.components.NxTextField
 import cl.duoc.myapplication.ui.components.NxTopBar
@@ -177,7 +177,7 @@ private class AccionesRevision(
 )
 
 @Composable
-private fun ContenidoRevision(tramite: Procedure, estado: RevisionUiState, modifier: Modifier, acciones: AccionesRevision) {
+private fun ContenidoRevision(tramite: Procedure, estado: RevisionUiState, modifier: Modifier = Modifier, acciones: AccionesRevision) {
     Column(
         modifier = modifier.verticalScroll(rememberScrollState()).padding(Dimens.EspacioM),
         verticalArrangement = Arrangement.spacedBy(Dimens.EspacioM)
@@ -295,7 +295,13 @@ private fun CabeceraRevision(tramite: Procedure) {
     NxCard(modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(Dimens.EspacioM), verticalArrangement = Arrangement.spacedBy(Dimens.EspacioS)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.EspacioS)) {
-                Text(tramite.nombreCompleto, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).semantics { heading() }, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(
+                    tramite.nombreCompleto, style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.weight(1f).semantics {
+                        heading()
+                    },
+                    maxLines = 2, overflow = TextOverflow.Ellipsis
+                )
                 StatusChip(estado = tramite.estado)
             }
             Text(

@@ -26,6 +26,7 @@ class CandadoAppViewModelTest {
     private val escenario = TestScope(dispatcher)
 
     @Before fun usarDispatcherDePrueba() = Dispatchers.setMain(dispatcher)
+
     @After fun restaurarDispatcher() = Dispatchers.resetMain()
 
     private val preferencias = FakePreferenciasApp(visto = true)

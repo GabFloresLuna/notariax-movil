@@ -1,16 +1,16 @@
 package cl.duoc.myapplication.viewmodel
 
-import cl.duoc.myapplication.data.repository.mensajeParaUsuario
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cl.duoc.myapplication.data.repository.AuthRepository
+import cl.duoc.myapplication.data.repository.mensajeParaUsuario
 import cl.duoc.myapplication.model.LoginUiState
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.launch
 
 /** Hechos que la pantalla atiende una sola vez (no se guardan como estado). */
 sealed interface LoginEvento {
@@ -54,10 +54,10 @@ class LoginViewModel(
         }
 
         _uiState.value = _uiState.value.copy(isLoading = true)
-        
+
         viewModelScope.launch {
             val result = repository.login(_uiState.value.correo, _uiState.value.password)
-            
+
             if (result.isSuccess) {
                 _uiState.value = _uiState.value.copy(isLoading = false)
                 _eventos.send(LoginEvento.Exitoso)
