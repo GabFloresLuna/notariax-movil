@@ -46,7 +46,7 @@ object AppViewModelProvider {
         initializer { NewProcedureViewModel(contenedor().procedureRepository, contenedor().archivos, contenedor().borradorLocal) }
         initializer { VisorDocumentoViewModel(contenedor().archivos) }
         initializer { DetalleTramiteViewModel(contenedor().procedureRepository, contenedor().sessionManager) }
-        initializer { PerfilViewModel(contenedor().authRepository, contenedor().preferenciasApp) }
+        initializer { PerfilViewModel(contenedor().authRepository, contenedor().preferenciasApp, contenedor().revisorDeTramites) }
         initializer { BandejaNotarioViewModel(contenedor().procedureRepository) }
         initializer { RevisionTramiteViewModel(contenedor().procedureRepository) }
         initializer { CorreccionTramiteViewModel(contenedor().procedureRepository, contenedor().archivos) }

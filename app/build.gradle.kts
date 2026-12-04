@@ -98,4 +98,6 @@ dependencies {
     implementation(libs.zxing.core)
     // F6-T1: escanear el QR del verificador con el lector de Google (la app no pide la cámara)
     implementation(libs.play.services.code.scanner)
+    // F6-T2: WorkManager revisa cada 15 min si cambió el estado de los trámites y avisa
+    implementation(libs.androidx.work.runtime.ktx)
 }

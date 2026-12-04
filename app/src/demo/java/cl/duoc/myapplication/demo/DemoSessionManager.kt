@@ -42,6 +42,8 @@ class DemoSessionManager(
         else -> Rol.CLIENTE
     }
 
+    override suspend fun correoActual(): String? = correoActual
+
     override suspend fun nombreActual(): String = when (correoActual?.substringBefore('.')) {
         "notario" -> "Notario Demo"
         "admin" -> "Admin Demo"

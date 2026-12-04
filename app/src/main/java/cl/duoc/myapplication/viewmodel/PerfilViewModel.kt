@@ -2,6 +2,7 @@ package cl.duoc.myapplication.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import cl.duoc.myapplication.data.avisos.RevisorDeTramites
 import cl.duoc.myapplication.data.preferences.PreferenciasApp
 import cl.duoc.myapplication.data.repository.AuthRepository
 import cl.duoc.myapplication.data.repository.SesionExpiradaException
@@ -25,7 +26,11 @@ data class PerfilUiState(
     val tema: PreferenciaTema = PreferenciaTema.OSCURO,
     val notificaciones: Boolean = true,
     val desbloqueoBiometrico: Boolean = false,
-    val cerrandoSesion: Boolean = false
+    val cerrandoSesion: Boolean = false,
+    // F6-T2: el teléfono aún no da permiso para mostrar notificaciones (Android 13+)
+    val faltaPermisoAvisos: Boolean = false,
+    val buscandoNovedades: Boolean = false,
+    val mensajeNovedades: String? = null
 )
 
 sealed interface PerfilEvento {
@@ -35,7 +40,8 @@ sealed interface PerfilEvento {
 /** Perfil (F3-T7): datos del usuario, preferencias de la app y cierre de sesión. */
 class PerfilViewModel(
     private val authRepository: AuthRepository,
-    private val preferencias: PreferenciasApp
+    private val preferencias: PreferenciasApp,
+    private val revisor: RevisorDeTramites
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(PerfilUiState())
@@ -77,6 +83,19 @@ class PerfilViewModel(
 
     fun onNotificaciones(activas: Boolean) {
         viewModelScope.launch { preferencias.cambiarNotificaciones(activas) }
+    }
+
+    /** La pantalla informa si el teléfono da permiso para mostrar notificaciones. */
+    fun onPermisoAvisos(falta: Boolean) = _uiState.update { it.copy(faltaPermisoAvisos = falta) }
+
+    /** F6-T2: revisa ahora si cambió el estado de algún trámite (en la demo, tras actuar como notario). */
+    fun onBuscarNovedades() {
+        if (_uiState.value.buscandoNovedades) return
+        _uiState.update { it.copy(buscandoNovedades = true, mensajeNovedades = null) }
+        viewModelScope.launch {
+            val mensaje = revisor.mensaje(revisor.revisar())
+            _uiState.update { it.copy(buscandoNovedades = false, mensajeNovedades = mensaje) }
+        }
     }
 
     fun onDesbloqueoBiometrico(activo: Boolean) {

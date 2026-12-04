@@ -1,6 +1,17 @@
 package cl.duoc.myapplication.ui.screen
 
+import android.Manifest
 import android.content.Intent
+import android.os.Build
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material.icons.filled.NotificationsActive
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import cl.duoc.myapplication.data.avisos.NotificacionesTramites
 import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -77,6 +88,8 @@ data class AccionesPerfil(
     val onTema: (PreferenciaTema) -> Unit = {},
     val onNotificaciones: (Boolean) -> Unit = {},
     val onDesbloqueoBiometrico: (Boolean) -> Unit = {},
+    val onPedirPermisoAvisos: () -> Unit = {},
+    val onBuscarNovedades: () -> Unit = {},
     val onReintentar: () -> Unit = {},
     val onIniciarSesion: () -> Unit = {},
     val onContactar: () -> Unit = {},
@@ -98,6 +111,23 @@ fun PerfilScreen(
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
     val contexto = LocalContext.current
     var confirmarCierre by rememberSaveable { mutableStateOf(false) }
+
+    // F6-T2: el permiso de notificaciones se pide aquí, al activar los avisos (no al abrir la app)
+    val pedirPermiso = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { concedido ->
+        viewModel.onPermisoAvisos(!concedido)
+        viewModel.onNotificaciones(concedido)
+        if (!concedido) {
+            Toast.makeText(contexto, "Sin el permiso no podemos avisarte. Puedes darlo en los ajustes del teléfono.", Toast.LENGTH_LONG).show()
+        }
+    }
+    // Al volver de los ajustes del teléfono el permiso pudo cambiar
+    LifecycleResumeEffect(Unit) {
+        viewModel.onPermisoAvisos(NotificacionesTramites.necesitaPermiso(contexto))
+        onPauseOrDispose { }
+    }
+    val solicitarPermiso = {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) pedirPermiso.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
 
     LaunchedEffect(Unit) {
         viewModel.eventos.collect { evento ->
@@ -121,7 +151,11 @@ fun PerfilScreen(
 
     val acciones = AccionesPerfil(
         onTema = viewModel::onTema,
-        onNotificaciones = viewModel::onNotificaciones,
+        onNotificaciones = { activar ->
+            if (activar && NotificacionesTramites.necesitaPermiso(contexto)) solicitarPermiso() else viewModel.onNotificaciones(activar)
+        },
+        onPedirPermisoAvisos = solicitarPermiso,
+        onBuscarNovedades = viewModel::onBuscarNovedades,
         onDesbloqueoBiometrico = viewModel::onDesbloqueoBiometrico,
         onReintentar = viewModel::cargarPerfil,
         onIniciarSesion = onIniciarSesion,
@@ -293,6 +327,7 @@ private fun Preferencias(estado: PerfilUiState, acciones: AccionesPerfil) {
             activo = estado.notificaciones,
             onCambio = acciones.onNotificaciones
         )
+        if (estado.notificaciones) AvisosDeEstado(estado, acciones)
         FilaInterruptor(
             titulo = "Desbloqueo biométrico (simulado)",
             detalle = "Pide confirmar tu identidad al abrir la app. No se usa ni se guarda tu huella ni tu rostro.",
@@ -300,6 +335,37 @@ private fun Preferencias(estado: PerfilUiState, acciones: AccionesPerfil) {
             onCambio = acciones.onDesbloqueoBiometrico
         )
         if (estado.desbloqueoBiometrico) SimulationBanner()
+    }
+}
+
+/** F6-T2: permiso pendiente y revisión manual de novedades (útil para la demo). */
+@Composable
+private fun AvisosDeEstado(estado: PerfilUiState, acciones: AccionesPerfil) {
+    Column(verticalArrangement = Arrangement.spacedBy(Dimens.EspacioXs)) {
+        if (estado.faltaPermisoAvisos) {
+            Text(
+                "El teléfono todavía no permite que NotariaX muestre notificaciones.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error
+            )
+            NxTextButton(text = "Permitir notificaciones", onClick = acciones.onPedirPermisoAvisos, icon = Icons.Filled.NotificationsActive)
+        }
+        if (estado.perfil?.rol == Rol.CLIENTE) {
+            NxSecondaryButton(
+                text = "Buscar novedades ahora",
+                onClick = acciones.onBuscarNovedades,
+                isLoading = estado.buscandoNovedades,
+                icon = Icons.Filled.Refresh
+            )
+            Text(
+                "También revisamos solos cada 15 minutos y al iniciar sesión.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        estado.mensajeNovedades?.let {
+            Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+        }
     }
 }
 

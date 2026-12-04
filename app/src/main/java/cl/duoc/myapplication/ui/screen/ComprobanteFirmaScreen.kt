@@ -1,6 +1,16 @@
 package cl.duoc.myapplication.ui.screen
 
+import android.Manifest
 import android.content.Intent
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material.icons.filled.NotificationsActive
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import cl.duoc.myapplication.data.avisos.NotificacionesTramites
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -68,6 +78,12 @@ fun ComprobanteFirmaScreen(
         contexto.startActivity(Intent.createChooser(envio, "Compartir código de verificación"))
     }
 
+    // F6-T2: buen momento para pedir el permiso de notificaciones: el cliente espera la revisión
+    var faltaPermiso by remember { mutableStateOf(NotificacionesTramites.necesitaPermiso(contexto)) }
+    val pedirPermiso = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { concedido ->
+        faltaPermiso = !concedido
+    }
+
     Scaffold(
         topBar = { AppHeader(title = "Comprobante de firma", onBackClick = onVolverAlInicio) },
         modifier = modifier
@@ -77,6 +93,10 @@ fun ComprobanteFirmaScreen(
             onCompartir = compartir,
             onVerTramite = onVerTramite,
             onVolverAlInicio = onVolverAlInicio,
+            ofrecerAvisos = faltaPermiso && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU,
+            onActivarAvisos = {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) pedirPermiso.launch(Manifest.permission.POST_NOTIFICATIONS)
+            },
             modifier = Modifier.padding(paddingValues)
         )
     }
@@ -88,7 +108,9 @@ private fun ContenidoComprobante(
     onCompartir: (String) -> Unit,
     onVerTramite: (String) -> Unit,
     onVolverAlInicio: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    ofrecerAvisos: Boolean = false,
+    onActivarAvisos: () -> Unit = {}
 ) {
     Column(
         modifier = modifier
@@ -129,6 +151,19 @@ private fun ContenidoComprobante(
                 )
             }
             NxPrimaryButton(text = "Ver trámite", onClick = { onVerTramite(tramite.id) }, icon = Icons.Filled.Description)
+        }
+        if (ofrecerAvisos) {
+            NxCard(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(Dimens.EspacioM), verticalArrangement = Arrangement.spacedBy(Dimens.EspacioS)) {
+                    Text("¿Te avisamos cuando el notario lo revise?", style = MaterialTheme.typography.titleSmall)
+                    Text(
+                        "Te enviaremos una notificación si tu trámite es observado, aprobado o rechazado.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    NxSecondaryButton(text = "Activar avisos", onClick = onActivarAvisos, icon = Icons.Filled.NotificationsActive)
+                }
+            }
         }
         NxTextButton(text = "Volver al inicio", onClick = onVolverAlInicio, icon = Icons.Filled.Home)
     }
@@ -190,7 +225,7 @@ private val tramiteEjemplo = Procedure(
 @Preview(name = "Comprobante oscuro", heightDp = 1300)
 @Composable
 private fun PreviewComprobanteOscuro() = NotariaxmovilTheme(darkTheme = true) {
-    ContenidoComprobante(tramiteEjemplo, {}, {}, {})
+    ContenidoComprobante(tramiteEjemplo, {}, {}, {}, ofrecerAvisos = true)
 }
 
 @Preview(name = "Comprobante sin código, claro", heightDp = 1000)

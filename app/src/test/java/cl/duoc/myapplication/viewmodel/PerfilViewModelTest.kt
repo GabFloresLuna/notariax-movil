@@ -23,6 +23,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import cl.duoc.myapplication.data.avisos.FakeEstadosConocidos
+import cl.duoc.myapplication.data.avisos.ResultadoRevision
+import cl.duoc.myapplication.data.avisos.ResumenRevision
+import cl.duoc.myapplication.data.avisos.RevisorDeTramites
+import cl.duoc.myapplication.data.repository.FakeProcedureRepository
+import cl.duoc.myapplication.data.session.FakeSessionManager
 import org.junit.Before
 import org.junit.Test
 
@@ -36,7 +42,10 @@ class PerfilViewModelTest {
     private val cliente = PerfilUsuario("Cliente", "Demo", "11111111-1", "cliente.demo@notariax.test", Rol.CLIENTE, TipoCuenta.PERSONA)
     private val auth = mockk<AuthRepository>(relaxed = true) { coEvery { getPerfil() } returns Result.success(cliente) }
     private val preferencias = FakePreferenciasApp(visto = true)
-    private val vm by lazy { PerfilViewModel(auth, preferencias) }
+    private val sesion = FakeSessionManager()
+    private val tramites = FakeProcedureRepository()
+    private val revisor = RevisorDeTramites(sesion, tramites, preferencias, FakeEstadosConocidos()) { it.size }
+    private val vm by lazy { PerfilViewModel(auth, preferencias, revisor) }
 
     @Test
     fun muestraLosDatosDelUsuarioYLasPreferenciasGuardadas() {
@@ -98,5 +107,19 @@ class PerfilViewModelTest {
         assertNull(vm.uiState.value.perfil)
         assertTrue(vm.uiState.value.sinSesion)
         assertEquals(PreferenciaTema.CLARO, vm.uiState.value.tema)
+    }
+
+    @Test
+    fun buscarNovedades_muestraElResultado() = kotlinx.coroutines.runBlocking {
+        sesion.iniciarSesion("cliente.demo@notariax.test", "token", Rol.CLIENTE, "Cliente Demo")
+        vm.onBuscarNovedades()
+        assertEquals(revisor.mensaje(ResumenRevision(ResultadoRevision.PRIMERA_REVISION)), vm.uiState.value.mensajeNovedades)
+        assertFalse(vm.uiState.value.buscandoNovedades)
+    }
+
+    @Test
+    fun permisoDeAvisos_seReflejaEnElEstado() {
+        vm.onPermisoAvisos(true)
+        assertTrue(vm.uiState.value.faltaPermisoAvisos)
     }
 }

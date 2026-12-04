@@ -29,6 +29,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import cl.duoc.myapplication.NotariaXApp
+import cl.duoc.myapplication.data.avisos.ProgramadorRevisiones
 import cl.duoc.myapplication.di.AppViewModelProvider
 import cl.duoc.myapplication.model.TipoFirma
 import cl.duoc.myapplication.ui.screen.AdvancedSignatureScreen
@@ -68,8 +69,19 @@ private const val TRAMITE_CORREGIDO = "tramiteCorregido"
  */
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
-fun appNavigation(inicio: DestinoInicial) {
+fun appNavigation(
+    inicio: DestinoInicial,
+    tramiteDesdeAviso: String? = null,
+    onTramiteAbierto: () -> Unit = {}
+) {
     val navController = rememberNavController()
+
+    // F6-T2: al tocar una notificación se abre el detalle de ese trámite
+    LaunchedEffect(tramiteDesdeAviso) {
+        val id = tramiteDesdeAviso ?: return@LaunchedEffect
+        navController.navigate(DetalleTramite(id)) { launchSingleTop = true }
+        onTramiteAbierto()
+    }
 
     // Evento global: si el servidor rechaza el token, se avisa y se lleva al usuario al login
     val context = LocalContext.current
@@ -182,7 +194,11 @@ fun appNavigation(inicio: DestinoInicial) {
                             onNavigateToRegisterScreen = { navController.navigate(Register) },
                             onNavigateToForgotPassword = { navController.navigate(ForgotPassword) },
                             onVerificarDocumento = { navController.navigate(VerificarPublico) },
-                            onLoginSuccess = { navController.volverAlMenu() }
+                            onLoginSuccess = {
+                                // F6-T2: primera revisión de estados al entrar (base para los avisos)
+                                ProgramadorRevisiones.revisarAhora(context)
+                                navController.volverAlMenu()
+                            }
                         )
                     }
 

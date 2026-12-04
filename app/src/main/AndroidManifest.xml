@@ -3,6 +3,8 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- F6-T2: avisos del estado de los trámites (Android 13+ lo pide en el momento de activarlos) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- La cámara es opcional para poder instalar la app en equipos sin cámara -->
     <uses-feature

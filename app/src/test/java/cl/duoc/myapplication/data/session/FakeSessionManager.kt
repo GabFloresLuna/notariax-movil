@@ -22,8 +22,12 @@ class FakeSessionManager(var token: String? = null) : SessionManager {
 
     var rol: Rol = Rol.CLIENTE
     var nombre: String = ""
+    var correo: String? = null
+
+    override suspend fun correoActual(): String? = if (token != null) correo else null
 
     override suspend fun iniciarSesion(correo: String, token: String, rol: Rol, nombre: String) {
+        this.correo = correo
         this.token = token
         this.rol = rol
         this.nombre = nombre

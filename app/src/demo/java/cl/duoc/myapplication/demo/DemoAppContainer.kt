@@ -2,6 +2,9 @@ package cl.duoc.myapplication.demo
 
 import android.content.Context
 import cl.duoc.myapplication.data.archivos.ArchivosAndroid
+import cl.duoc.myapplication.data.avisos.DataStoreEstadosConocidos
+import cl.duoc.myapplication.data.avisos.NotificacionesTramites
+import cl.duoc.myapplication.data.avisos.RevisorDeTramites
 import cl.duoc.myapplication.data.archivos.ArchivosRepository
 import cl.duoc.myapplication.data.borrador.BorradorEnArchivo
 import cl.duoc.myapplication.data.borrador.BorradorLocal
@@ -32,4 +35,11 @@ class DemoAppContainer(context: Context) : AppContainer {
     private val tramitesDemo = DemoProcedureRepository(sesionDemo, archivos = archivos)
     override val procedureRepository: ProcedureRepository = tramitesDemo
     override val adminRepository: AdminRepository = DemoAdminRepository(sesionDemo, tramitesDemo, authDemo)
+
+    // F6-T2: en la demo los cambios los hace el notario demo en el mismo teléfono
+    private val appContext = context.applicationContext
+    override val revisorDeTramites: RevisorDeTramites =
+        RevisorDeTramites(sesionDemo, tramitesDemo, preferenciasApp, DataStoreEstadosConocidos(appContext)) { avisos ->
+            NotificacionesTramites.mostrar(appContext, avisos)
+        }
 }

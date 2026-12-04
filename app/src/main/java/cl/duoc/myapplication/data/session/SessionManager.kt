@@ -32,6 +32,9 @@ interface SessionManager {
     /** Nombre para mostrar en el historial del trámite (ej: "Notario Demo"). */
     suspend fun nombreActual(): String = "Cliente"
 
+    /** F6-T2: correo del usuario con sesión (null sin sesión); separa los avisos de cada usuario. */
+    suspend fun correoActual(): String? = null
+
     /** El servidor rechazó el token: cierra la sesión y, si [notificar], avisa a la app. */
     suspend fun expirarSesion(notificar: Boolean = true)
 }

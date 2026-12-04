@@ -3,6 +3,9 @@ package cl.duoc.myapplication.di
 import android.content.Context
 import android.content.pm.ApplicationInfo
 import cl.duoc.myapplication.data.archivos.ArchivosAndroid
+import cl.duoc.myapplication.data.avisos.DataStoreEstadosConocidos
+import cl.duoc.myapplication.data.avisos.NotificacionesTramites
+import cl.duoc.myapplication.data.avisos.RevisorDeTramites
 import cl.duoc.myapplication.data.archivos.ArchivosRepository
 import cl.duoc.myapplication.data.borrador.BorradorEnArchivo
 import cl.duoc.myapplication.data.borrador.BorradorLocal
@@ -38,6 +41,8 @@ interface AppContainer {
     val proveedorFirma: ProveedorFirmaAvanzada
     /** Panel de administración (F5-T4). */
     val adminRepository: AdminRepository
+    /** Avisos de cambios de estado de los trámites (F6-T2). */
+    val revisorDeTramites: RevisorDeTramites
 }
 
 /**
@@ -94,4 +99,10 @@ class DefaultAppContainer(context: Context) : AppContainer {
     }
 
     override val adminRepository: AdminRepository by lazy { AdminRepositoryImpl(api, sessionManager) }
+
+    override val revisorDeTramites: RevisorDeTramites by lazy {
+        RevisorDeTramites(sessionManager, procedureRepository, preferenciasApp, DataStoreEstadosConocidos(appContext)) { avisos ->
+            NotificacionesTramites.mostrar(appContext, avisos)
+        }
+    }
 }

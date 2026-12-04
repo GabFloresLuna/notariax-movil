@@ -63,6 +63,8 @@ class RoomSessionManager(
         return Rol.entries.firstOrNull { it.name == guardado } ?: Rol.CLIENTE
     }
 
+    override suspend fun correoActual(): String? = usuarioDao.obtenerLogueado()?.correo
+
     override suspend fun nombreActual(): String =
         usuarioDao.obtenerLogueado()?.nombre?.takeIf { it.isNotBlank() } ?: "Cliente"
 

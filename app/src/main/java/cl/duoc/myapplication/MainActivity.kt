@@ -1,11 +1,16 @@
 package cl.duoc.myapplication
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import cl.duoc.myapplication.data.avisos.NotificacionesTramites
 import cl.duoc.myapplication.model.PreferenciaTema
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -18,11 +23,16 @@ class MainActivity : ComponentActivity() {
 
     private val inicioViewModel: InicioViewModel by viewModels { AppViewModelProvider.Factory }
 
+    // F6-T2: trámite a abrir cuando se toca una notificación (notariax://tramite/{id})
+    private var tramiteDesdeAviso by mutableStateOf<String?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // Splash oficial de Android: se mantiene hasta saber con qué pantalla parte la app
         val splash = installSplashScreen()
         super.onCreate(savedInstanceState)
         splash.setKeepOnScreenCondition { inicioViewModel.destino.value == null || inicioViewModel.tema.value == null }
+
+        if (savedInstanceState == null) tramiteDesdeAviso = NotificacionesTramites.tramiteDesde(intent)
 
         enableEdgeToEdge()
         setContent {
@@ -36,9 +46,19 @@ class MainActivity : ComponentActivity() {
             NotariaxmovilTheme(darkTheme = oscuro) {
                 val destino = inicioViewModel.destino.collectAsStateWithLifecycle().value
                 if (destino != null) {
-                    appNavigation(destino)
+                    appNavigation(
+                        inicio = destino,
+                        tramiteDesdeAviso = tramiteDesdeAviso,
+                        onTramiteAbierto = { tramiteDesdeAviso = null }
+                    )
                 }
             }
         }
+    }
+
+    // La app ya estaba abierta y se tocó una notificación
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        NotificacionesTramites.tramiteDesde(intent)?.let { tramiteDesdeAviso = it }
     }
 }
