@@ -12,6 +12,7 @@ object Dimens {
     val EspacioXxl = 48.dp
 
     val AnchoBorde = 1.dp
+    val AnchoBordeSeleccion = 2.dp // F7-T5: tarjeta abierta en la vista lista-detalle
     val AlturaBoton = 52.dp
     val AreaTactilMinima = 48.dp
 }

@@ -1,5 +1,7 @@
 package cl.duoc.myapplication.ui.screen
 
+import androidx.compose.ui.semantics.selected
+import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -56,16 +58,20 @@ import cl.duoc.myapplication.viewmodel.BandejaNotarioViewModel
 fun BandejaNotarioScreen(
     onPerfil: () -> Unit,
     onAbrirTramite: (String) -> Unit,
-    viewModel: BandejaNotarioViewModel = viewModel(factory = AppViewModelProvider.Factory)
+    viewModel: BandejaNotarioViewModel = viewModel(factory = AppViewModelProvider.Factory),
+    seleccionado: String? = null,
+    recarga: Any? = Unit
 ) {
     val estado = viewModel.uiState.collectAsStateWithLifecycle().value
-    // Al volver de revisar un trámite la bandeja queda al día
-    LaunchedEffect(Unit) { viewModel.cargar() }
+    // Al volver de revisar un trámite la bandeja queda al día. En pantallas anchas (F7-T5) la
+    // revisión está al lado: [recarga] cambia cuando el trámite revisado cambia de estado.
+    LaunchedEffect(recarga) { viewModel.cargar() }
 
     BandejaContenido(
         estado = estado,
         onPerfil = onPerfil,
         onAbrirTramite = onAbrirTramite,
+        seleccionado = seleccionado,
         onFiltro = viewModel::onFiltro,
         onFirma = viewModel::onFirma,
         onLimpiar = viewModel::onLimpiarFiltros,
@@ -78,6 +84,7 @@ private fun BandejaContenido(
     estado: BandejaNotarioUiState,
     onPerfil: () -> Unit,
     onAbrirTramite: (String) -> Unit,
+    seleccionado: String?,
     onFiltro: (FiltroBandeja) -> Unit,
     onFirma: (TipoFirma) -> Unit,
     onLimpiar: () -> Unit,
@@ -123,7 +130,7 @@ private fun BandejaContenido(
                     }
                 }
                 items(visibles, key = { it.id }) { tramite ->
-                    TarjetaBandeja(tramite = tramite, ahora = estado.ahora, onClick = { onAbrirTramite(tramite.id) })
+                    TarjetaBandeja(tramite = tramite, ahora = estado.ahora, seleccionado = tramite.id == seleccionado, onClick = { onAbrirTramite(tramite.id) })
                 }
             }
         }
@@ -185,10 +192,18 @@ private fun Filtros(estado: BandejaNotarioUiState, onFiltro: (FiltroBandeja) -> 
 }
 
 @Composable
-private fun TarjetaBandeja(tramite: Procedure, ahora: Long, onClick: () -> Unit) {
+private fun TarjetaBandeja(tramite: Procedure, ahora: Long, seleccionado: Boolean, onClick: () -> Unit) {
     val dias = BandejaNotario.diasEsperando(tramite, ahora)
     val antiguo = BandejaNotario.esAntiguo(dias)
-    NxCard(modifier = Modifier.fillMaxWidth(), onClick = onClick) {
+    // F7-T5: con lista y detalle lado a lado, la tarjeta abierta queda marcada en dorado
+    val marca = if (seleccionado) {
+        Modifier
+            .border(Dimens.AnchoBordeSeleccion, MaterialTheme.colorScheme.primary, MaterialTheme.shapes.large)
+            .semantics { selected = true }
+    } else {
+        Modifier
+    }
+    NxCard(modifier = Modifier.fillMaxWidth().then(marca), onClick = onClick) {
         Column(Modifier.padding(Dimens.EspacioM), verticalArrangement = Arrangement.spacedBy(Dimens.EspacioXs)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.EspacioS)) {
                 Text(
@@ -232,11 +247,11 @@ private val estadoEjemplo = BandejaNotarioUiState(
 @Preview(name = "Bandeja oscuro", heightDp = 800)
 @Composable
 private fun PreviewBandejaOscuro() = NotariaxmovilTheme(darkTheme = true) {
-    BandejaContenido(estadoEjemplo, {}, {}, {}, {}, {}, {})
+    BandejaContenido(estadoEjemplo, {}, {}, "7", {}, {}, {}, {})
 }
 
 @Preview(name = "Bandeja claro vacía")
 @Composable
 private fun PreviewBandejaClaro() = NotariaxmovilTheme(darkTheme = false) {
-    BandejaContenido(BandejaNotarioUiState(cargando = false), {}, {}, {}, {}, {}, {})
+    BandejaContenido(BandejaNotarioUiState(cargando = false), {}, {}, null, {}, {}, {}, {})
 }

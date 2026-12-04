@@ -54,6 +54,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import cl.duoc.myapplication.model.Documento
 import cl.duoc.myapplication.R
 import cl.duoc.myapplication.ui.components.NxPrimaryButton
 import cl.duoc.myapplication.domain.PasoAsistente
@@ -99,7 +100,8 @@ fun mainMenuScreen(
     onFormatos: () -> Unit = {},
     onPerfil: () -> Unit = {},
     onAbrirTramite: (String) -> Unit = {},
-    onRevisarTramite: (String) -> Unit = {} // F5-T3: el notario abre la revisión
+    onRevisarTramite: (String) -> Unit = {}, // F5-T3: el notario abre la revisión
+    onVerDocumento: (Documento) -> Unit = {} // F7-T5: desde la revisión al lado de la bandeja
 ) {
     val uiState = viewModel.uiState.collectAsStateWithLifecycle().value
 
@@ -109,7 +111,11 @@ fun mainMenuScreen(
     // F5-T1: cada rol tiene su propio inicio
     if (uiState.estaLogueado) {
         when (uiState.rol) {
-            Rol.NOTARIO -> return BandejaNotarioScreen(onPerfil = onPerfil, onAbrirTramite = onRevisarTramite)
+            Rol.NOTARIO -> return BandejaNotarioAdaptativa( // F7-T5: lista y detalle en pantallas anchas
+                onPerfil = onPerfil,
+                onRevisarTramite = onRevisarTramite,
+                onVerDocumento = onVerDocumento
+            )
             Rol.ADMIN -> return PanelAdminScreen(onPerfil = onPerfil) // F5-T4
             else -> Unit
         }

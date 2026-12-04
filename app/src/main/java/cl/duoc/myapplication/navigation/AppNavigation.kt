@@ -150,7 +150,8 @@ fun appNavigation(
                             onFormatos = { navController.irAPestana(PestanaCliente.NUEVO) },
                             onPerfil = { navController.irAPestana(PestanaCliente.PERFIL) },
                             onAbrirTramite = { navController.navigate(DetalleTramite(it)) },
-                            onRevisarTramite = { navController.navigate(RevisarTramite(it)) }
+                            onRevisarTramite = { navController.navigate(RevisarTramite(it)) },
+                            onVerDocumento = { navController.abrirVisor(it) }
                         )
                     }
                 }

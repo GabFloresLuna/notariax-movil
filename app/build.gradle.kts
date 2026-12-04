@@ -115,4 +115,7 @@ dependencies {
     implementation(libs.play.services.code.scanner)
     // F6-T2: WorkManager revisa cada 15 min si cambió el estado de los trámites y avisa
     implementation(libs.androidx.work.runtime.ktx)
+    // F7-T5: ListDetailPaneScaffold (lista y detalle lado a lado en pantallas anchas)
+    implementation(libs.androidx.compose.material3.adaptive.layout)
+    implementation(libs.androidx.compose.material3.adaptive.navigation)
 }
