@@ -385,3 +385,20 @@ La pantalla "Verificar documento" (pestaña del cliente y, sin sesión, desde el
 ## F6-T2 y F6-T3: sin cambios en Xano
 
 Los avisos de estado (F6-T2) usan `GET procedure` ya existente y el candado con huella simulada (F6-T3) es solo local. No requieren endpoints nuevos.
+
+## F6-T4 · Multi-firmante para empresas (1 columna nueva, pendiente de crear en Xano)
+
+Sin endpoints nuevos: se reutilizan `POST procedure`, `PATCH procedure/{id}` y `GET procedure/{id}`.
+
+1. **Tabla `procedure`** → agregar la columna `firmantes` de tipo **JSON** (vacía por defecto). Guarda una lista:
+   ```json
+   [ { "nombre": "Socia Demo Uno", "correo": "socia.uno@notariax.test", "firmado_en": 1796300000000 },
+     { "nombre": "Socio Demo Dos", "correo": "socio.dos@notariax.test", "firmado_en": null } ]
+   ```
+2. En **`POST procedure`** y **`PATCH procedure/{id}`**: agregar el input opcional `firmantes` (JSON) y guardarlo en el registro. En **`GET procedure`** y **`GET procedure/{id}`**: devolverlo (sale solo si el response es el registro completo).
+3. Regla que debe validar el servidor (igual que la app): si `firmantes` tiene alguno con `firmado_en = null`, el trámite **no** puede pasar de `PENDIENTE_FIRMA` a `ENVIADO`.
+
+Cómo lo usa la app (`ProcedureRepositoryImpl`):
+- `enviarBorrador`: si hay firmantes sin firmar, hace `PATCH` con `firmantes` y `mecanismo_firma` y deja el trámite en `PENDIENTE_FIRMA`. **Mientras Xano no tenga la columna** (no la devuelve en la respuesta), la app envía el trámite igual (`ENVIADO`), para que nunca quede trabado.
+- `firmarComoFirmante` (botón "Simular firma" del detalle): lee el trámite, marca `firmado_en` del firmante y hace `PATCH` con la lista; con el último firmante manda también `estado = ENVIADO`.
+- No se envían correos: la invitación y la firma de cada firmante son simuladas (aviso "Simulación — MVP académico" en el detalle).

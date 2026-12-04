@@ -379,7 +379,8 @@ private fun TarjetaAtencion(tramites: List<Procedure>, onAbrirTramite: (String) 
 private fun FilaAtencion(tramite: Procedure, onClick: () -> Unit) {
     val accion = when (tramite.estado) {
         ProcedureStatus.OBSERVADO -> "Corrige lo que pidió el notario"
-        ProcedureStatus.PENDIENTE_FIRMA -> "Falta tu firma"
+        ProcedureStatus.PENDIENTE_FIRMA ->
+            if (tramite.mecanismoFirma.isNotBlank() && tramite.firmantes.isNotEmpty()) "Faltan otros firmantes" else "Falta tu firma"
         else -> ""
     }
     Row(

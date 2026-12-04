@@ -35,7 +35,13 @@ object AsistenteTramite {
         }
 
         PasoAsistente.ANTECEDENTES -> erroresSolicitante(estado).keys.toList() +
-            erroresFormato(estado).keys.mapNotNull { clave -> estado.formato?.campos?.firstOrNull { it.clave == clave }?.etiqueta }
+            erroresFormato(estado).keys.mapNotNull { clave -> estado.formato?.campos?.firstOrNull { it.clave == clave }?.etiqueta } +
+            // F6-T4: un firmante a medio escribir se agrega o se borra; si no, se perdería sin aviso
+            listOfNotNull(
+                "agregar o borrar el firmante que escribiste".takeIf {
+                    estado.tipoPersona == TipoPersona.EMPRESA && (estado.nombreFirmante.isNotBlank() || estado.correoFirmante.isNotBlank())
+                }
+            )
 
         PasoAsistente.DOCUMENTOS -> buildList {
             if (estado.origen == OrigenTramite.PROPIO && estado.documentos.isEmpty()) add("adjuntar al menos un documento")

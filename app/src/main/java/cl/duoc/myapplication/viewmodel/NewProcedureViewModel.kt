@@ -18,6 +18,7 @@ import cl.duoc.myapplication.domain.DocumentoFormato
 import cl.duoc.myapplication.model.VistaPreviaFirma
 import cl.duoc.myapplication.domain.FirmaDibujada
 import cl.duoc.myapplication.domain.Formato
+import cl.duoc.myapplication.domain.MultiFirma
 import cl.duoc.myapplication.domain.OrigenTramite
 import cl.duoc.myapplication.domain.PasoAsistente
 import cl.duoc.myapplication.domain.ValidadorArchivos
@@ -229,7 +230,9 @@ class NewProcedureViewModel(
             it.copy(
                 tipoPersona = tipo, rut = "", nombre = "", apellido = "", razonSocial = "", direccion = "", representante = "",
                 rutError = null, nombreError = null, apellidoError = null, razonSocialError = null,
-                direccionError = null, representanteError = null
+                direccionError = null, representanteError = null,
+                firmantes = emptyList(), nombreFirmante = "", correoFirmante = "",
+                nombreFirmanteError = null, correoFirmanteError = null
             )
         }
     }
@@ -246,6 +249,29 @@ class NewProcedureViewModel(
 
     fun onRepresentanteChange(representante: String) =
         _uiState.update { it.copy(representante = representante, representanteError = null) }
+
+    // --- F6-T4: otros firmantes (solo empresas) ---
+
+    fun onNombreFirmanteChange(nombre: String) = _uiState.update { it.copy(nombreFirmante = nombre, nombreFirmanteError = null) }
+
+    fun onCorreoFirmanteChange(correo: String) = _uiState.update { it.copy(correoFirmante = correo, correoFirmanteError = null) }
+
+    fun onAgregarFirmante() {
+        val estado = _uiState.value
+        val (errorNombre, errorCorreo) = MultiFirma.validarNuevo(estado.nombreFirmante, estado.correoFirmante, estado.firmantes)
+        if (errorNombre != null || errorCorreo != null) {
+            _uiState.update { it.copy(nombreFirmanteError = errorNombre, correoFirmanteError = errorCorreo) }
+            return
+        }
+        _uiState.update {
+            it.copy(
+                firmantes = it.firmantes + MultiFirma.nuevo(it.nombreFirmante, it.correoFirmante),
+                nombreFirmante = "", correoFirmante = "", nombreFirmanteError = null, correoFirmanteError = null
+            )
+        }
+    }
+
+    fun onQuitarFirmante(correo: String) = _uiState.update { estado -> estado.copy(firmantes = estado.firmantes.filterNot { it.correo == correo }) }
 
     fun onCampoFormatoChange(clave: String, valor: String) {
         _uiState.update { it.copy(datosFormato = it.datosFormato + (clave to valor), erroresFormato = it.erroresFormato - clave) }
@@ -521,7 +547,8 @@ class NewProcedureViewModel(
             documentos = documentos,
             mecanismoFirma = mecanismoFirma,
             formatoId = datos.formatoId,
-            datosFormato = datos.datosFormato
+            datosFormato = datos.datosFormato,
+            firmantes = datos.firmantes
         )
 
     /** Tras el mensaje de éxito: el asistente queda limpio (conserva el catálogo ya cargado). */

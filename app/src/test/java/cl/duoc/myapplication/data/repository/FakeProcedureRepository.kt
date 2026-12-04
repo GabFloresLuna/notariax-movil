@@ -4,6 +4,7 @@ import cl.duoc.myapplication.domain.Formato
 import cl.duoc.myapplication.model.DatosTramite
 import cl.duoc.myapplication.model.Documento
 import cl.duoc.myapplication.model.EventoTramite
+import cl.duoc.myapplication.model.Firmante
 import cl.duoc.myapplication.model.Observacion
 import cl.duoc.myapplication.model.NuevaObservacion
 import cl.duoc.myapplication.model.Procedure
@@ -29,7 +30,8 @@ class FakeProcedureRepository(
     data class TramiteCreado(
         val rut: String, val nombreCompleto: String, val tipoPersona: String, val tipoFirma: TipoFirma,
         val documentos: List<Documento>, val mecanismoFirma: String, val formatoId: String?,
-        val datosFormato: Map<String, String>
+        val datosFormato: Map<String, String>,
+        val firmantes: List<Firmante> = emptyList()
     )
 
     val creados = mutableListOf<TramiteCreado>()
@@ -47,9 +49,10 @@ class FakeProcedureRepository(
         documentos: List<Documento>,
         mecanismoFirma: String,
         formatoId: String?,
-        datosFormato: Map<String, String>
+        datosFormato: Map<String, String>,
+        firmantes: List<Firmante>
     ): Result<Procedure> {
-        creados += TramiteCreado(rut, nombreCompleto, tipoPersona, tipoFirma, documentos, mecanismoFirma, formatoId, datosFormato)
+        creados += TramiteCreado(rut, nombreCompleto, tipoPersona, tipoFirma, documentos, mecanismoFirma, formatoId, datosFormato, firmantes)
         return respuestaCrear
     }
 
@@ -98,6 +101,8 @@ class FakeProcedureRepository(
     override suspend fun cancelar(id: String, motivo: String?) = registrar("cancelar:$id")
 
     override suspend fun reenviar(id: String, comentario: String?) = registrar("reenviar:$id")
+
+    override suspend fun firmarComoFirmante(id: String, correo: String) = registrar("firmar:$id:$correo")
 
     // F3-T6: lo que se pidió al reenviar corregido (id, datos, reemplazos, resumen)
     data class Correccion(val id: String, val datos: DatosTramite?, val reemplazos: List<ReemplazoDocumento>, val resumen: String)

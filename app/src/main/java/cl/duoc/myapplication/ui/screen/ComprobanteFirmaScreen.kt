@@ -39,6 +39,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cl.duoc.myapplication.domain.Comprobante
+import cl.duoc.myapplication.domain.MultiFirma
 import cl.duoc.myapplication.model.MecanismoFirma
 import cl.duoc.myapplication.model.Procedure
 import cl.duoc.myapplication.model.ProcedureStatus
@@ -122,13 +123,20 @@ private fun ContenidoComprobante(
     ) {
         SimulationBanner()
         NxCheckAnimado(tamano = 88.dp, descripcion = "Trámite firmado")
+        // F6-T4: con otros firmantes pendientes, aún no llega al notario
+        val faltan = tramite?.let { MultiFirma.pendientes(it.firmantes).size } ?: 0
         Text(
-            "¡Trámite firmado y enviado!",
+            if (faltan > 0) "¡Firmaste el trámite!" else "¡Trámite firmado y enviado!",
             style = MaterialTheme.typography.headlineSmall,
             textAlign = TextAlign.Center
         )
         Text(
-            "El notario lo revisará. Puedes seguir su estado en \"Mis trámites\".",
+            if (faltan > 0) {
+                "Falta la firma de $faltan persona(s). Cuando todos firmen se enviará al notario; " +
+                    "sigue el avance en el detalle del trámite."
+            } else {
+                "El notario lo revisará. Puedes seguir su estado en \"Mis trámites\"."
+            },
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center

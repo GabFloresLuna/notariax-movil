@@ -2,6 +2,7 @@ package cl.duoc.myapplication.domain
 
 import cl.duoc.myapplication.model.DatosTramite
 import cl.duoc.myapplication.model.Documento
+import cl.duoc.myapplication.model.Firmante
 import cl.duoc.myapplication.model.Procedure
 import cl.duoc.myapplication.model.ProcedureUiState
 import cl.duoc.myapplication.model.TipoFirma
@@ -26,7 +27,9 @@ data class BorradorAsistente(
     val tipoFirma: TipoFirma,
     val documentos: List<Documento>,
     val idServidor: String?,
-    val guardadoEn: Long
+    val guardadoEn: Long,
+    // F6-T4. Nullable: un archivo guardado antes de esta versión no lo trae
+    val firmantes: List<Firmante>? = emptyList()
 ) {
 
     /** Devuelve el estado del asistente con estos datos (conserva el catálogo ya cargado). */
@@ -44,6 +47,7 @@ data class BorradorAsistente(
         representante = representante,
         tipoFirma = tipoFirma,
         documentos = documentos,
+        firmantes = firmantes.orEmpty(),
         idBorrador = idServidor,
         borradorRecuperado = true,
         intentoAvanzar = false
@@ -76,7 +80,8 @@ data class BorradorAsistente(
             tipoFirma = estado.tipoFirma,
             documentos = estado.documentos,
             idServidor = estado.idBorrador,
-            guardadoEn = ahora
+            guardadoEn = ahora,
+            firmantes = estado.firmantes
         )
 
         /**
@@ -103,7 +108,8 @@ data class BorradorAsistente(
                 tipoFirma = tramite.tipoFirma,
                 documentos = emptyList(),
                 idServidor = tramite.id,
-                guardadoEn = ahora
+                guardadoEn = ahora,
+                firmantes = if (esEmpresa) tramite.firmantes else emptyList()
             )
         }
 
@@ -122,7 +128,8 @@ data class BorradorAsistente(
                 formatoId = formato?.id,
                 datosFormato = formato?.campos.orEmpty()
                     .mapNotNull { campo -> estado.datosFormato[campo.clave]?.trim()?.takeIf { it.isNotEmpty() }?.let { campo.clave to it } }
-                    .toMap()
+                    .toMap(),
+                firmantes = if (esEmpresa) estado.firmantes else emptyList()
             )
         }
     }

@@ -23,6 +23,8 @@ import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Payments
@@ -57,6 +59,9 @@ import androidx.compose.ui.unit.dp
 import cl.duoc.myapplication.domain.CampoFormato
 import cl.duoc.myapplication.domain.CatalogoFirmas
 import cl.duoc.myapplication.domain.Formato
+import cl.duoc.myapplication.domain.MultiFirma
+import cl.duoc.myapplication.ui.components.NxFilaFirmante
+import cl.duoc.myapplication.ui.components.NxQuitarFirmante
 import cl.duoc.myapplication.domain.OrigenTramite
 import cl.duoc.myapplication.domain.AsistenteTramite
 import cl.duoc.myapplication.domain.ValidadorArchivos
@@ -97,6 +102,10 @@ internal class AccionesAsistente(
     val onRazonSocial: (String) -> Unit = {},
     val onDireccion: (String) -> Unit = {},
     val onRepresentante: (String) -> Unit = {},
+    val onNombreFirmante: (String) -> Unit = {},
+    val onCorreoFirmante: (String) -> Unit = {},
+    val onAgregarFirmante: () -> Unit = {},
+    val onQuitarFirmante: (String) -> Unit = {},
     val onCampoFormato: (String, String) -> Unit = { _, _ -> },
     val onAdjuntar: () -> Unit = {},
     val onTomarFoto: () -> Unit = {},
@@ -280,6 +289,7 @@ internal fun PasoAntecedentes(estado: ProcedureUiState, acciones: AccionesAsiste
                 leadingIcon = Icons.Filled.LocationOn, errorMessage = estado.direccionError)
             NxTextField(estado.representante, acciones.onRepresentante, "Representante legal",
                 leadingIcon = Icons.Filled.Person, errorMessage = estado.representanteError)
+            OtrosFirmantes(estado, acciones)
         } else {
             NxTextField(estado.rut, acciones.onRut, "RUT", placeholder = "12.345.678-5",
                 leadingIcon = Icons.Filled.Badge, errorMessage = estado.rutError)
@@ -302,6 +312,33 @@ internal fun PasoAntecedentes(estado: ProcedureUiState, acciones: AccionesAsiste
                 )
             }
         }
+    }
+}
+
+/**
+ * F6-T4: personas de la empresa que también deben firmar ("invita a tus trabajadores a firmar").
+ * El trámite llega al notario cuando firman todas; sus firmas se simulan desde el detalle.
+ */
+@Composable
+private fun OtrosFirmantes(estado: ProcedureUiState, acciones: AccionesAsistente) {
+    HorizontalDivider(modifier = Modifier.padding(vertical = Dimens.EspacioS), color = MaterialTheme.colorScheme.outlineVariant)
+    TituloSeccion("Otros firmantes (opcional)")
+    Ayuda(
+        "Agrega a quienes también deben firmar. El trámite se enviará al notario cuando todos firmen. " +
+            "No se envían correos: es una simulación, usa correos de prueba (.test)."
+    )
+    estado.firmantes.forEach { firmante ->
+        NxFilaFirmante(firmante, accion = { NxQuitarFirmante(firmante) { acciones.onQuitarFirmante(firmante.correo) } })
+    }
+    if (estado.firmantes.size < MultiFirma.MAXIMO) {
+        NxTextField(estado.nombreFirmante, acciones.onNombreFirmante, "Nombre del firmante",
+            leadingIcon = Icons.Filled.Person, errorMessage = estado.nombreFirmanteError)
+        NxTextField(estado.correoFirmante, acciones.onCorreoFirmante, "Correo del firmante",
+            placeholder = "nombre@notariax.test", leadingIcon = Icons.Filled.Email,
+            keyboardType = KeyboardType.Email, errorMessage = estado.correoFirmanteError)
+        NxSecondaryButton(text = "Agregar firmante", onClick = acciones.onAgregarFirmante, icon = Icons.Filled.PersonAdd)
+    } else {
+        Ayuda("Llegaste al máximo de ${MultiFirma.MAXIMO} firmantes.")
     }
 }
 
@@ -491,6 +528,10 @@ internal fun PasoResumen(estado: ProcedureUiState, acciones: AccionesAsistente) 
                 Linea("${estado.razonSocial} · RUT ${estado.rut}")
                 Linea("Dirección: ${estado.direccion}")
                 Linea("Representante: ${estado.representante}")
+                if (estado.firmantes.isNotEmpty()) {
+                    Linea("Otros firmantes (${estado.firmantes.size}): " + estado.firmantes.joinToString { it.nombre })
+                    Linea("Se enviará al notario cuando todos firmen")
+                }
             } else {
                 Linea("${estado.nombre} ${estado.apellido} · RUT ${estado.rut}")
             }

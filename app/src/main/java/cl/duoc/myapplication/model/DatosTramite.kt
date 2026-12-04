@@ -12,5 +12,7 @@ data class DatosTramite(
     val direccion: String = "",
     val representante: String = "",
     val formatoId: String? = null,
-    val datosFormato: Map<String, String> = emptyMap()
+    val datosFormato: Map<String, String> = emptyMap(),
+    // F6-T4: firmantes adicionales (solo empresas)
+    val firmantes: List<Firmante> = emptyList()
 )

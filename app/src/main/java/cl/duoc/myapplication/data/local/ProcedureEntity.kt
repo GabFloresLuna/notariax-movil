@@ -22,5 +22,7 @@ data class ProcedureEntity(
     val updatedAt: Long? = null,
     // F3-T5: formato usado y sus datos (JSON clave -> valor), para retomar un borrador
     val formatoId: String? = null,
-    val datosFormatoJson: String? = null
+    val datosFormatoJson: String? = null,
+    // F6-T4: firmantes adicionales (JSON), para verlos sin internet
+    val firmantesJson: String? = null
 )

@@ -149,6 +149,10 @@ fun NewProcedureScreen(
         onRazonSocial = viewModel::onRazonSocialChange,
         onDireccion = viewModel::onDireccionChange,
         onRepresentante = viewModel::onRepresentanteChange,
+        onNombreFirmante = viewModel::onNombreFirmanteChange,
+        onCorreoFirmante = viewModel::onCorreoFirmanteChange,
+        onAgregarFirmante = viewModel::onAgregarFirmante,
+        onQuitarFirmante = viewModel::onQuitarFirmante,
         onCampoFormato = viewModel::onCampoFormatoChange,
         onAdjuntar = { selectorDeDocumentos.launch(arrayOf("application/pdf", "image/jpeg", "image/png")) },
         onTomarFoto = {

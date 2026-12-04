@@ -4,6 +4,7 @@ import cl.duoc.myapplication.domain.Formato
 import cl.duoc.myapplication.model.DatosTramite
 import cl.duoc.myapplication.model.Documento
 import cl.duoc.myapplication.model.EventoTramite
+import cl.duoc.myapplication.model.Firmante
 import cl.duoc.myapplication.model.Observacion
 import cl.duoc.myapplication.model.ResultadoVerificacion
 import cl.duoc.myapplication.model.NuevaObservacion
@@ -28,7 +29,9 @@ interface ProcedureRepository {
         mecanismoFirma: String = "",
         // F3-T3: formato del catálogo usado y lo que se llenó en sus campos (clave -> valor)
         formatoId: String? = null,
-        datosFormato: Map<String, String> = emptyMap()
+        datosFormato: Map<String, String> = emptyMap(),
+        // F6-T4: otros firmantes de la empresa; si hay, el trámite queda en PENDIENTE_FIRMA hasta que firmen
+        firmantes: List<Firmante> = emptyList()
     ): Result<Procedure>
 
     /**
@@ -108,7 +111,8 @@ interface ProcedureRepository {
 
     /**
      * Firma y envía un borrador: actualiza sus datos, pasa a PENDIENTE_FIRMA, adjunta los
-     * documentos y queda ENVIADO con el mecanismo de firma.
+     * documentos y queda ENVIADO con el mecanismo de firma. Si [DatosTramite.firmantes] trae
+     * firmantes sin firmar, se queda en PENDIENTE_FIRMA esperándolos (F6-T4).
      */
     suspend fun enviarBorrador(
         id: String,
@@ -116,6 +120,12 @@ interface ProcedureRepository {
         documentos: List<Documento>,
         mecanismoFirma: String
     ): Result<Procedure>
+
+    /**
+     * F6-T4: simula que el firmante con ese correo firmó el trámite (en PENDIENTE_FIRMA). Cuando
+     * firma el último, el trámite pasa a ENVIADO y llega al notario.
+     */
+    suspend fun firmarComoFirmante(id: String, correo: String): Result<Procedure>
 
     /** Elimina un borrador (solo se puede en BORRADOR; los demás se cancelan). */
     suspend fun eliminarBorrador(id: String): Result<Unit>

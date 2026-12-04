@@ -5,6 +5,8 @@ import cl.duoc.myapplication.data.remote.ApiService
 import cl.duoc.myapplication.data.session.SessionManager
 import cl.duoc.myapplication.data.archivos.ArchivosRepository
 import cl.duoc.myapplication.domain.CodigoVerificacion
+import cl.duoc.myapplication.domain.MultiFirma
+import cl.duoc.myapplication.model.Firmante
 import cl.duoc.myapplication.domain.ValidadorArchivos
 import cl.duoc.myapplication.model.ComentarioRequest
 import cl.duoc.myapplication.model.ArchivoRequest
@@ -53,10 +55,22 @@ class ProcedureRepositoryImpl(
         documentos: List<Documento>,
         mecanismoFirma: String,
         formatoId: String?,
-        datosFormato: Map<String, String>
+        datosFormato: Map<String, String>,
+        firmantes: List<Firmante>
     ): Result<Procedure> {
         if (!sessionManager.haySesion()) return Result.failure(SesionExpiradaException())
         ValidadorArchivos.validarCantidad(0, ValidadorArchivos.cuentanParaElMaximo(documentos.map { it.nombre }))?.let { return Result.failure(IllegalArgumentException(it)) }
+
+        // F6-T4: con otros firmantes se usa el camino del borrador, que deja el trámite en PENDIENTE_FIRMA
+        if (firmantes.isNotEmpty()) {
+            val datos = DatosTramite(
+                rut = rut, nombreCompleto = nombreCompleto, tipoPersona = tipoPersona, tipoFirma = tipoFirma,
+                direccion = direccion, representante = representante, formatoId = formatoId,
+                datosFormato = datosFormato, firmantes = firmantes
+            )
+            val borrador = guardarBorrador(null, datos).getOrElse { return Result.failure(it) }
+            return enviarBorrador(borrador.id, datos, documentos, mecanismoFirma)
+        }
 
         return try {
             // 0. Se suben los archivos antes de crear el trámite, para no dejarlo a medias si falla una subida
@@ -103,7 +117,8 @@ class ProcedureRepositoryImpl(
                         tipoFirma = datos.tipoFirma.etiqueta, direccion = datos.direccion, representante = datos.representante,
                         mecanismoFirma = "", formatoId = datos.formatoId?.toIntOrNull(),
                         datosFormato = datos.datosFormato.takeIf { datos.formatoId != null },
-                        estado = ProcedureStatus.BORRADOR.name
+                        estado = ProcedureStatus.BORRADOR.name,
+                        firmantes = datos.firmantes.takeIf { it.isNotEmpty() }?.map { it.toApi() }
                     )
                 ).confirmada()
             } else {
@@ -144,10 +159,42 @@ class ProcedureRepositoryImpl(
             else -> throw conflicto()
         }
         if (actual == ProcedureStatus.BORRADOR || api.getDocumentos(idNumerico).isEmpty()) adjuntar(idNumerico, subidos)
+
+        // F6-T4: si faltan otros firmantes se queda en PENDIENTE_FIRMA. Si Xano aún no tiene la
+        // columna "firmantes" (no la devuelve), se envía igual: así el trámite nunca queda trabado
+        if (!MultiFirma.todosFirmaron(datos.firmantes)) {
+            val guardado = api.patchProcedure(
+                idNumerico,
+                ProcedurePatchRequest(mecanismoFirma = mecanismoFirma, firmantes = datos.firmantes.map { it.toApi() })
+            )
+            if (guardado.firmantes != null) return
+        }
         api.patchProcedure(
             idNumerico,
             ProcedurePatchRequest(estado = ProcedureStatus.ENVIADO.name, mecanismoFirma = mecanismoFirma)
         )
+    }
+
+    // F6-T4: la firma de cada invitado se simula; con la del último, el trámite pasa a ENVIADO
+    override suspend fun firmarComoFirmante(id: String, correo: String): Result<Procedure> {
+        val firmado = conSesion(id) { idNumerico ->
+            val actual = api.getProcedure(idNumerico)
+            if (ProcedureStatus.desdeServidor(actual.estado) != ProcedureStatus.PENDIENTE_FIRMA) {
+                throw ErrorParaUsuario("El trámite ya no espera firmas")
+            }
+            val firmantes = actual.firmantes.orEmpty().mapNotNull { it.toDomain() }
+            val nuevos = MultiFirma.firmar(firmantes, correo, System.currentTimeMillis())
+                .getOrElse { throw ErrorParaUsuario(it.message ?: "No se pudo registrar la firma") }
+            val todos = MultiFirma.todosFirmaron(nuevos)
+            api.patchProcedure(
+                idNumerico,
+                ProcedurePatchRequest(
+                    firmantes = nuevos.map { it.toApi() },
+                    estado = if (todos) ProcedureStatus.ENVIADO.name else null
+                )
+            ).confirmada()
+        }
+        return firmado.fold(onSuccess = { getProcedure(id) }, onFailure = { Result.failure(it) })
     }
 
     override suspend fun eliminarBorrador(id: String): Result<Unit> = conSesion(id) { idNumerico ->
@@ -171,7 +218,8 @@ class ProcedureRepositoryImpl(
         rut = rut, nombreCompleto = nombreCompleto, tipoPersona = tipoPersona, tipoFirma = tipoFirma.etiqueta,
         direccion = direccion, representante = representante,
         formatoId = formatoId?.toIntOrNull(), datosFormato = datosFormato.takeIf { formatoId != null },
-        estado = estado?.name
+        estado = estado?.name,
+        firmantes = firmantes.takeIf { it.isNotEmpty() }?.map { it.toApi() }
     )
 
     // Catálogo de formatos: no requiere datos del usuario, pero sí sesión (como el resto del API)

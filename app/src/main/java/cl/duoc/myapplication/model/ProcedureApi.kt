@@ -16,7 +16,16 @@ data class ProcedureRequest(
     @SerializedName("formato_id") val formatoId: Int? = null,
     @SerializedName("datos_formato") val datosFormato: Map<String, String>? = null,
     // F3-T5: "BORRADOR" crea un borrador (guardado automático del asistente); null = trámite firmado
-    val estado: String? = null
+    val estado: String? = null,
+    // F6-T4: otros firmantes de la empresa (columna JSON; null = no se envía)
+    val firmantes: List<FirmanteApi>? = null
+)
+
+// F6-T4: un firmante dentro de la columna JSON "firmantes" del trámite
+data class FirmanteApi(
+    val nombre: String?,
+    val correo: String?,
+    @SerializedName("firmado_en") val firmadoEn: Long? = null
 )
 
 // Trámite tal como lo devuelve Xano (los textos opcionales pueden venir nulos)
@@ -38,7 +47,9 @@ data class ProcedureResponse(
     val documentos: List<DocumentoResponse>? = null,
     // F3-T5: formato usado. datos_formato se lee como JSON genérico: Xano puede devolverlo vacío o nulo
     @SerializedName("formato_id") val formatoId: Int? = null,
-    @SerializedName("datos_formato") val datosFormato: JsonElement? = null
+    @SerializedName("datos_formato") val datosFormato: JsonElement? = null,
+    // F6-T4: null si Xano aún no tiene la columna "firmantes"
+    val firmantes: List<FirmanteApi>? = null
 )
 
 // Cuerpo de PATCH /procedure/{id} (F3-T5): solo se envía lo que no es null (Gson omite los null)
@@ -52,7 +63,8 @@ data class ProcedurePatchRequest(
     @SerializedName("mecanismo_firma") val mecanismoFirma: String? = null,
     @SerializedName("formato_id") val formatoId: Int? = null,
     @SerializedName("datos_formato") val datosFormato: Map<String, String>? = null,
-    val estado: String? = null
+    val estado: String? = null,
+    val firmantes: List<FirmanteApi>? = null
 )
 
 // Cuerpo que se envía a POST /documento

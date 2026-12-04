@@ -22,7 +22,9 @@ data class Procedure(
     val codigoVerificacion: String? = null, // "NX-XXXXXX", se genera al firmar y se conserva al finalizar (F4-T4)
     // F3-T5: formato del catálogo usado (null = documentos propios) y lo que se llenó en sus campos
     val formatoId: String? = null,
-    val datosFormato: Map<String, String> = emptyMap()
+    val datosFormato: Map<String, String> = emptyMap(),
+    // F6-T4: otros firmantes de la empresa (además del representante legal); vacío = firma uno solo
+    val firmantes: List<Firmante> = emptyList()
 )
 
 /**

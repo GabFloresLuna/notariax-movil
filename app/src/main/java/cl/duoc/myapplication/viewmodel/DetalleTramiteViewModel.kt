@@ -45,6 +45,14 @@ data class DetalleTramiteUiState(
         get() = estado == ProcedureStatus.OBSERVADO &&
             ProcedureStateMachine.puedeTransicionar(ProcedureStatus.OBSERVADO, ProcedureStatus.ENVIADO, rol)
 
+    /**
+     * F6-T4: el representante ya firmó y faltan otros firmantes; su firma se simula desde aquí
+     * (en la vida real cada uno firmaría desde el enlace de su correo).
+     */
+    val puedeSimularFirmas: Boolean
+        get() = estado == ProcedureStatus.PENDIENTE_FIRMA && rol == Rol.CLIENTE &&
+            tramite?.mecanismoFirma?.isNotBlank() == true && tramite.firmantes.any { !it.firmo }
+
     val puedeCompartirCodigo: Boolean
         get() = !tramite?.codigoVerificacion.isNullOrBlank()
 
@@ -121,6 +129,15 @@ class DetalleTramiteViewModel(
 
     fun cancelar(motivo: String? = null) = ejecutar("Trámite cancelado") { repository.cancelar(it, motivo) }
 
+    /** F6-T4: simula la firma del firmante con ese correo; con la del último se envía al notario. */
+    fun simularFirma(correo: String) {
+        val nombre = _uiState.value.tramite?.firmantes?.firstOrNull { it.correo == correo }?.nombre ?: "el firmante"
+        ejecutar({ tramite ->
+            if (tramite.estado == ProcedureStatus.ENVIADO) "Firmaron todos: el trámite se envió al notario"
+            else "Firma de $nombre registrada (simulada)"
+        }) { repository.firmarComoFirmante(it, correo) }
+    }
+
     /** Volvió de la pantalla de corrección ya reenviado (F3-T6): se avisa y se recarga. */
     fun onTramiteCorregido() {
         viewModelScope.launch { _eventos.send(DetalleEvento.Mensaje("Trámite corregido y reenviado al notario")) }
@@ -128,7 +145,9 @@ class DetalleTramiteViewModel(
     }
 
     // Acción que cambia el estado: al terminar se recarga para traer el nuevo evento del historial
-    private fun ejecutar(exito: String, accion: suspend (String) -> Result<Procedure>) {
+    private fun ejecutar(exito: String, accion: suspend (String) -> Result<Procedure>) = ejecutar({ exito }, accion)
+
+    private fun ejecutar(exito: (Procedure) -> String, accion: suspend (String) -> Result<Procedure>) {
         val id = idCargado ?: return
         if (_uiState.value.accionEnCurso) return
         _uiState.update { it.copy(accionEnCurso = true) }
@@ -136,7 +155,7 @@ class DetalleTramiteViewModel(
             val resultado = accion(id)
             _uiState.update { it.copy(accionEnCurso = false, tramite = resultado.getOrNull() ?: it.tramite) }
             if (resultado.isSuccess) {
-                _eventos.send(DetalleEvento.Mensaje(exito))
+                _eventos.send(DetalleEvento.Mensaje(exito(resultado.getOrThrow())))
                 recargar()
             } else {
                 _eventos.send(DetalleEvento.Mensaje(resultado.exceptionOrNull()?.message ?: "No se pudo completar la acción"))

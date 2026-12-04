@@ -82,6 +82,12 @@ data class ProcedureUiState(
     val representante: String = "",
     val tipoFirma: TipoFirma = TipoFirma.SIMPLE, // Valor por defecto
     val documentos: List<Documento> = emptyList(),
+    // F6-T4: otros firmantes de la empresa y el que se está escribiendo
+    val firmantes: List<Firmante> = emptyList(),
+    val nombreFirmante: String = "",
+    val correoFirmante: String = "",
+    val nombreFirmanteError: String? = null,
+    val correoFirmanteError: String? = null,
 
     // --- Manejo de errores (Validaciones) ---
     val rutError: String? = null,

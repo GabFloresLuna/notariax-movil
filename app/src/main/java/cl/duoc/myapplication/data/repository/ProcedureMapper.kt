@@ -6,6 +6,8 @@ import cl.duoc.myapplication.model.Documento
 import cl.duoc.myapplication.model.DocumentoResponse
 import cl.duoc.myapplication.model.EventoResponse
 import cl.duoc.myapplication.model.EventoTramite
+import cl.duoc.myapplication.model.Firmante
+import cl.duoc.myapplication.model.FirmanteApi
 import cl.duoc.myapplication.model.Observacion
 import cl.duoc.myapplication.model.ObservacionResponse
 import cl.duoc.myapplication.model.ResultadoVerificacion
@@ -40,7 +42,8 @@ internal fun ProcedureResponse.toEntity() = ProcedureEntity(
     codigoVerificacion = codigoVerificacion,
     updatedAt = updatedAt,
     formatoId = formatoId?.toString(),
-    datosFormatoJson = datosFormato?.takeIf { it.isJsonObject }?.toString()
+    datosFormatoJson = datosFormato?.takeIf { it.isJsonObject }?.toString(),
+    firmantesJson = firmantes?.takeIf { it.isNotEmpty() }?.let { Gson().toJson(it) }
 )
 
 internal fun DocumentoResponse.toDomain() =
@@ -75,9 +78,25 @@ internal fun ProcedureEntity.toDomain(documentos: List<Documento>): Procedure {
         actualizadoEn = updatedAt,
         codigoVerificacion = codigoVerificacion,
         formatoId = formatoId,
-        datosFormato = leerDatosFormato(datosFormatoJson)
+        datosFormato = leerDatosFormato(datosFormatoJson),
+        firmantes = leerFirmantes(firmantesJson)
     )
 }
+
+/** JSON de firmantes guardado en Room → lista; los que no traen correo se descartan. */
+internal fun leerFirmantes(json: String?): List<Firmante> {
+    if (json.isNullOrBlank()) return emptyList()
+    return runCatching { Gson().fromJson(json, Array<FirmanteApi>::class.java).toList() }
+        .getOrDefault(emptyList())
+        .mapNotNull { it.toDomain() }
+}
+
+internal fun FirmanteApi?.toDomain(): Firmante? {
+    val correo = this?.correo?.takeIf { it.isNotBlank() } ?: return null
+    return Firmante(nombre = nombre.orEmpty(), correo = correo, firmadoEn = firmadoEn)
+}
+
+internal fun Firmante.toApi() = FirmanteApi(nombre = nombre, correo = correo, firmadoEn = firmadoEn)
 
 /** JSON {"clave": "valor"} guardado en Room → mapa; si está vacío o dañado, mapa vacío. */
 internal fun leerDatosFormato(json: String?): Map<String, String> {

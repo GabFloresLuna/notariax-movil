@@ -7,12 +7,14 @@ import cl.duoc.myapplication.data.repository.SesionExpiradaException
 import cl.duoc.myapplication.data.repository.SinPermisoException
 import cl.duoc.myapplication.domain.CodigoVerificacion
 import cl.duoc.myapplication.domain.Formato
+import cl.duoc.myapplication.domain.MultiFirma
 import cl.duoc.myapplication.domain.ProcedureStateMachine
 import cl.duoc.myapplication.domain.TransicionInvalidaException
 import cl.duoc.myapplication.domain.ValidadorArchivos
 import cl.duoc.myapplication.model.DatosTramite
 import cl.duoc.myapplication.model.Documento
 import cl.duoc.myapplication.model.EventoTramite
+import cl.duoc.myapplication.model.Firmante
 import cl.duoc.myapplication.model.NuevaObservacion
 import cl.duoc.myapplication.model.Observacion
 import cl.duoc.myapplication.model.Procedure
@@ -54,7 +56,8 @@ class DemoProcedureRepository(
         documentos: List<Documento>,
         mecanismoFirma: String,
         formatoId: String?,
-        datosFormato: Map<String, String>
+        datosFormato: Map<String, String>,
+        firmantes: List<Firmante>
     ): Result<Procedure> {
         if (!sesion.haySesion()) return Result.failure(SesionExpiradaException())
         ValidadorArchivos.validarCantidad(0, ValidadorArchivos.cuentanParaElMaximo(documentos.map { it.nombre }))?.let { return Result.failure(IllegalArgumentException(it)) }
@@ -64,14 +67,15 @@ class DemoProcedureRepository(
         val momento = ahora()
         val nombre = sesion.nombreActual()
         return synchronized(candado) {
-            // Se crea ya firmado: queda enviado al notario
+            // Se crea ya firmado: queda enviado al notario, salvo que falten otros firmantes (F6-T4)
+            val estado = MultiFirma.estadoTrasFirmaDelRepresentante(firmantes)
             val nuevo = Procedure(
                 id = (siguienteId++).toString(),
                 rut = rut,
                 nombreCompleto = nombreCompleto,
                 tipoPersona = tipoPersona,
                 tipoFirma = tipoFirma,
-                estado = ProcedureStatus.ENVIADO,
+                estado = estado,
                 creadoEn = momento,
                 direccion = direccion,
                 representante = representante,
@@ -81,12 +85,12 @@ class DemoProcedureRepository(
                 formatoId = formatoId,
                 datosFormato = if (formatoId != null) datosFormato else emptyMap(),
                 // F4-T4: el código nace al firmar (va en el comprobante) y se conserva al finalizar
-                codigoVerificacion = CodigoVerificacion.generar()
+                codigoVerificacion = CodigoVerificacion.generar(),
+                firmantes = firmantes
             )
             tramites.add(0, nuevo)
             registrar(nuevo.id, Rol.CLIENTE, nombre, null, ProcedureStatus.BORRADOR, "Trámite creado", momento)
-            registrar(nuevo.id, Rol.CLIENTE, nombre, ProcedureStatus.BORRADOR, ProcedureStatus.PENDIENTE_FIRMA, "Datos y documentos completos", momento)
-            registrar(nuevo.id, Rol.CLIENTE, nombre, ProcedureStatus.PENDIENTE_FIRMA, ProcedureStatus.ENVIADO, "Firmado: $mecanismoFirma", momento)
+            registrarFirmaDelRepresentante(nuevo.id, nombre, ProcedureStatus.BORRADOR, mecanismoFirma, firmantes, momento)
             Result.success(nuevo)
         }
     }
@@ -134,16 +138,55 @@ class DemoProcedureRepository(
             if (tramite.estado != ProcedureStatus.BORRADOR && tramite.estado != ProcedureStatus.PENDIENTE_FIRMA) {
                 return@synchronized Result.failure(Exception(NO_EDITABLE))
             }
-            if (tramite.estado == ProcedureStatus.BORRADOR) {
-                registrar(id, Rol.CLIENTE, nombre, ProcedureStatus.BORRADOR, ProcedureStatus.PENDIENTE_FIRMA, "Datos y documentos completos", momento)
-            }
-            registrar(id, Rol.CLIENTE, nombre, ProcedureStatus.PENDIENTE_FIRMA, ProcedureStatus.ENVIADO, "Firmado: $mecanismoFirma", momento)
+            // Un intento anterior pudo dejar firmas registradas: se conservan
+            val firmantes = datos.firmantes.map { nuevo -> tramite.firmantes.firstOrNull { it.correo == nuevo.correo } ?: nuevo }
+            registrarFirmaDelRepresentante(id, nombre, tramite.estado, mecanismoFirma, firmantes, momento)
             val enviado = tramite.conDatos(datos, momento).copy(
-                estado = ProcedureStatus.ENVIADO, documentos = guardados, mecanismoFirma = mecanismoFirma,
+                estado = MultiFirma.estadoTrasFirmaDelRepresentante(firmantes), firmantes = firmantes,
+                documentos = guardados, mecanismoFirma = mecanismoFirma,
                 codigoVerificacion = tramite.codigoVerificacion ?: CodigoVerificacion.generar()
             )
             reemplazar(enviado)
             Result.success(enviado)
+        }
+    }
+
+    // Llamar solo dentro de synchronized(candado). Sin otros firmantes pendientes llega a ENVIADO.
+    private fun registrarFirmaDelRepresentante(
+        id: String, nombre: String, desde: ProcedureStatus, mecanismoFirma: String, firmantes: List<Firmante>, momento: Long
+    ) {
+        val pendientes = MultiFirma.pendientes(firmantes).size
+        if (desde == ProcedureStatus.BORRADOR) {
+            val comentario = if (pendientes == 0) "Datos y documentos completos"
+            else "Firmó el representante ($mecanismoFirma); faltan $pendientes firmante(s)"
+            registrar(id, Rol.CLIENTE, nombre, ProcedureStatus.BORRADOR, ProcedureStatus.PENDIENTE_FIRMA, comentario, momento)
+        }
+        if (pendientes == 0) {
+            registrar(id, Rol.CLIENTE, nombre, ProcedureStatus.PENDIENTE_FIRMA, ProcedureStatus.ENVIADO, "Firmado: $mecanismoFirma", momento)
+        }
+    }
+
+    // F6-T4: la firma de cada invitado se simula; con la del último, el trámite llega al notario
+    override suspend fun firmarComoFirmante(id: String, correo: String): Result<Procedure> {
+        if (!sesion.haySesion()) return Result.failure(SesionExpiradaException())
+        val rol = sesion.rolActual()
+        if (rol != Rol.CLIENTE) return Result.failure(SinPermisoException())
+        val nombre = sesion.nombreActual()
+        delay(esperaMs)
+        return synchronized(candado) {
+            val tramite = tramites.firstOrNull { it.id == id } ?: return@synchronized Result.failure(NoEncontradoException())
+            if (tramite.estado != ProcedureStatus.PENDIENTE_FIRMA) {
+                return@synchronized Result.failure(Exception("El trámite ya no espera firmas"))
+            }
+            val momento = ahora()
+            MultiFirma.firmar(tramite.firmantes, correo, momento).mapCatching { firmantes ->
+                val todos = MultiFirma.todosFirmaron(firmantes)
+                val estado = if (todos) ProcedureStateMachine.transicionar(tramite.estado, ProcedureStatus.ENVIADO, rol).getOrThrow() else tramite.estado
+                val actualizado = tramite.copy(firmantes = firmantes, estado = estado, actualizadoEn = momento)
+                reemplazar(actualizado)
+                if (todos) registrar(id, rol, nombre, tramite.estado, estado, MultiFirma.comentarioEnvio(firmantes), momento)
+                actualizado
+            }
         }
     }
 
@@ -164,7 +207,7 @@ class DemoProcedureRepository(
         rut = datos.rut, nombreCompleto = datos.nombreCompleto, tipoPersona = datos.tipoPersona,
         tipoFirma = datos.tipoFirma, direccion = datos.direccion, representante = datos.representante,
         formatoId = datos.formatoId, datosFormato = if (datos.formatoId != null) datos.datosFormato else emptyMap(),
-        actualizadoEn = momento
+        firmantes = datos.firmantes, actualizadoEn = momento
     )
 
     override suspend fun getFormatos(): Result<List<Formato>> {

@@ -1,5 +1,13 @@
 package cl.duoc.myapplication.ui.screen
 
+import androidx.compose.material.icons.filled.Groups
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import cl.duoc.myapplication.ui.components.NxTextButton
+import cl.duoc.myapplication.ui.components.SimulationBanner
+import cl.duoc.myapplication.ui.components.NxFilaFirmante
+import cl.duoc.myapplication.ui.components.NxProgresoFirmantes
+import cl.duoc.myapplication.model.ProcedureStatus
 import android.content.Intent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -141,9 +149,53 @@ fun DetalleTramiteScreen(
                     onVerDocumento = onVerDocumento,
                     onCancelar = { confirmarCancelacion = true },
                     onCorregir = { onCorregir(tramite.id) },
-                    onContinuarBorrador = { onContinuarBorrador(tramite.id) }
+                    onContinuarBorrador = { onContinuarBorrador(tramite.id) },
+                    onSimularFirma = viewModel::simularFirma
                 )
             }
+        }
+    }
+}
+
+/**
+ * F6-T4: avance de las firmas de un trámite de empresa. Mientras falten firmas, el cliente puede
+ * simular la de cada firmante (no se envían correos reales).
+ */
+@Composable
+private fun SeccionFirmantes(tramite: Procedure, estado: DetalleTramiteUiState, onSimularFirma: (String) -> Unit) {
+    NxSeccionColapsable(
+        titulo = "Firmantes",
+        icono = Icons.Filled.Groups,
+        resumen = "${tramite.firmantes.count { it.firmo }}/${tramite.firmantes.size}",
+        abiertaAlInicio = estado.puedeSimularFirmas
+    ) {
+        if (estado.puedeSimularFirmas) SimulationBanner()
+        val representante = tramite.representante.ifBlank { "Representante legal" }
+        Dato("Representante legal", if (tramite.mecanismoFirma.isNotBlank()) "$representante · firmó" else "$representante · pendiente")
+        NxProgresoFirmantes(tramite.firmantes)
+        tramite.firmantes.forEach { firmante ->
+            NxFilaFirmante(
+                firmante,
+                accion = if (estado.puedeSimularFirmas && !firmante.firmo) {
+                    {
+                        NxTextButton(
+                            text = "Simular firma",
+                            onClick = { onSimularFirma(firmante.correo) },
+                            enabled = !estado.accionEnCurso,
+                            modifier = Modifier.semantics { contentDescription = "Simular la firma de ${firmante.nombre}" }
+                        )
+                    }
+                } else {
+                    null
+                }
+            )
+        }
+        if (tramite.estado == ProcedureStatus.PENDIENTE_FIRMA) {
+            Text(
+                "El trámite se enviará al notario cuando todos hayan firmado.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }
@@ -155,7 +207,8 @@ private fun ContenidoDetalle(
     onVerDocumento: (Documento) -> Unit,
     onCancelar: () -> Unit,
     onCorregir: () -> Unit,
-    onContinuarBorrador: () -> Unit
+    onContinuarBorrador: () -> Unit,
+    onSimularFirma: (String) -> Unit = {}
 ) {
     val contexto = LocalContext.current
     Column(
@@ -179,6 +232,10 @@ private fun ContenidoDetalle(
             Dato("Tipo de persona", tramite.tipoPersona)
             if (tramite.direccion.isNotBlank()) Dato("Dirección", tramite.direccion)
             if (tramite.representante.isNotBlank()) Dato("Representante legal", tramite.representante)
+        }
+
+        if (tramite.firmantes.isNotEmpty()) {
+            SeccionFirmantes(tramite, estado, onSimularFirma)
         }
 
         NxSeccionColapsable(
