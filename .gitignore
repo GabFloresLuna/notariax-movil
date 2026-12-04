@@ -13,3 +13,8 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# F7-T3: la llave de firma de release nunca va al repositorio
+keystore.properties
+*.jks
+*.keystore

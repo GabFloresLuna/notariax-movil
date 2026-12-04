@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -23,8 +25,21 @@ android {
 
     buildTypes {
         release {
-            optimization {
-                enable = false
+            // F7-T3: R8 (código) + recursos sin usar; reglas propias en proguard-rules.pro
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // La firma de release se configura fuera del repo (ver docs/release.md); sin ella el
+            // APK release queda sin firmar y solo sirve para probar R8 con `assembleRelease`.
+            val llaves = rootProject.file("keystore.properties")
+            if (llaves.exists()) {
+                val datos = Properties().apply { llaves.inputStream().use { load(it) } }
+                signingConfig = signingConfigs.create("release") {
+                    storeFile = file(datos.getProperty("storeFile"))
+                    storePassword = datos.getProperty("storePassword")
+                    keyAlias = datos.getProperty("keyAlias")
+                    keyPassword = datos.getProperty("keyPassword")
+                }
             }
         }
     }
