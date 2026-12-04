@@ -7,6 +7,7 @@ import cl.duoc.myapplication.data.repository.NoEncontradoException
 import cl.duoc.myapplication.domain.BorradorAsistente
 import cl.duoc.myapplication.model.DatosTramite
 import cl.duoc.myapplication.model.EstadoGuardado
+import cl.duoc.myapplication.model.MecanismoFirma
 import cl.duoc.myapplication.model.ProcedureStatus
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -312,7 +313,13 @@ class NewProcedureViewModel(
     fun onTipoFirmaChange(firma: TipoFirma) {
         val permitidos = _uiState.value.formato?.tiposFirmaPermitidos
         if (permitidos != null && firma !in permitidos) return
-        _uiState.update { it.copy(tipoFirma = firma) }
+        // Cambiar el tipo de firma obliga a validar la identidad de nuevo si vuelve a ser notariada
+        _uiState.update { it.copy(tipoFirma = firma, identidadVerificada = it.identidadVerificada && firma == it.tipoFirma) }
+    }
+
+    /** F4-T3: la validación de identidad (simulada) terminó bien; ya se puede firmar la notariada. */
+    fun onIdentidadVerificada() {
+        _uiState.update { it.copy(identidadVerificada = true) }
     }
 
     // --- Paso 5: resumen ---
@@ -405,6 +412,13 @@ class NewProcedureViewModel(
      */
     fun onFirmaCompletada(mecanismoFirma: String, firma: FirmaDibujada? = null) {
         val estado = _uiState.value
+        val notariada = estado.tipoFirma == TipoFirma.NOTARIADA
+        if (notariada && !estado.identidadVerificada) {
+            _uiState.update { it.copy(errorMessage = "Primero valida tu identidad para la firma notariada", vistaPreviaFirma = null) }
+            return
+        }
+        // La notariada se firma a mano tras validar la identidad: así queda registrado en el trámite
+        val mecanismo = if (notariada && mecanismoFirma == MecanismoFirma.MANUSCRITA) MecanismoFirma.MANUSCRITA_CON_IDENTIDAD else mecanismoFirma
         _uiState.update { it.copy(isLoading = true, errorMessage = null, vistaPreviaFirma = null) }
 
         viewModelScope.launch {
@@ -439,9 +453,9 @@ class NewProcedureViewModel(
             val result = candadoServidor.withLock {
                 val idBorrador = _uiState.value.idBorrador
                 // Si ya hay borrador en el servidor se firma ese; si se borró en otro dispositivo, se crea de nuevo
-                val enviado = idBorrador?.let { repository.enviarBorrador(it, datos, documentos, mecanismoFirma) }
+                val enviado = idBorrador?.let { repository.enviarBorrador(it, datos, documentos, mecanismo) }
                 if (enviado == null || enviado.exceptionOrNull() is NoEncontradoException) {
-                    crear(datos, documentos, mecanismoFirma)
+                    crear(datos, documentos, mecanismo)
                 } else {
                     enviado
                 }

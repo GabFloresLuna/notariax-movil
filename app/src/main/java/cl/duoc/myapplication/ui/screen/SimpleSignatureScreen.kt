@@ -75,6 +75,7 @@ import cl.duoc.myapplication.domain.GrosorTrazo
 import cl.duoc.myapplication.domain.PuntoFirma
 import cl.duoc.myapplication.model.MecanismoFirma
 import cl.duoc.myapplication.model.SimpleSignatureUiState
+import cl.duoc.myapplication.model.TipoFirma
 import cl.duoc.myapplication.model.VistaPreviaFirma
 import cl.duoc.myapplication.ui.components.AppHeader
 import cl.duoc.myapplication.ui.components.NxDialogoExito
@@ -106,11 +107,17 @@ fun SimpleSignatureScreen(
     var firmaEnVista by remember { mutableStateOf<FirmaDibujada?>(null) }
 
     BloquearRotacion()
+    // F4-T3: la firma notariada usa esta misma pantalla después de validar la identidad
+    val notariada = procedureState.tipoFirma == TipoFirma.NOTARIADA
 
     if (procedureState.isSuccess) {
         NxDialogoExito(
             titulo = "¡Trámite enviado!",
-            mensaje = "Tu trámite fue firmado y enviado al notario para su revisión. Quedó en estado pendiente.",
+            mensaje = if (notariada) {
+                "Tu trámite fue firmado con identidad verificada (simulada) y enviado al notario, que debe revisarlo antes de aprobarlo."
+            } else {
+                "Tu trámite fue firmado y enviado al notario para su revisión. Quedó en estado pendiente."
+            },
             onAceptar = {
                 procedureViewModel.onTramiteConfirmado()
                 onProcedureCreated()
@@ -135,7 +142,7 @@ fun SimpleSignatureScreen(
     }
 
     Scaffold(
-        topBar = { AppHeader(title = "Firma simple", onBackClick = onNavigateBack) },
+        topBar = { AppHeader(title = if (notariada) "Firma notariada" else "Firma simple", onBackClick = onNavigateBack) },
         modifier = modifier
     ) { paddingValues ->
         ContenidoFirma(

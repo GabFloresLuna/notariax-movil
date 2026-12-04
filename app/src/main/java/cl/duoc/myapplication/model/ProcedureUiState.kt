@@ -21,6 +21,8 @@ object MecanismoFirma {
     const val E_TOKEN = "E-token"
     const val CERTIFICADO = "Certificado digital"
     const val ADQUIRIR = "Adquirir firma electrónica avanzada"
+    /** F4-T3: firma notariada = firma manuscrita tras la validación de identidad simulada. */
+    const val MANUSCRITA_CON_IDENTIDAD = "Firma manuscrita digital · identidad verificada (simulada)"
 }
 
 /**
@@ -96,6 +98,8 @@ data class ProcedureUiState(
     val isSuccess: Boolean = false,
     // F4-T1: vista previa de la firma sobre la última página (null = cerrada)
     val vistaPreviaFirma: VistaPreviaFirma? = null,
+    // F4-T3: la firma notariada exige pasar antes por la validación de identidad (simulada)
+    val identidadVerificada: Boolean = false,
 
     // --- Borrador (F3-T5) ---
     val idBorrador: String? = null, // id del trámite en BORRADOR en el servidor (null = aún no se crea)

@@ -36,6 +36,8 @@ import kotlinx.serialization.Serializable
 @Serializable data object NuevoTramite
 @Serializable data object FirmaSimple
 @Serializable data object FirmaAvanzada
+// F4-T3: validación de identidad simulada antes de la firma notariada
+@Serializable data object VerificarIdentidad
 
 // --- Documentos ---
 @Serializable data class VisorDocumento(val uri: String, val nombre: String, val mimeType: String? = null)

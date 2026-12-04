@@ -32,6 +32,7 @@ import cl.duoc.myapplication.NotariaXApp
 import cl.duoc.myapplication.di.AppViewModelProvider
 import cl.duoc.myapplication.model.TipoFirma
 import cl.duoc.myapplication.ui.screen.AdvancedSignatureScreen
+import cl.duoc.myapplication.ui.screen.VerificacionIdentidadScreen
 import cl.duoc.myapplication.ui.screen.ForgotPasswordScreen
 import cl.duoc.myapplication.ui.screen.SimpleSignatureScreen
 import cl.duoc.myapplication.ui.screen.LoginScreen
@@ -256,16 +257,19 @@ fun appNavigation(inicio: DestinoInicial) {
                             val idBorrador = remember(backStackEntry) {
                                 navController.getBackStackEntry<NuevoTramiteGraph>().toRoute<NuevoTramiteGraph>().idBorrador
                             }
+                            val tramite = viewModelDelTramite(navController, backStackEntry)
                             NewProcedureScreen(
-                                viewModel = viewModelDelTramite(navController, backStackEntry),
+                                viewModel = tramite,
                                 idBorrador = idBorrador,
                                 onNavigateBack = { navController.popBackStack() },
                                 onVerDocumento = { navController.abrirVisor(it) },
                                 onNavigateToSignature = { tipoFirma ->
-                                    if (tipoFirma == TipoFirma.AVANZADA) {
-                                        navController.navigate(FirmaAvanzada)
-                                    } else {
-                                        navController.navigate(FirmaSimple)
+                                    when {
+                                        tipoFirma == TipoFirma.AVANZADA -> navController.navigate(FirmaAvanzada)
+                                        // La notariada valida la identidad (simulada) y después se firma a mano
+                                        tipoFirma == TipoFirma.NOTARIADA && !tramite.uiState.value.identidadVerificada ->
+                                            navController.navigate(VerificarIdentidad)
+                                        else -> navController.navigate(FirmaSimple)
                                     }
                                 }
                             )
@@ -276,6 +280,18 @@ fun appNavigation(inicio: DestinoInicial) {
                                 procedureViewModel = viewModelDelTramite(navController, backStackEntry),
                                 onNavigateBack = { navController.popBackStack() },
                                 onProcedureCreated = { navController.volverAlMenu() }
+                            )
+                        }
+
+                        composable<VerificarIdentidad> { backStackEntry ->
+                            val tramite = viewModelDelTramite(navController, backStackEntry)
+                            VerificacionIdentidadScreen(
+                                onNavigateBack = { navController.popBackStack() },
+                                onVerificada = {
+                                    tramite.onIdentidadVerificada()
+                                    // Atrás desde la firma vuelve al asistente, sin repetir la validación
+                                    navController.navigate(FirmaSimple) { popUpTo<VerificarIdentidad> { inclusive = true } }
+                                }
                             )
                         }
 
