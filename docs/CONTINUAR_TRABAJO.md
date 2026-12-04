@@ -173,7 +173,8 @@ Pruebas tras F5-T3: 247 (xano) y 271 (demo), 0 fallos; `assembleDebug` OK. Falta
 
 Pruebas tras F4-T1: 261 (xano) y 285 (demo), 0 fallos; `assembleDebug` OK. Falta probarlo en el teléfono.
 
-| Xano | **Workspace nuevo conectado** (`NetworkConfig.BASE_URL = …/api:notariax/`, timeout 30 s). **Archivos, opción A** (decisión del equipo, ❓ 5 resuelta): el plan Free no guarda archivos, así que van en base64 a la tabla `archivo` (`POST archivo`, `GET archivo/{id}`); el documento queda con `uri = xano-archivo://{id}` y se descarga al abrirlo. Límite bajado a 2 MB por archivo; máximo 4 documentos en el servidor (3 del cliente + firma). Corregido: la firma PNG de F4-T1 ya no cuenta para el máximo de 3. Todo probado por API (ver `docs/xano-endpoints.md`). Falta probar la versión xano en el teléfono. |
+| Xano | **Workspace nuevo conectado** (`NetworkConfig.BASE_URL = …/api:notariax/`, timeout 30 s). **Archivos, opción A** (decisión del equipo, ❓ 5 resuelta): el plan Free no guarda archivos, así que van en base64 a la tabla `archivo` (`POST archivo`, `GET archivo/{id}`); el documento queda con `uri = xano-archivo://{id}` y se descarga al abrirlo. Límite bajado a 2 MB por archivo; máximo 4 documentos en el servidor (3 del cliente + firma). Corregido: la firma PNG de F4-T1 ya no cuenta para el máximo de 3. Todo probado por API (ver `docs/xano-endpoints.md`). Probado en el teléfono (03-12-2026): ciclo completo cliente crea con formato y firma simple → notario ve PDF y firma descargados de Xano y devuelve → cliente corrige y reenvía → notario aprueba → FINALIZADO. |
+| Xano | `observar` guarda `documento_nombre` (campo opcional `documentos`, mismo largo que `observaciones`; 400 si no coincide). Verificado por API y en el teléfono: el cliente ve a qué documento se refiere cada observación. |
 
 Pruebas tras el cambio a Xano: 264 (xano) y 288 (demo), 0 fallos; `assembleDebug` OK.
 

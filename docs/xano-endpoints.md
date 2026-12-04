@@ -183,7 +183,7 @@ Respuestas de error esperadas por la app:
 | 15 | GET | notario/bandeja | 🔒 notario | — | trámites `ENVIADO`, `EN_REVISION`, `OBSERVADO`, `created_at` ascendente |
 | 16 | POST | procedure/{id}/tomar | 🔒 notario | — | `procedure` actualizado |
 | 17 | POST | procedure/{id}/aprobar | 🔒 notario | `{ "comentario": "opcional" }` | `procedure` FINALIZADO con `codigo_verificacion` |
-| 18 | POST | procedure/{id}/observar | 🔒 notario | `{ "observaciones": ["texto", "..."] }` (mín. 1) | `procedure` actualizado |
+| 18 | POST | procedure/{id}/observar | 🔒 notario | `{ "observaciones": ["texto", "..."], "documentos": ["nombre.pdf", null] }` (mín. 1; `documentos` opcional, mismo largo) | `procedure` actualizado |
 | 19 | POST | procedure/{id}/rechazar | 🔒 notario | `{ "comentario": "motivo obligatorio" }` | `procedure` actualizado |
 | 20 | GET | verificar/{codigo} | **público** | — | `{ codigo, valido, estado, tipo_firma, fecha }` — **nunca** nombre, RUT ni documentos; 404 si no existe |
 | 21 | GET | formatos | 🔒 | — | lista de `formato` (Fase 3) |
@@ -313,7 +313,8 @@ Probado por API (script con pausas: el plan gratuito permite **10 peticiones cad
 # F5-T3 — Revisión del notario
 
 `POST procedure/{id}/observar` acepta ahora un campo **opcional** `documentos`: lista del mismo largo que `observaciones` con el nombre del documento al que se refiere cada una (`null` = ninguno). Ejemplo: `{"observaciones": ["La página 2 no se lee", "Falta la fecha"], "documentos": ["poder.pdf", null]}`. Solo se envía si al menos una observación tiene documento.
-- **Pendiente en Xano (opcional):** guardar cada valor en `observacion.documento_nombre`. Mientras no exista, Xano ignora el campo y todo sigue funcionando; solo se pierde la asociación (el cliente no ve a qué documento se refiere).
+- ✅ **Hecho en Xano (03-12-2026):** cada valor se guarda en `observacion.documento_nombre` (`""` si es `null` o no viene; `documento_id` queda en 0). Si `documentos` viene con un largo distinto al de `observaciones` responde **400** "La lista de documentos debe tener el mismo largo que las observaciones". Sin `documentos` funciona igual que antes.
+- Verificado por API: largos distintos → 400 y el trámite sigue `EN_REVISION`; `["Poder simple.pdf", null]` → se guardan `"Poder simple.pdf"` y `""`; sin `documentos` → `""`; lista vacía sigue con 400. En el teléfono (versión xano) el cliente ve "Documento: Respaldo demo.pdf" bajo la observación en "Corregir trámite".
 
 ## Re-prueba del workspace nuevo (03-12-2026)
 - ✅ Reglas de negocio responden **400** con `message` (DELETE de no borrador, cancelar un FINALIZADO).
