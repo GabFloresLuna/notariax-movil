@@ -6,10 +6,10 @@
         <item name="android:windowBackground">@color/nx_negro</item>
     </style>
 
-    <!-- Splash oficial (androidx.core:core-splashscreen): logo dorado sobre #0A0A0A -->
+    <!-- Splash oficial (androidx.core:core-splashscreen): logo dorado sobre #0A0A0A. splash_logo.png es cuadrada (1040 px) con el logo al 60 % del ancho, para que entre completo en el recorte del sistema (círculo o cuadrado según el fabricante) -->
     <style name="Theme.Notariaxmovil.Splash" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/nx_negro</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_logo</item>
         <item name="postSplashScreenTheme">@style/Theme.Notariaxmovil</item>
     </style>
 </resources>

@@ -180,7 +180,9 @@ Pruebas tras el cambio a Xano: 264 (xano) y 288 (demo), 0 fallos; `assembleDebug
 
 | F4-T2 | Firma avanzada simulada: interfaz `ProveedorFirmaAvanzada` (`domain/FirmaAvanzada.kt`, lista para una integración real por API) con `MockProveedorFirma` (`data/firma/`), entregada por `AppContainer.proveedorFirma` en los dos flavors. **Certificado digital:** 3 certificados ficticios (uno vencido), PIN de prueba `1234`, 3 intentos y se bloquea. **E-token:** código de vinculación ("notariax.cl/vincular") con cuenta regresiva de 60 s; la app consulta `estadoVinculacion` cada segundo y el simulador confirma a los 7 s; botón "Simular que no confirmo a tiempo" para mostrar el tiempo agotado. **Adquirir FEA:** precio referencial ficticio ($14.990/año) y "Simular compra". Resultados con mensaje: éxito, PIN incorrecto (intentos restantes), bloqueado, vencido, tiempo agotado. Solo se firma tras un éxito; el trámite guarda el mecanismo "… (simulado)". `AdvancedSignatureViewModel` ahora recibe el proveedor por constructor (fábrica). |
 
-Pruebas tras F4-T2: 285 (xano) y 309 (demo), 0 fallos; `assembleDebug` OK.
+Pruebas tras F4-T2: 285 (xano) y 309 (demo), 0 fallos; `assembleDebug` OK. Probado en el teléfono (demo): los tres mecanismos, PIN incorrecto, certificado vencido, tiempo agotado, confirmación del e-token y envío.
+
+| Splash | El logo se veía cortado (Android 12+ recorta el ícono del splash; MIUI ignoraba los tamaños de la `layer-list`). Ahora `windowSplashScreenAnimatedIcon` usa `drawable-nodpi/splash_logo.png`: cuadrada de 1040 px con el logo (624 x 200) centrado al 60 %, que entra entera en el círculo y en el recorte cuadrado. Para regenerarla: lienzo transparente de 1040 px y `logo_editado.png` centrado. |
 
 Fases 4 a 8 y el resto de la 3: pendientes, ver el plan.
 

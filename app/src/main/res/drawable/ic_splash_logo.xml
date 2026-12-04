@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Logo dorado de NotariaX centrado dentro del círculo que Android 12+ muestra en el splash -->
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item
-        android:drawable="@drawable/logo_editado"
-        android:gravity="center"
-        android:width="176dp"
-        android:height="56dp" />
-</layer-list>
