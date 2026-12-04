@@ -291,7 +291,7 @@ Cada uno con 3–6 campos (`CampoFormato`) y su tipo de firma permitido.
   - Interfaz `ProveedorFirmaAvanzada` con implementación `MockProveedorFirma`, lista para una integración futura por API (requisito 3.4).
   *Aceptación:* resultados posibles simulados: éxito, PIN incorrecto, tiempo agotado — cada uno con su mensaje.
 
-- [ ] **F4-T3 · Firma notariada simulada.** Flujo: validación de identidad **simulada** (pantalla de "reconocimiento facial" con animación de guía sobre la vista de cámara *sin capturar ni guardar imagen*, o directamente un mock con botón "Simular verificación exitosa/fallida") → firma simple → envío obligatorio a revisión del notario.
+- [x] **F4-T3 · Firma notariada simulada.** Flujo: validación de identidad **simulada** (pantalla de "reconocimiento facial" con animación de guía sobre la vista de cámara *sin capturar ni guardar imagen*, o directamente un mock con botón "Simular verificación exitosa/fallida") → firma simple → envío obligatorio a revisión del notario.
   *Aceptación:* no se persiste ninguna imagen de rostro; el aviso de simulación es visible en todo el flujo.
 
 - [ ] **F4-T4 · Comprobante de firma.** Al terminar: pantalla de éxito con código `NX-XXXXXX`, QR del código (librería ZXing core, solo generación), botón compartir y "Ver trámite".
