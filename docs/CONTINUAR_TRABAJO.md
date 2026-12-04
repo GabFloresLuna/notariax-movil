@@ -185,8 +185,9 @@ Pruebas tras F4-T2: 285 (xano) y 309 (demo), 0 fallos; `assembleDebug` OK. Proba
 | Splash | El logo se veía cortado (Android 12+ recorta el ícono del splash; MIUI ignoraba los tamaños de la `layer-list`). Ahora `windowSplashScreenAnimatedIcon` usa `drawable-nodpi/splash_logo.png`: cuadrada de 1040 px con el logo (624 x 200) centrado al 60 %, que entra entera en el círculo y en el recorte cuadrado. Para regenerarla: lienzo transparente de 1040 px y `logo_editado.png` centrado. |
 
 | F4-T3 | Firma notariada simulada: si el tipo de firma es notariada, "Ir a firmar" abre `VerificacionIdentidadScreen` (ruta `VerificarIdentidad`, `VerificacionIdentidadViewModel`, `domain/VerificacionIdentidad`). Guía animada sobre un óvalo (4 instrucciones de 1,2 s) **sin cámara ni imágenes** (lo dice la pantalla); al terminar, "Simular verificación exitosa / fallida"; 3 fallos bloquean y se ofrece volver a cambiar el tipo de firma. Con éxito se pasa a la firma manuscrita (titulada "Firma notariada"); `NewProcedureViewModel.onIdentidadVerificada()` habilita firmar, y sin eso `onFirmaCompletada` se niega. El trámite guarda el mecanismo `MecanismoFirma.MANUSCRITA_CON_IDENTIDAD` ("Firma manuscrita digital · identidad verificada (simulada)") y va a revisión del notario, cuya verificación ya incluye el punto de identidad. Cambiar el tipo de firma obliga a validar de nuevo. |
+| F4-T4 | Comprobante de firma: al enviar, `SimpleSignatureScreen` y `AdvancedSignatureScreen` navegan a `ComprobanteFirmaScreen` (ruta `ComprobanteFirma`, dentro del sub-grafo del trámite; la firma sale de la pila y "atrás" vuelve al inicio). Muestra trámite N.º, estado, tipo de firma, mecanismo, fecha y hora de Chile, el código `NX-XXXXXX` y su QR (`NxCodigoQr`, ZXing core 3.5.3 solo para generar, módulos en píxeles enteros), "Compartir código" (`Intent.ACTION_SEND` con `Comprobante.textoCompartir`, sin nombre ni RUT), "Ver trámite" y "Volver al inicio". `NewProcedureViewModel` guarda el trámite devuelto en `ProcedureUiState.tramiteEnviado`. Solo se muestra un código con forma válida (`Comprobante.codigoDe`). Demo: el código nace al firmar y `aprobar` lo conserva. Xano: ver el cambio sugerido en `docs/xano-endpoints.md` (F4-T4). |
 
-Pruebas tras F4-T3: 296 (xano) y 320 (demo), 0 fallos; `assembleDebug` OK.
+Pruebas tras F4-T4: 301 (xano) y 328 (demo), 0 fallos; `assembleDebug` OK.
 
 Fases 4 a 8 y el resto de la 3: pendientes, ver el plan.
 
@@ -217,7 +218,7 @@ Criterio de aceptación de F1-T3: el onboarding se ve una sola vez y tiene "Salt
 
 1. ~~F1-T3~~ y ~~F1-T4~~ hechas.
 2. ~~F1-T5~~ hecha. **Fase 1 completa.**
-2b. ~~Fase 2~~ completa (F2-T1 a F2-T5). Fase 3: ~~F3-T1~~ y ~~F3-T2~~ hechas. ~~F3-T3~~ a ~~F3-T7~~ hechas: **Fase 3 completa**. Se adelanta la Fase 5 simple: ~~F5-T1~~, ~~F5-T2~~ y ~~F5-T3~~ hechas (F5-T4, panel admin, opcional). Fase 4: ~~F4-T1~~, ~~F4-T2~~ y ~~F4-T3~~ hechas; sigue F4-T4 (comprobante con QR).
+2b. ~~Fase 2~~ completa (F2-T1 a F2-T5). Fase 3: ~~F3-T1~~ y ~~F3-T2~~ hechas. ~~F3-T3~~ a ~~F3-T7~~ hechas: **Fase 3 completa**. Se adelanta la Fase 5 simple: ~~F5-T1~~, ~~F5-T2~~ y ~~F5-T3~~ hechas (F5-T4, panel admin, opcional). ~~Fase 4~~ completa (F4-T1 a F4-T4). Pendiente en Xano: el cambio sugerido de F4-T4 (código válido al firmar y conservarlo al aprobar). Opcional: F5-T4 (panel admin). Al final: README completo.
 3. (F1-T5 hecha; la transición compartida tarjeta → detalle pasó a F2-T5.)
 4. **Fase 2 — Ciclo de vida del trámite** (máquina de estados con BORRADOR, PENDIENTE_FIRMA, ENVIADO, EN_REVISION, OBSERVADO, APROBADO/FINALIZADO, RECHAZADO, CANCELADO; historial de cambios; cambios en Xano). Los colores de chip `atencion` (observado) y `dorado` (finalizado) ya existen en `ColoresDeEstado`. Extender `StatusChip` y los datos del flavor demo cuando se agreguen estados.
 5. Fases 3 a 8 según el plan. Al terminar la Fase 1 completa corresponde un aviso de push.

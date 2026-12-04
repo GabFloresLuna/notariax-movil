@@ -79,7 +79,9 @@ class DemoProcedureRepository(
                 mecanismoFirma = mecanismoFirma,
                 actualizadoEn = momento,
                 formatoId = formatoId,
-                datosFormato = if (formatoId != null) datosFormato else emptyMap()
+                datosFormato = if (formatoId != null) datosFormato else emptyMap(),
+                // F4-T4: el código nace al firmar (va en el comprobante) y se conserva al finalizar
+                codigoVerificacion = CodigoVerificacion.generar()
             )
             tramites.add(0, nuevo)
             registrar(nuevo.id, Rol.CLIENTE, nombre, null, ProcedureStatus.BORRADOR, "Trámite creado", momento)
@@ -137,7 +139,8 @@ class DemoProcedureRepository(
             }
             registrar(id, Rol.CLIENTE, nombre, ProcedureStatus.PENDIENTE_FIRMA, ProcedureStatus.ENVIADO, "Firmado: $mecanismoFirma", momento)
             val enviado = tramite.conDatos(datos, momento).copy(
-                estado = ProcedureStatus.ENVIADO, documentos = guardados, mecanismoFirma = mecanismoFirma
+                estado = ProcedureStatus.ENVIADO, documentos = guardados, mecanismoFirma = mecanismoFirma,
+                codigoVerificacion = tramite.codigoVerificacion ?: CodigoVerificacion.generar()
             )
             reemplazar(enviado)
             Result.success(enviado)
@@ -245,10 +248,10 @@ class DemoProcedureRepository(
         val aprobado = cambiarEstado(id, ProcedureStatus.APROBADO, comentario?.takeIf { it.isNotBlank() } ?: "Documentos y firma conformes")
         if (aprobado.isFailure) return aprobado
 
-        // El sistema finaliza enseguida y genera el código público de verificación
-        val codigo = CodigoVerificacion.generar()
+        // El sistema finaliza enseguida; el código público es el mismo del comprobante de firma
         return synchronized(candado) {
             val tramite = tramites.first { it.id == id }
+            val codigo = tramite.codigoVerificacion ?: CodigoVerificacion.generar()
             ProcedureStateMachine.transicionar(tramite.estado, ProcedureStatus.FINALIZADO, Rol.SISTEMA).map { nuevo ->
                 val momento = ahora()
                 val finalizado = tramite.copy(estado = nuevo, actualizadoEn = momento, codigoVerificacion = codigo)

@@ -38,6 +38,8 @@ import kotlinx.serialization.Serializable
 @Serializable data object FirmaAvanzada
 // F4-T3: validación de identidad simulada antes de la firma notariada
 @Serializable data object VerificarIdentidad
+// F4-T4: comprobante de firma con código NX y QR
+@Serializable data object ComprobanteFirma
 
 // --- Documentos ---
 @Serializable data class VisorDocumento(val uri: String, val nombre: String, val mimeType: String? = null)

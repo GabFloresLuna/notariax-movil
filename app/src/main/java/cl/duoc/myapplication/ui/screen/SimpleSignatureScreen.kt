@@ -40,6 +40,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -78,7 +79,6 @@ import cl.duoc.myapplication.model.SimpleSignatureUiState
 import cl.duoc.myapplication.model.TipoFirma
 import cl.duoc.myapplication.model.VistaPreviaFirma
 import cl.duoc.myapplication.ui.components.AppHeader
-import cl.duoc.myapplication.ui.components.NxDialogoExito
 import cl.duoc.myapplication.ui.components.NxPrimaryButton
 import cl.duoc.myapplication.ui.components.NxSecondaryButton
 import cl.duoc.myapplication.ui.components.SimulationBanner
@@ -110,19 +110,9 @@ fun SimpleSignatureScreen(
     // F4-T3: la firma notariada usa esta misma pantalla después de validar la identidad
     val notariada = procedureState.tipoFirma == TipoFirma.NOTARIADA
 
-    if (procedureState.isSuccess) {
-        NxDialogoExito(
-            titulo = "¡Trámite enviado!",
-            mensaje = if (notariada) {
-                "Tu trámite fue firmado con identidad verificada (simulada) y enviado al notario, que debe revisarlo antes de aprobarlo."
-            } else {
-                "Tu trámite fue firmado y enviado al notario para su revisión. Quedó en estado pendiente."
-            },
-            onAceptar = {
-                procedureViewModel.onTramiteConfirmado()
-                onProcedureCreated()
-            }
-        )
+    // F4-T4: al enviarse, el comprobante reemplaza al diálogo de éxito
+    LaunchedEffect(procedureState.isSuccess) {
+        if (procedureState.isSuccess) onProcedureCreated()
     }
 
     val firmar = {

@@ -344,3 +344,17 @@ El plan Free no permite `Create Attachment`, así que los archivos se guardan co
 **Cómo lo usa la app:** `ProcedureRepositoryImpl.subirOConservar` lee el archivo, rechaza más de 2 MB (`ArchivoMuyGrandeException`), lo sube con `POST archivo` y guarda en el documento `uri = "xano-archivo://{id}"` (`ArchivoServidor`). Uno que ya tiene esa uri no se vuelve a subir. Al abrirlo, `ArchivosAndroid.abrirLocal` lo descarga con `GET archivo/{id}` (decodifica base64) y lo deja en caché. Límite de la app bajado de 5 a 2 MB (`ValidadorArchivos.MAX_BYTES`); la firma manuscrita no cuenta para el máximo de 3.
 
 **Probado por API (03-12-2026):** subida y descarga íntegra de 500 KB, 1 MB y 2 MB (≈2 s, 3,6 s y 6,2 s); el notario puede leer, otro cliente recibe 403; sin token 401; inexistente 404; `text/plain`, vacío y > 2 MB dan 400; el 5.º documento da 400.
+
+---
+
+## F4-T4 · Comprobante de firma (código NX y QR)
+
+Al enviar un trámite firmado, la app muestra un **comprobante** con el código de verificación, su QR (generado en el teléfono con ZXing core, sin red ni cámara), un botón para compartir (solo código, tipo de firma y estado: **nunca** nombre, RUT ni documentos) y "Ver trámite". No hay endpoints nuevos: el comprobante usa el `procedure` que devuelven `POST procedure` y `POST procedure/{id}/enviar`.
+
+- La app muestra el código solo si `codigo_verificacion` tiene la forma válida: `NX-` + 6 caracteres de `ABCDEFGHJKMNPQRSTUVWXYZ23456789`. Si viene vacío o con otra forma, el comprobante dice "Tu código de verificación se generará cuando el notario apruebe el trámite".
+- En la versión demo el código nace al firmar y `aprobar` **conserva** ese mismo código al finalizar, así lo que el cliente compartió sirve en el verificador.
+
+**Cambio sugerido en Xano (no rompe nada, pendiente de hacer y verificar):** visto por API el 03-12-2026, los trámites 6, 7 y 8 (OBSERVADO) ya traen un código antes de finalizar, pero con forma hexadecimal (ej. `NX-2101BE`, con 0 y 1), que el verificador de la app no acepta, y los finalizados traen otro código con la forma correcta. Para que el comprobante muestre el código en Xano:
+1. En `POST procedure` (cuando se crea ENVIADO) y en `POST procedure/{id}/enviar`, generar el código con el alfabeto de arriba (no hexadecimal).
+2. En `POST procedure/{id}/aprobar`, si el trámite ya tiene `codigo_verificacion` válido, **conservarlo**; solo generar uno nuevo si está vacío.
+3. `verificar/{codigo}` sigue igual: `valido = (estado == FINALIZADO)`, así un código de un trámite aún en revisión responde `valido: false` con su estado.

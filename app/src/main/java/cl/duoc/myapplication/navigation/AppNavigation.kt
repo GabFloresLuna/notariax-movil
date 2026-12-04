@@ -32,6 +32,7 @@ import cl.duoc.myapplication.NotariaXApp
 import cl.duoc.myapplication.di.AppViewModelProvider
 import cl.duoc.myapplication.model.TipoFirma
 import cl.duoc.myapplication.ui.screen.AdvancedSignatureScreen
+import cl.duoc.myapplication.ui.screen.ComprobanteFirmaScreen
 import cl.duoc.myapplication.ui.screen.VerificacionIdentidadScreen
 import cl.duoc.myapplication.ui.screen.ForgotPasswordScreen
 import cl.duoc.myapplication.ui.screen.SimpleSignatureScreen
@@ -279,7 +280,7 @@ fun appNavigation(inicio: DestinoInicial) {
                             SimpleSignatureScreen(
                                 procedureViewModel = viewModelDelTramite(navController, backStackEntry),
                                 onNavigateBack = { navController.popBackStack() },
-                                onProcedureCreated = { navController.volverAlMenu() }
+                                onProcedureCreated = { navController.abrirComprobante() }
                             )
                         }
 
@@ -295,11 +296,24 @@ fun appNavigation(inicio: DestinoInicial) {
                             )
                         }
 
+                        // F4-T4: comprobante con el código NX y su QR; "atrás" vuelve al inicio
+                        composable<ComprobanteFirma> { backStackEntry ->
+                            val tramite = viewModelDelTramite(navController, backStackEntry)
+                            val enviado = tramite.uiState.collectAsStateWithLifecycle().value.tramiteEnviado
+                            ComprobanteFirmaScreen(
+                                tramite = enviado,
+                                onVerTramite = { id ->
+                                    navController.navigate(DetalleTramite(id)) { popUpTo<MainMenu> { inclusive = false } }
+                                },
+                                onVolverAlInicio = { navController.volverAlMenu() }
+                            )
+                        }
+
                         composable<FirmaAvanzada> { backStackEntry ->
                             AdvancedSignatureScreen(
                                 procedureViewModel = viewModelDelTramite(navController, backStackEntry),
                                 onNavigateBack = { navController.popBackStack() },
-                                onProcedureCreated = { navController.volverAlMenu() }
+                                onProcedureCreated = { navController.abrirComprobante() }
                             )
                         }
                     }
@@ -347,6 +361,11 @@ private fun NavController.irAMisTramites(grupo: GrupoTramites) {
 // Vuelve al menú principal sacando del historial todo lo que se abrió después de él
 private fun NavController.volverAlMenu() {
     popBackStack<MainMenu>(inclusive = false)
+}
+
+// Tras enviar, el comprobante queda sobre el asistente: la firma sale de la pila
+private fun NavController.abrirComprobante() {
+    navigate(ComprobanteFirma) { popUpTo<NuevoTramite> { inclusive = false } }
 }
 
 // ViewModel del formulario, ligado al sub-grafo NuevoTramiteGraph para compartirlo con la firma

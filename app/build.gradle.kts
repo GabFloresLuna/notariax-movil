@@ -94,4 +94,6 @@ dependencies {
     // OkHttp: cliente HTTP base (interceptor de token, timeouts y logging solo en debug)
     implementation(libs.okhttp)
     implementation(libs.okhttp.logging.interceptor)
+    // F4-T4: QR del código de verificación en el comprobante (solo generación)
+    implementation(libs.zxing.core)
 }

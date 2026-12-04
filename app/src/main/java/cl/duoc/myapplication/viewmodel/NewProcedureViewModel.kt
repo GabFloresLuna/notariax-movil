@@ -467,7 +467,10 @@ class NewProcedureViewModel(
             }
             _uiState.update {
                 if (result.isSuccess) {
-                    it.copy(isLoading = false, isSuccess = true, idBorrador = null, guardado = EstadoGuardado.SIN_GUARDAR)
+                    it.copy(
+                        isLoading = false, isSuccess = true, idBorrador = null, guardado = EstadoGuardado.SIN_GUARDAR,
+                        tramiteEnviado = result.getOrNull()
+                    )
                 } else {
                     it.copy(isLoading = false, errorMessage = result.exceptionOrNull()?.message ?: "Error al crear el trámite")
                 }

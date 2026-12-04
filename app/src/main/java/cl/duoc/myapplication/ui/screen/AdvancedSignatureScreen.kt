@@ -52,7 +52,6 @@ import cl.duoc.myapplication.model.MecanismoFirma
 import cl.duoc.myapplication.ui.components.AppHeader
 import cl.duoc.myapplication.ui.components.CustomRadioGroup
 import cl.duoc.myapplication.ui.components.NxCard
-import cl.duoc.myapplication.ui.components.NxDialogoExito
 import cl.duoc.myapplication.ui.components.NxPrimaryButton
 import cl.duoc.myapplication.ui.components.NxProgresoVerificacion
 import cl.duoc.myapplication.ui.components.NxSecondaryButton
@@ -93,15 +92,9 @@ fun AdvancedSignatureScreen(
         if (state.verificacionExitosa) vibracion.performHapticFeedback(HapticFeedbackType.Confirm)
     }
 
-    if (procedureState.isSuccess) {
-        NxDialogoExito(
-            titulo = "¡Trámite enviado!",
-            mensaje = "Tu trámite fue firmado con firma avanzada (simulada) y enviado al notario para su revisión.",
-            onAceptar = {
-                procedureViewModel.onTramiteConfirmado()
-                onProcedureCreated()
-            }
-        )
+    // F4-T4: al enviarse, el comprobante reemplaza al diálogo de éxito
+    LaunchedEffect(procedureState.isSuccess) {
+        if (procedureState.isSuccess) onProcedureCreated()
     }
 
     Scaffold(

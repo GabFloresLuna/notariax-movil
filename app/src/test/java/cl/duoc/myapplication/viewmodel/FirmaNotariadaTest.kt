@@ -73,6 +73,8 @@ class FirmaNotariadaTest {
         val (_, _, mecanismo) = repositorio.borradoresEnviados.single()
         assertEquals(MecanismoFirma.MANUSCRITA_CON_IDENTIDAD, mecanismo)
         assertTrue(vm.uiState.value.isSuccess)
+        // F4-T4: el comprobante muestra el trámite tal como lo devolvió el servidor
+        assertEquals("50", vm.uiState.value.tramiteEnviado?.id)
     }
 
     @Test

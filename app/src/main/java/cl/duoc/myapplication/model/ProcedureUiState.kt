@@ -100,6 +100,8 @@ data class ProcedureUiState(
     val vistaPreviaFirma: VistaPreviaFirma? = null,
     // F4-T3: la firma notariada exige pasar antes por la validación de identidad (simulada)
     val identidadVerificada: Boolean = false,
+    // F4-T4: el trámite tal como quedó en el servidor al enviarlo (para el comprobante)
+    val tramiteEnviado: Procedure? = null,
 
     // --- Borrador (F3-T5) ---
     val idBorrador: String? = null, // id del trámite en BORRADOR en el servidor (null = aún no se crea)
