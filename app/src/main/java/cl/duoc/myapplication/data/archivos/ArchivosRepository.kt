@@ -55,4 +55,7 @@ interface ArchivosRepository {
 
     /** F6-T5: copia [origen] al lugar que eligió el usuario (uri del selector "Guardar como"). */
     suspend fun copiarA(origen: File, destinoUri: String)
+
+    /** F7-T1: al cerrar sesión, borra las copias temporales (visor, descargas y vistas previas). */
+    suspend fun borrarTemporales()
 }

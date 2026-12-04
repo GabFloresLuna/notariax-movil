@@ -1,5 +1,6 @@
 package cl.duoc.myapplication.ui.screen
 
+import cl.duoc.myapplication.ui.components.PantallaProtegida
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Paint
@@ -91,6 +92,7 @@ fun VisorDocumentoScreen(
     onNavigateBack: () -> Unit,
     viewModel: VisorDocumentoViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
+    PantallaProtegida() // F7-T1: sin capturas en release
     LaunchedEffect(documento) { viewModel.abrir(documento) }
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
 

@@ -1,5 +1,6 @@
 package cl.duoc.myapplication.ui.screen
 
+import cl.duoc.myapplication.ui.components.PantallaProtegida
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -101,6 +102,7 @@ fun SimpleSignatureScreen(
     onProcedureCreated: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    PantallaProtegida() // F7-T1: sin capturas en release
     val state = viewModel.uiState.collectAsStateWithLifecycle().value
     val procedureState = procedureViewModel.uiState.collectAsStateWithLifecycle().value
     // Firma que se está mostrando en la vista previa (para dibujarla encima de la página)

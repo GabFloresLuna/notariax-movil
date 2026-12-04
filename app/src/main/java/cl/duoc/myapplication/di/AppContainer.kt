@@ -7,6 +7,7 @@ import cl.duoc.myapplication.data.avisos.DataStoreEstadosConocidos
 import cl.duoc.myapplication.data.avisos.NotificacionesTramites
 import cl.duoc.myapplication.data.avisos.RevisorDeTramites
 import cl.duoc.myapplication.data.archivos.ArchivosRepository
+import cl.duoc.myapplication.data.session.CifradorKeystore
 import cl.duoc.myapplication.data.borrador.BorradorEnArchivo
 import cl.duoc.myapplication.data.borrador.BorradorLocal
 import cl.duoc.myapplication.data.firma.MockProveedorFirma
@@ -83,7 +84,13 @@ class DefaultAppContainer(context: Context) : AppContainer {
     private val database: AppDatabase by lazy { AppDatabase.crear(appContext) }
 
     // Sesión única: la usan el interceptor de red y los repositorios
-    override val sessionManager: SessionManager by lazy { RoomSessionManager(database.usuarioDao(), database.procedureDao()) { borradorLocal.borrar() } }
+    override val sessionManager: SessionManager by lazy { RoomSessionManager(
+            database.usuarioDao(),
+            database.procedureDao(),
+            // F7-T1: al salir no quedan en el teléfono el borrador ni los documentos abiertos o descargados
+            alCerrarSesion = { borradorLocal.borrar(); archivos.borrarTemporales() },
+            cifrador = CifradorKeystore()
+        ) }
 
     // El log HTTP solo se activa en builds debug
     private val esDebug = (appContext.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0

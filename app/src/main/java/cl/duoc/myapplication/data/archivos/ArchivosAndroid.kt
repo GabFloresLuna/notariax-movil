@@ -229,6 +229,12 @@ class ArchivosAndroid(
         Unit
     }
 
+    override suspend fun borrarTemporales() = withContext(Dispatchers.IO) {
+        listOf("visor", CARPETA_DESCARGAS, "vista_previa", "vista_previa_pagina")
+            .forEach { File(appContext.cacheDir, it).deleteRecursively() }
+        Unit
+    }
+
     private fun descargar(url: String, destino: File) {
         val respuesta = clienteDescargas.newCall(Request.Builder().url(url).build()).execute()
         respuesta.use {

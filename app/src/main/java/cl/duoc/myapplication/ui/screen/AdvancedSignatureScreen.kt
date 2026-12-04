@@ -1,5 +1,6 @@
 package cl.duoc.myapplication.ui.screen
 
+import cl.duoc.myapplication.ui.components.PantallaProtegida
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -83,6 +84,7 @@ fun AdvancedSignatureScreen(
     modifier: Modifier = Modifier,
     viewModel: AdvancedSignatureViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
+    PantallaProtegida() // F7-T1: sin capturas en release
     val state = viewModel.uiState.collectAsStateWithLifecycle().value
     val procedureState = procedureViewModel.uiState.collectAsStateWithLifecycle().value
     val vibracion = LocalHapticFeedback.current

@@ -82,4 +82,10 @@ class FakeArchivos(
     override suspend fun copiarA(origen: File, destinoUri: String) {
         copias += origen to destinoUri
     }
+
+    var temporalesBorrados = 0
+
+    override suspend fun borrarTemporales() {
+        temporalesBorrados++
+    }
 }

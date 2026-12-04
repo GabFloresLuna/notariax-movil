@@ -20,7 +20,9 @@ class RoomSessionManager(
     // Al cerrar sesión se borra la caché de trámites para que no la vea otro usuario
     private val procedureDao: ProcedureDao,
     // F3-T5: también se borra el borrador del asistente guardado en el teléfono
-    private val alCerrarSesion: suspend () -> Unit = {}
+    private val alCerrarSesion: suspend () -> Unit = {},
+    // F7-T1: el token se guarda cifrado (Android Keystore); null = texto plano (pruebas)
+    private val cifrador: CifradorToken? = null
 ) : SessionManager {
 
     private val _sesionExpirada = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
@@ -32,10 +34,30 @@ class RoomSessionManager(
     override fun tokenActual(): String? {
         if (!cargado) {
             // Primera vez tras abrir la app: se lee de Room (el interceptor corre en un hilo de red)
-            token = runBlocking { usuarioDao.obtenerLogueado()?.token }?.takeIf { it.isNotEmpty() }
+            token = runBlocking { leerToken() }
             cargado = true
         }
         return token
+    }
+
+    private fun guardable(token: String): String = cifrador?.cifrar(token) ?: token
+
+    /**
+     * Token guardado, ya descifrado. Uno de una versión anterior (sin cifrar) se cifra y se vuelve
+     * a guardar; si no se puede descifrar (se borró la clave), la sesión se cierra.
+     */
+    private suspend fun leerToken(): String? {
+        val usuario = usuarioDao.obtenerLogueado() ?: return null
+        val guardado = usuario.token.takeIf { it.isNotEmpty() } ?: return null
+        if (cifrador == null) return guardado
+        if (!guardado.startsWith(CifradorToken.PREFIJO)) {
+            usuarioDao.insertar(usuario.copy(token = cifrador.cifrar(guardado)))
+            return guardado
+        }
+        return cifrador.descifrar(guardado) ?: run {
+            usuarioDao.cerrarSesion()
+            null
+        }
     }
 
     override suspend fun haySesion(): Boolean = withContext(Dispatchers.IO) { tokenActual() != null }
@@ -43,7 +65,7 @@ class RoomSessionManager(
     override suspend fun iniciarSesion(correo: String, token: String, rol: Rol, nombre: String) {
         // La contraseña nunca se guarda
         usuarioDao.insertar(
-            UsuarioEntity(correo = correo, password = "", logueado = true, token = token, rol = rol.name, nombre = nombre)
+            UsuarioEntity(correo = correo, password = "", logueado = true, token = guardable(token), rol = rol.name, nombre = nombre)
         )
         this.token = token
         cargado = true

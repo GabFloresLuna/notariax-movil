@@ -1,5 +1,6 @@
 package cl.duoc.myapplication.ui.screen
 
+import cl.duoc.myapplication.ui.components.PantallaProtegida
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -67,6 +68,7 @@ fun VerificacionIdentidadScreen(
     modifier: Modifier = Modifier,
     viewModel: VerificacionIdentidadViewModel = viewModel()
 ) {
+    PantallaProtegida() // F7-T1: sin capturas en release
     val state = viewModel.uiState.collectAsStateWithLifecycle().value
     val vibracion = LocalHapticFeedback.current
     LaunchedEffect(state.etapa) {
