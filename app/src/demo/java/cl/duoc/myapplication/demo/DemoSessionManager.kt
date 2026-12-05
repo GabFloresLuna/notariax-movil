@@ -24,33 +24,31 @@ class DemoSessionManager(
 
     override suspend fun haySesion(): Boolean = token != null
 
-    // En la demo el rol sale del correo (ver rolActual), no de lo que se entregue aquí
+    @Volatile private var rol: Rol = Rol.CLIENTE
+
+    @Volatile private var nombre: String = ""
+
+    // El rol y el nombre son los del perfil que inició sesión (una cuenta nueva es siempre cliente)
     override suspend fun iniciarSesion(correo: String, token: String, rol: Rol, nombre: String) {
         correoActual = correo
         this.token = token
+        this.rol = rol
+        this.nombre = nombre
     }
 
     override suspend fun cerrarSesion() {
         correoActual = null
         token = null
+        rol = Rol.CLIENTE
+        nombre = ""
         alCerrarSesion()
     }
 
-    // El rol sale del correo demo: notario.demo@… es notario, admin.demo@… es admin
-    override suspend fun rolActual(): Rol = when (correoActual?.substringBefore('.')) {
-        "notario" -> Rol.NOTARIO
-        "admin" -> Rol.ADMIN
-        else -> Rol.CLIENTE
-    }
+    override suspend fun rolActual(): Rol = rol
 
     override suspend fun correoActual(): String? = correoActual
 
-    override suspend fun nombreActual(): String = when (correoActual?.substringBefore('.')) {
-        "notario" -> "Notario Demo"
-        "admin" -> "Admin Demo"
-        "empresa" -> "Empresa Demo SpA"
-        else -> "Cliente Demo"
-    }
+    override suspend fun nombreActual(): String = nombre.ifBlank { correoActual?.substringBefore('@').orEmpty() }
 
     override suspend fun expirarSesion(notificar: Boolean) {
         cerrarSesion()

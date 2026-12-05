@@ -1,7 +1,7 @@
 package cl.duoc.myapplication.demo
 
 import cl.duoc.myapplication.data.repository.AuthRepository
-import cl.duoc.myapplication.data.repository.SesionExpiradaException
+import cl.duoc.myapplication.data.repository.SinSesionException
 import cl.duoc.myapplication.model.PerfilUsuario
 import cl.duoc.myapplication.model.Rol
 import cl.duoc.myapplication.model.TipoCuenta
@@ -32,7 +32,13 @@ class DemoAuthRepository(
         if (usuarios[correoLimpio] != password) {
             return Result.failure(Exception("Correo o contraseña incorrectos"))
         }
-        sesion.iniciarSesion(correoLimpio, "token-demo")
+        val perfil = perfiles[correoLimpio]
+        sesion.iniciarSesion(
+            correo = correoLimpio,
+            token = "token-demo",
+            rol = perfil?.rol ?: Rol.CLIENTE,
+            nombre = perfil?.nombreCompleto.orEmpty()
+        )
         return Result.success(Unit)
     }
 
@@ -57,9 +63,11 @@ class DemoAuthRepository(
     override suspend fun getUsuarioLogueado(): String? = sesion.correoActual
 
     override suspend fun getPerfil(): Result<PerfilUsuario> {
-        val correo = sesion.correoActual ?: return Result.failure(SesionExpiradaException())
+        val correo = sesion.correoActual ?: return Result.failure(SinSesionException())
         delay(SIMULACION_MS)
-        return Result.success(perfiles[correo] ?: PerfilUsuario(correo.substringBefore('@'), "", "", correo, Rol.CLIENTE, TipoCuenta.PERSONA))
+        val perfil = perfiles[correo]
+            ?: PerfilUsuario(correo.substringBefore('@'), "", "", correo, Rol.CLIENTE, TipoCuenta.PERSONA)
+        return Result.success(perfil)
     }
 
     /** F5-T4: todas las cuentas (las 4 de demostración y las registradas en esta sesión), para el panel admin. */

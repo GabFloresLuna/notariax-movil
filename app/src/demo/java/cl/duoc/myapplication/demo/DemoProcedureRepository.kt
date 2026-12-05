@@ -3,8 +3,8 @@ package cl.duoc.myapplication.demo
 import cl.duoc.myapplication.data.archivos.ArchivosRepository
 import cl.duoc.myapplication.data.repository.NoEncontradoException
 import cl.duoc.myapplication.data.repository.ProcedureRepository
-import cl.duoc.myapplication.data.repository.SesionExpiradaException
 import cl.duoc.myapplication.data.repository.SinPermisoException
+import cl.duoc.myapplication.data.repository.SinSesionException
 import cl.duoc.myapplication.domain.CodigoVerificacion
 import cl.duoc.myapplication.domain.Formato
 import cl.duoc.myapplication.domain.MultiFirma
@@ -46,6 +46,25 @@ class DemoProcedureRepository(
     private var siguienteEvento = eventos.size + 1
     private var siguienteObservacion = observaciones.size + 1
 
+    // Dueño (correo) de cada trámite: cada cliente ve solo los suyos, como en Xano. Los de ejemplo
+    // son de las cuentas demo; los que crea una cuenta nueva, solo de esa cuenta.
+    private val duenos: MutableMap<String, String> = tramites.associate { tramite ->
+        tramite.id to if (tramite.tipoPersona == "Empresa") DemoData.CORREO_EMPRESA else DemoData.CORREO_CLIENTE
+    }.toMutableMap()
+
+    /** Quién consulta: el notario y el admin ven todos; el cliente, los suyos y los que debe firmar. */
+    private class Lector(val correo: String?, val rol: Rol)
+
+    private suspend fun lector() = Lector(sesion.correoActual(), sesion.rolActual())
+
+    // Llamar solo dentro de synchronized(candado)
+    private fun Lector.ve(tramite: Procedure): Boolean =
+        rol != Rol.CLIENTE || duenos[tramite.id] == correo || tramite.firmantes.any { it.correo == correo }
+
+    // Llamar solo dentro de synchronized(candado)
+    private fun buscarPara(lector: Lector, id: String): Procedure? =
+        tramites.firstOrNull { it.id == id && lector.ve(it) }
+
     override suspend fun createProcedure(
         rut: String,
         nombreCompleto: String,
@@ -59,7 +78,7 @@ class DemoProcedureRepository(
         datosFormato: Map<String, String>,
         firmantes: List<Firmante>
     ): Result<Procedure> {
-        if (!sesion.haySesion()) return Result.failure(SesionExpiradaException())
+        if (!sesion.haySesion()) return Result.failure(SinSesionException())
         ValidadorArchivos.validarCantidad(
             0,
             ValidadorArchivos.cuentanParaElMaximo(
@@ -73,6 +92,7 @@ class DemoProcedureRepository(
 
         val momento = ahora()
         val nombre = sesion.nombreActual()
+        val dueno = sesion.correoActual().orEmpty()
         return synchronized(candado) {
             // Se crea ya firmado: queda enviado al notario, salvo que falten otros firmantes (F6-T4)
             val estado = MultiFirma.estadoTrasFirmaDelRepresentante(firmantes)
@@ -96,6 +116,7 @@ class DemoProcedureRepository(
                 firmantes = firmantes
             )
             tramites.add(0, nuevo)
+            duenos[nuevo.id] = dueno
             registrar(nuevo.id, Rol.CLIENTE, nombre, null, ProcedureStatus.BORRADOR, "Trámite creado", momento)
             registrarFirmaDelRepresentante(nuevo.id, nombre, ProcedureStatus.BORRADOR, mecanismoFirma, firmantes, momento)
             Result.success(nuevo)
@@ -105,10 +126,11 @@ class DemoProcedureRepository(
     // --- Borradores (F3-T5): mismas reglas que en Xano ---
 
     override suspend fun guardarBorrador(id: String?, datos: DatosTramite): Result<Procedure> {
-        if (!sesion.haySesion()) return Result.failure(SesionExpiradaException())
+        if (!sesion.haySesion()) return Result.failure(SinSesionException())
         delay(esperaMs)
         val momento = ahora()
         val nombre = sesion.nombreActual()
+        val lector = lector()
         return synchronized(candado) {
             if (id == null) {
                 val nuevo = Procedure(
@@ -116,10 +138,11 @@ class DemoProcedureRepository(
                     tipoFirma = datos.tipoFirma, estado = ProcedureStatus.BORRADOR, creadoEn = momento
                 ).conDatos(datos, momento)
                 tramites.add(0, nuevo)
+                duenos[nuevo.id] = lector.correo.orEmpty()
                 registrar(nuevo.id, Rol.CLIENTE, nombre, null, ProcedureStatus.BORRADOR, "Borrador creado", momento)
                 Result.success(nuevo)
             } else {
-                val tramite = tramites.firstOrNull { it.id == id } ?: return@synchronized Result.failure(NoEncontradoException())
+                val tramite = buscarPara(lector, id) ?: return@synchronized Result.failure(NoEncontradoException())
                 if (tramite.estado !in EDITABLES) return@synchronized Result.failure(Exception(NO_EDITABLE))
                 val actualizado = tramite.conDatos(datos, momento)
                 reemplazar(actualizado)
@@ -134,7 +157,7 @@ class DemoProcedureRepository(
         documentos: List<Documento>,
         mecanismoFirma: String
     ): Result<Procedure> {
-        if (!sesion.haySesion()) return Result.failure(SesionExpiradaException())
+        if (!sesion.haySesion()) return Result.failure(SinSesionException())
         ValidadorArchivos.validarCantidad(
             0,
             ValidadorArchivos.cuentanParaElMaximo(
@@ -147,8 +170,9 @@ class DemoProcedureRepository(
         val guardados = documentos.map { archivos?.guardarCopiaLocal(it) ?: it }
         val momento = ahora()
         val nombre = sesion.nombreActual()
+        val lector = lector()
         return synchronized(candado) {
-            val tramite = tramites.firstOrNull { it.id == id } ?: return@synchronized Result.failure(NoEncontradoException())
+            val tramite = buscarPara(lector, id) ?: return@synchronized Result.failure(NoEncontradoException())
             if (tramite.estado != ProcedureStatus.BORRADOR && tramite.estado != ProcedureStatus.PENDIENTE_FIRMA) {
                 return@synchronized Result.failure(Exception(NO_EDITABLE))
             }
@@ -176,26 +200,33 @@ class DemoProcedureRepository(
             registrar(id, Rol.CLIENTE, nombre, ProcedureStatus.BORRADOR, ProcedureStatus.PENDIENTE_FIRMA, comentario, momento)
         }
         if (pendientes == 0) {
-            registrar(id, Rol.CLIENTE, nombre, ProcedureStatus.PENDIENTE_FIRMA, ProcedureStatus.ENVIADO, "Firmado: $mecanismoFirma", momento)
+            registrar(
+                id, Rol.CLIENTE, nombre, ProcedureStatus.PENDIENTE_FIRMA, ProcedureStatus.ENVIADO, "Firmado: $mecanismoFirma", momento
+            )
         }
     }
 
     // F6-T4: la firma de cada invitado se simula; con la del último, el trámite llega al notario
     override suspend fun firmarComoFirmante(id: String, correo: String): Result<Procedure> {
-        if (!sesion.haySesion()) return Result.failure(SesionExpiradaException())
+        if (!sesion.haySesion()) return Result.failure(SinSesionException())
         val rol = sesion.rolActual()
         if (rol != Rol.CLIENTE) return Result.failure(SinPermisoException())
         val nombre = sesion.nombreActual()
+        val lector = lector()
         delay(esperaMs)
         return synchronized(candado) {
-            val tramite = tramites.firstOrNull { it.id == id } ?: return@synchronized Result.failure(NoEncontradoException())
+            val tramite = buscarPara(lector, id) ?: return@synchronized Result.failure(NoEncontradoException())
             if (tramite.estado != ProcedureStatus.PENDIENTE_FIRMA) {
                 return@synchronized Result.failure(Exception("El trámite ya no espera firmas"))
             }
             val momento = ahora()
             MultiFirma.firmar(tramite.firmantes, correo, momento).mapCatching { firmantes ->
                 val todos = MultiFirma.todosFirmaron(firmantes)
-                val estado = if (todos) ProcedureStateMachine.transicionar(tramite.estado, ProcedureStatus.ENVIADO, rol).getOrThrow() else tramite.estado
+                val estado = if (todos) {
+                    ProcedureStateMachine.transicionar(tramite.estado, ProcedureStatus.ENVIADO, rol).getOrThrow()
+                } else {
+                    tramite.estado
+                }
                 val actualizado = tramite.copy(firmantes = firmantes, estado = estado, actualizadoEn = momento)
                 reemplazar(actualizado)
                 if (todos) registrar(id, rol, nombre, tramite.estado, estado, MultiFirma.comentarioEnvio(firmantes), momento)
@@ -205,13 +236,15 @@ class DemoProcedureRepository(
     }
 
     override suspend fun eliminarBorrador(id: String): Result<Unit> {
-        if (!sesion.haySesion()) return Result.failure(SesionExpiradaException())
+        if (!sesion.haySesion()) return Result.failure(SinSesionException())
+        val lector = lector()
         return synchronized(candado) {
-            val tramite = tramites.firstOrNull { it.id == id } ?: return@synchronized Result.failure(NoEncontradoException())
+            val tramite = buscarPara(lector, id) ?: return@synchronized Result.failure(NoEncontradoException())
             if (tramite.estado != ProcedureStatus.BORRADOR) {
                 return@synchronized Result.failure(Exception("Solo se pueden eliminar borradores; usa cancelar"))
             }
             tramites.remove(tramite)
+            duenos.remove(id)
             eventos.removeAll { it.procedureId == id }
             Result.success(Unit)
         }
@@ -225,34 +258,34 @@ class DemoProcedureRepository(
     )
 
     override suspend fun getFormatos(): Result<List<Formato>> {
-        if (!sesion.haySesion()) return Result.failure(SesionExpiradaException())
+        if (!sesion.haySesion()) return Result.failure(SinSesionException())
         delay(esperaMs)
         return Result.success(DemoFormatos.catalogo)
     }
 
     override suspend fun getProcedures(): Result<List<Procedure>> {
-        if (!sesion.haySesion()) return Result.failure(SesionExpiradaException())
+        if (!sesion.haySesion()) return Result.failure(SinSesionException())
         delay(esperaMs)
-        return Result.success(copiaDeLaLista())
+        return Result.success(visiblesPara(lector()))
     }
 
     override suspend fun getCachedProcedures(): List<Procedure> =
-        if (sesion.haySesion()) copiaDeLaLista() else emptyList()
+        if (sesion.haySesion()) visiblesPara(lector()) else emptyList()
 
     override suspend fun getProcedure(id: String): Result<Procedure> {
-        if (!sesion.haySesion()) return Result.failure(SesionExpiradaException())
-        return buscar(id)?.let { Result.success(it) } ?: Result.failure(NoEncontradoException())
+        if (!sesion.haySesion()) return Result.failure(SinSesionException())
+        return buscar(lector(), id)?.let { Result.success(it) } ?: Result.failure(NoEncontradoException())
     }
 
     override suspend fun getEventos(id: String): Result<List<EventoTramite>> {
-        if (!sesion.haySesion()) return Result.failure(SesionExpiradaException())
-        if (buscar(id) == null) return Result.failure(NoEncontradoException())
+        if (!sesion.haySesion()) return Result.failure(SinSesionException())
+        if (buscar(lector(), id) == null) return Result.failure(NoEncontradoException())
         return Result.success(synchronized(candado) { eventos.filter { it.procedureId == id }.sortedBy { it.creadoEn } })
     }
 
     override suspend fun getObservaciones(id: String): Result<List<Observacion>> {
-        if (!sesion.haySesion()) return Result.failure(SesionExpiradaException())
-        if (buscar(id) == null) return Result.failure(NoEncontradoException())
+        if (!sesion.haySesion()) return Result.failure(SinSesionException())
+        if (buscar(lector(), id) == null) return Result.failure(NoEncontradoException())
         return Result.success(synchronized(candado) { observaciones.filter { it.procedureId == id } })
     }
 
@@ -271,11 +304,12 @@ class DemoProcedureRepository(
         reemplazos: List<ReemplazoDocumento>,
         resumen: String
     ): Result<Procedure> {
-        if (!sesion.haySesion()) return Result.failure(SesionExpiradaException())
+        if (!sesion.haySesion()) return Result.failure(SinSesionException())
         if (sesion.rolActual() != Rol.CLIENTE) return Result.failure(SinPermisoException())
+        val lector = lector()
         val copias = reemplazos.map { it to (archivos?.guardarCopiaLocal(it.nuevo) ?: it.nuevo) }
         val error: Exception? = synchronized(candado) {
-            val tramite = tramites.firstOrNull { it.id == id } ?: return@synchronized NoEncontradoException()
+            val tramite = buscarPara(lector, id) ?: return@synchronized NoEncontradoException()
             if (tramite.estado != ProcedureStatus.OBSERVADO) return@synchronized Exception(NO_EDITABLE)
             val documentos = tramite.documentos.map { documento ->
                 copias.firstOrNull { it.first.anterior == documento }
@@ -291,7 +325,7 @@ class DemoProcedureRepository(
     }
 
     override suspend fun getBandejaNotario(): Result<List<Procedure>> {
-        if (!sesion.haySesion()) return Result.failure(SesionExpiradaException())
+        if (!sesion.haySesion()) return Result.failure(SinSesionException())
         if (sesion.rolActual() != Rol.NOTARIO) return Result.failure(SinPermisoException())
         delay(esperaMs)
         val enBandeja = setOf(ProcedureStatus.ENVIADO, ProcedureStatus.EN_REVISION, ProcedureStatus.OBSERVADO)
@@ -375,13 +409,14 @@ class DemoProcedureRepository(
         comentario: String?,
         ademas: () -> Unit = {}
     ): Result<Procedure> {
-        if (!sesion.haySesion()) return Result.failure(SesionExpiradaException())
+        if (!sesion.haySesion()) return Result.failure(SinSesionException())
         val rol = sesion.rolActual()
         val nombre = sesion.nombreActual()
+        val lector = lector()
         delay(esperaMs)
 
         return synchronized(candado) {
-            val tramite = tramites.firstOrNull { it.id == id } ?: return@synchronized Result.failure(NoEncontradoException())
+            val tramite = buscarPara(lector, id) ?: return@synchronized Result.failure(NoEncontradoException())
             ProcedureStateMachine.transicionar(tramite.estado, hacia, rol)
                 .recoverCatching { error ->
                     // Igual que el servidor: sin permiso es un 403
@@ -416,7 +451,9 @@ class DemoProcedureRepository(
         tramites[indice] = tramite
     }
 
-    private fun buscar(id: String): Procedure? = synchronized(candado) { tramites.firstOrNull { it.id == id } }
+    private fun buscar(lector: Lector, id: String): Procedure? = synchronized(candado) { buscarPara(lector, id) }
+
+    private fun visiblesPara(lector: Lector): List<Procedure> = synchronized(candado) { tramites.filter { lector.ve(it) } }
 
     private fun copiaDeLaLista(): List<Procedure> = synchronized(candado) { tramites.toList() }
 

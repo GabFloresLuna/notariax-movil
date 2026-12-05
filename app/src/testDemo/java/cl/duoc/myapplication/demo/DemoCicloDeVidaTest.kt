@@ -25,15 +25,16 @@ class DemoCicloDeVidaTest {
         auth.login("$usuario.demo@notariax.test", DemoData.PASSWORD_DEMO)
     }
 
-    // Ids de los datos semilla (ver DemoData)
+    // Ids de los datos semilla (ver DemoData); todos son de cliente.demo (persona natural)
     private val enviado = "13"
-    private val enRevision = "11"
+    private val enRevision = "10"
     private val observado = "9"
     private val finalizado = "6"
 
     @Test
     fun historialSemilla_esCoherenteConElEstadoYConLaMaquina() = runBlocking {
-        entrarComo("cliente")
+        // El notario ve todos los trámites, así se revisa el historial de cada uno
+        entrarComo("notario")
         tramites.getProcedures().getOrThrow().forEach { tramite ->
             val historial = tramites.getEventos(tramite.id).getOrThrow()
             assertEquals("Último evento de ${tramite.id}", tramite.estado, historial.last().estadoNuevo)

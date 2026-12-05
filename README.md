@@ -55,9 +55,11 @@ Las dos se pueden instalar a la vez (la demo usa el sufijo `.demo`). Para conect
 | `notario.demo@notariax.test` | Notario |
 | `admin.demo@notariax.test` | Administrador |
 
+Cada cuenta ve solo sus trámites: los de persona natural son de `cliente.demo`, los de empresa son de `empresa.demo`, y el notario y el administrador ven todos. Una cuenta creada con «Crear mi cuenta» parte sin trámites (dura hasta cerrar la app).
+
 Códigos NX válidos para probar el verificador: `NX-4K7Q2M`, `NX-8H3T6W`, `NX-2P9V5C`.
 
-**Versión xano:** los mismos 4 usuarios demo existen en el servidor, con la misma clave (`demo1234`). También se puede crear una cuenta nueva desde «Crear usuario». Los usuarios de las primeras versiones del proyecto ya no se usan.
+**Versión xano:** los mismos 4 usuarios demo existen en el servidor, con la misma clave (`demo1234`). También se puede crear una cuenta nueva desde «Crear mi cuenta». Los usuarios de las primeras versiones del proyecto ya no se usan.
 
 ## Cómo ejecutar
 

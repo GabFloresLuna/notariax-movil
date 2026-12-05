@@ -15,8 +15,8 @@ internal object DemoData {
     const val PASSWORD_DEMO = "demo1234"
 
     val correosDemo = listOf(
-        "cliente.demo@notariax.test",
-        "empresa.demo@notariax.test",
+        CORREO_CLIENTE,
+        CORREO_EMPRESA,
         "notario.demo@notariax.test",
         "admin.demo@notariax.test"
     )
@@ -99,4 +99,8 @@ internal object DemoData {
             t(1, 25252525, "Vera Aparente", persona, A, ProcedureStatus.CANCELADO, 30, sinFirmar, documentos("Anexo de contrato demo.pdf"))
         )
     }
+
+    // Dueños de los trámites de ejemplo (ver DemoProcedureRepository)
+    const val CORREO_CLIENTE = "cliente.demo@notariax.test"
+    const val CORREO_EMPRESA = "empresa.demo@notariax.test"
 }
