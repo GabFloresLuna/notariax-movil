@@ -23,7 +23,7 @@ NotariaX Móvil es un **MVP académico** (DSY1105). Este documento dice con hone
 - **Un notario y sin asignación:** cualquier notario ve toda la bandeja; no hay reparto de trámites ni plazos (SLA) por notaría.
 - **Documento final:** el PDF sellado con código NX y QR lo genera el teléfono. En producción debería generarlo y firmarlo el servidor, para que nadie pueda fabricar uno.
 - **Verificación:** el verificador consulta el estado del trámite por su código. Para documentos reales haría falta además comprobar que el archivo no fue alterado (hash del PDF firmado).
-- **Pruebas de UI:** escritas para la versión demo; todavía falta ejecutarlas en varios dispositivos y agregar el flujo completo de crear y firmar.
+- **Pruebas de UI:** 6 flujos de la versión demo (incluido crear y firmar) pasan en una tablet con Android 16; falta ejecutarlas en teléfonos de distintos tamaños y en la versión xano.
 - **Accesibilidad:** encabezados, roles y tamaños táctiles están cubiertos, pero falta una prueba completa con TalkBack y fuente al 200 % en un teléfono.
 
 ## 3. Hoja de ruta sugerida

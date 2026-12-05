@@ -21,7 +21,19 @@ Además: tema claro y oscuro, desbloqueo con huella **simulado**, avisos (notifi
 
 **Estados del trámite:** `BORRADOR → PENDIENTE_FIRMA → ENVIADO → EN_REVISION → APROBADO → FINALIZADO`, con `OBSERVADO` (vuelve a `ENVIADO` al corregir), `RECHAZADO` y `CANCELADO`. El diagrama completo está en [`docs/arquitectura.md`](docs/arquitectura.md).
 
-> Capturas de pantalla: pendientes (se agregan en `docs/capturas/` en la sesión de pruebas en el teléfono).
+### Capturas
+
+Tomadas en una tablet RedMagic Nova (Android 16) con la versión demo. Todas las demás están en [`docs/capturas/`](docs/capturas/).
+
+| Inicio del cliente | Historial y observaciones | Asistente de nuevo trámite |
+| --- | --- | --- |
+| <img src="docs/capturas/03-inicio-cliente.png" width="240" alt="Inicio del cliente con trámites que requieren atención"> | <img src="docs/capturas/06-historial-trazabilidad.png" width="240" alt="Detalle de un trámite observado con su historial"> | <img src="docs/capturas/08-asistente-formatos.png" width="240" alt="Paso 1 del asistente con el catálogo de formatos"> |
+| **Verificador público** | **Bandeja del notario (tema claro)** | **Revisión con checklist** |
+| <img src="docs/capturas/09-verificador-valido.png" width="240" alt="Verificador mostrando documento válido"> | <img src="docs/capturas/14-bandeja-notario-claro.png" width="240" alt="Bandeja de revisión del notario en tema claro"> | <img src="docs/capturas/12-revision-notario.png" width="240" alt="Revisión del trámite con checklist"> |
+
+En tablet horizontal, el notario ve la lista y el detalle a la vez:
+
+<img src="docs/capturas/13-bandeja-tablet-horizontal.png" width="740" alt="Bandeja del notario en tablet horizontal con lista y detalle lado a lado">
 
 ## Dos versiones de la app (flavors)
 
@@ -45,7 +57,7 @@ Las dos se pueden instalar a la vez (la demo usa el sufijo `.demo`). Para conect
 
 Códigos NX válidos para probar el verificador: `NX-4K7Q2M`, `NX-8H3T6W`, `NX-2P9V5C`.
 
-**Versión xano:** las cuentas viven en el servidor; se puede crear una desde «Crear usuario». La tabla de usuarios antiguos del README anterior (`usuario@gmail.com`, `admin@notaria.cl`) **está por confirmar** con el equipo (tarea F8-T2 del plan) y por eso no se lista aquí.
+**Versión xano:** los mismos 4 usuarios demo existen en el servidor, con la misma clave (`demo1234`). También se puede crear una cuenta nueva desde «Crear usuario». Los usuarios de las primeras versiones del proyecto ya no se usan.
 
 ## Cómo ejecutar
 
