@@ -34,6 +34,8 @@ import cl.duoc.myapplication.di.AppViewModelProvider
 import cl.duoc.myapplication.ui.components.AppHeader
 import cl.duoc.myapplication.ui.components.ButtonType
 import cl.duoc.myapplication.ui.components.CustomButton
+import cl.duoc.myapplication.ui.components.NxEtiquetaDemo
+import cl.duoc.myapplication.ui.components.esVersionDemo
 import cl.duoc.myapplication.ui.theme.Dimens
 import cl.duoc.myapplication.viewmodel.LoginEvento
 import cl.duoc.myapplication.viewmodel.LoginViewModel
@@ -92,6 +94,11 @@ fun LoginScreen(
                         .size(200.dp)
                         .padding(bottom = 32.dp)
                 )
+
+                // Solo en la versión demo: que nadie la confunda con la conectada al servidor
+                if (esVersionDemo()) {
+                    NxEtiquetaDemo(modifier = Modifier.padding(bottom = Dimens.EspacioM))
+                }
 
                 Column(
                     modifier = Modifier.padding(10.dp)

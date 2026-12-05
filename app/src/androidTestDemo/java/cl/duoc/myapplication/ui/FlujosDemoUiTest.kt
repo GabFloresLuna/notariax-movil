@@ -39,6 +39,8 @@ class FlujosDemoUiTest {
 
     @Test
     fun a_loginConClaveIncorrecta_muestraElError() {
+        // La app parte en el login y deja claro que es la versión demo
+        app.esperarTexto("VERSIÓN DEMO")
         app.escribir("Ingrese su correo", "cliente.demo@notariax.test")
         app.escribir("Ingrese su contraseña", "otra-clave")
         app.tocarBotonIngresar()
