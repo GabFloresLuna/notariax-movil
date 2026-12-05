@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -342,7 +343,9 @@ private fun BarraDeAcciones(
     onContinuar: () -> Unit
 ) {
     Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
-        Column {
+        // Con navegación por botones la barra del sistema tapaba "Continuar": el fondo llega
+        // hasta el borde, pero los botones quedan por encima de esa barra
+        Column(Modifier.navigationBarsPadding()) {
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Column(
                 modifier = Modifier
