@@ -12,7 +12,7 @@ import org.junit.runners.MethodSorters
 
 /**
  * Pruebas de UI de la app completa con la versión demo (F8-T1). Todo es ficticio y en memoria.
- * Requieren un teléfono o emulador conectado:
+ * Requieren un teléfono, tablet o emulador conectado:
  *   ./gradlew connectedDemoDebugAndroidTest
  *
  * Los datos de la demo viven mientras dure el proceso, por eso los flujos que dependen uno de otro
@@ -53,6 +53,8 @@ class FlujosDemoUiTest {
 
         app.esperarTexto("Hola", parcial = true)
         app.tocar("Mis trámites")
+        // La lista abre en "En curso"; Elena tiene un trámite finalizado
+        app.tocar("Finalizados", parcial = true)
         app.escribir("Buscar por código NX, nombre o RUT", "Elena Ejemplar")
         app.tocar("Elena Ejemplar")
         app.esperarTexto("Documento finalizado")
@@ -88,16 +90,57 @@ class FlujosDemoUiTest {
         app.abrirSinSesion()
         app.iniciarSesion("cliente.demo@notariax.test")
         app.tocar("Mis trámites")
+        // Un trámite observado queda en "Requieren acción"
+        app.tocar("Requieren acción", parcial = true)
         app.escribir("Buscar por código NX, nombre o RUT", "Pedro Prueba")
         app.tocar("Pedro Prueba")
-        app.bajarHasta("Corregir y reenviar")
         app.tocar("Corregir y reenviar")
         app.esperarTexto("Falta la firma del apoderado en la página 2 (prueba)")
         app.tocar("Marcar como atendida")
-        app.bajarHasta("Reenviar al notario")
         app.tocar("Reenviar al notario")
 
         // Vuelve al detalle: ya no hay nada que corregir
+        app.esperarTexto("Enviado")
+    }
+
+    @Test
+    fun e_cliente_creaDesdeUnFormatoFirmaYVeElEstado() {
+        app.iniciarSesion("cliente.demo@notariax.test")
+        app.esperarTexto("Hola", parcial = true)
+
+        // 1. Origen: un formato del catálogo
+        app.tocar("Nuevo trámite")
+        app.tocar("Usar un formato")
+        app.tocar("Declaración jurada simple")
+        app.tocar("Continuar")
+
+        // 2. Antecedentes (datos ficticios; RUT con dígito verificador válido)
+        app.escribir("RUT", "12345678-5")
+        app.escribir("Nombre", "Cliente")
+        app.escribir("Apellido", "Demo")
+        app.escribir("Nombre del declarante", "Cliente Demo")
+        app.escribir("RUT del declarante", "12345678-5")
+        app.escribir("Hecho que declara", "Vivo en Calle Ficticia 123, Ciudad Demo")
+        app.escribir("Fecha de la declaración", "01-12-2026")
+        app.tocar("Continuar")
+
+        // 3. Documentos: el formato genera el documento solo
+        app.tocar("Continuar")
+
+        // 4. Tipo de firma
+        app.tocar("Firma simple", parcial = true)
+        app.tocar("Continuar")
+
+        // 5. Resumen y firma dibujada
+        app.esperarTexto("Resumen y confirmación")
+        app.tocar("Declaro que los datos ingresados son ficticios", parcial = true)
+        app.tocar("Ir a firmar")
+        app.dibujarFirma()
+        app.tocar("Firmar y enviar")
+
+        // Comprobante con código NX y el trámite queda enviado al notario
+        app.esperarTexto("Código de verificación")
+        app.tocar("Ver trámite")
         app.esperarTexto("Enviado")
     }
 }

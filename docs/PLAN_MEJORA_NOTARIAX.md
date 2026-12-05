@@ -337,11 +337,11 @@ Cada uno con 3–6 campos (`CampoFormato`) y su tipo de firma permitido.
 
 ### FASE 8 — Pruebas, documentación y entrega
 
-- [ ] **F8-T1 · Pruebas automáticas.**
+- [x] **F8-T1 · Pruebas automáticas.**
   - Unitarias: máquina de estados, validadores (ampliar), todos los ViewModels con repos fake (`kotlinx-coroutines-test` + Turbine), repositorios con `MockWebServer`, generador de código NX.
   - UI (Compose `createAndroidComposeRule`): flujo feliz cliente (crear → firmar → ver estado), flujo notario (observar), flujo corrección (reenviar), verificador.
   - Objetivo: ≥ 70 % de cobertura en `domain/` y `viewmodel/` (JaCoCo).
-  - Avance (04-12-2026): unitarias completas; repositorios con MockWebServer (`RepositoriosConServidorTest`); cobertura `domain/` 95,4 % y `viewmodel/` 95,4 %. UI en `app/src/androidTestDemo/` (login, verificador, notario observa → cliente corrige y reenvía): compiladas, **falta correrlas en el teléfono** y agregar el flujo crear → firmar.
+  - Avance (04-12-2026): unitarias completas; repositorios con MockWebServer (`RepositoriosConServidorTest`); cobertura `domain/` 95,4 % y `viewmodel/` 95,4 %. UI en `app/src/androidTestDemo/` (login, verificador, notario observa → cliente corrige y reenvía, cliente crea desde formato → firma → estado): **6/6 pasan** en tablet RedMagic Nova, Android 16 (04-12-2026). Al correrlas apareció y se corrigió un error real: el login no se desplazaba en horizontal.
 - [ ] **F8-T2 · Datos y usuarios demo.** Script/semilla con usuarios: `cliente.demo@notariax.test`, `empresa.demo@notariax.test`, `notario.demo@notariax.test`, `admin.demo@notariax.test` (contraseñas de prueba documentadas en README) y ~15 trámites en todos los estados con historial coherente. RUTs ficticios generados con DV válido. Corregir la tabla de usuarios del README (P11).
 - [x] **F8-T3 · Casos de prueba documentados.** `docs/casos-de-prueba.md` (o planilla) con ID, precondición, pasos, resultado esperado, resultado obtenido, evidencia (captura). Mínimo: 1 por cada señal de éxito del caso (sección 4.1) + casos de error (sin red, sesión expirada, archivo muy grande, RUT inválido, transición inválida). Exigido por el caso.
   - Hecho en `docs/casos-de-prueba.md` (12 casos de éxito + 8 de error, con las pruebas automáticas que cubren cada uno). Las columnas «Resultado obtenido» y «Evidencia» de los casos manuales se llenan en la sesión de pruebas en el teléfono.
