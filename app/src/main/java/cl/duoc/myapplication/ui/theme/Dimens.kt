@@ -15,4 +15,7 @@ object Dimens {
     val AnchoBordeSeleccion = 2.dp // F7-T5: tarjeta abierta en la vista lista-detalle
     val AlturaBoton = 52.dp
     val AreaTactilMinima = 48.dp
+
+    /** Ancho máximo de formularios: en tablets o en horizontal los campos no se estiran a todo el ancho. */
+    val AnchoMaximoFormulario = 480.dp
 }

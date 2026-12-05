@@ -2,19 +2,26 @@ package cl.duoc.myapplication.ui.screen
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.runtime.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -27,11 +34,13 @@ import cl.duoc.myapplication.di.AppViewModelProvider
 import cl.duoc.myapplication.ui.components.AppHeader
 import cl.duoc.myapplication.ui.components.ButtonType
 import cl.duoc.myapplication.ui.components.CustomButton
+import cl.duoc.myapplication.ui.theme.Dimens
 import cl.duoc.myapplication.viewmodel.LoginEvento
 import cl.duoc.myapplication.viewmodel.LoginViewModel
 
 @Composable
 fun LoginScreen(
+    modifier: Modifier = Modifier,
     viewModel: LoginViewModel = viewModel(factory = AppViewModelProvider.Factory),
     onBackClick: () -> Unit = {},
     onNavigateToRegisterScreen: () -> Unit = {},
@@ -41,15 +50,18 @@ fun LoginScreen(
 ) {
     val uiState = viewModel.uiState.collectAsStateWithLifecycle().value  // conectado con el LoginUiState
 
+    // El efecto vive mientras la pantalla esté abierta: usa siempre la última versión del callback
+    val alIngresar by rememberUpdatedState(onLoginSuccess)
     LaunchedEffect(Unit) {
         viewModel.eventos.collect { evento ->
             when (evento) {
-                LoginEvento.Exitoso -> onLoginSuccess()
+                LoginEvento.Exitoso -> alIngresar()
             }
         }
     }
 
     Scaffold(
+        modifier = modifier,
         topBar = {
             AppHeader(
                 title = "Iniciar Sesión",
@@ -58,88 +70,99 @@ fun LoginScreen(
         }
     ) { paddingValues ->
 
-        Column(
-            modifier = Modifier.fillMaxSize().padding(paddingValues),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
+        // Desplazable y con ancho máximo: en horizontal, en tablets, con letra grande o con el teclado
+        // abierto, los botones de abajo ("Crear usuario", "Verificar un documento") siguen al alcance
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .imePadding()
+                .verticalScroll(rememberScrollState()),
+            contentAlignment = Alignment.TopCenter
         ) {
-            Image(
-                painter = painterResource(id = R.drawable.logo_editado),
-                contentDescription = "Logo de Notaría X",
-                modifier = Modifier
-                    .size(200.dp)
-                    .padding(bottom = 32.dp)
-            )
-
             Column(
-                modifier = Modifier.padding(10.dp)
+                modifier = Modifier.widthIn(max = Dimens.AnchoMaximoFormulario).fillMaxWidth().padding(vertical = Dimens.EspacioM),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text(text = "Correo")
-                OutlinedTextField(
-                    value = uiState.correo,
-                    onValueChange = { viewModel.onCorreoChange(it) },
-                    label = { Text("Ingrese su correo") },
-                    isError = uiState.correoError != null,
-                    modifier = Modifier.fillMaxWidth()
+                Image(
+                    painter = painterResource(id = R.drawable.logo_editado),
+                    contentDescription = "Logo de Notaría X",
+                    modifier = Modifier
+                        .size(200.dp)
+                        .padding(bottom = 32.dp)
                 )
-                if (uiState.correoError != null) {
-                    Text(text = uiState.correoError!!, color = MaterialTheme.colorScheme.error)
-                }
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Text(text = "Contraseña")
-
-                OutlinedTextField(
-                    value = uiState.password,
-                    onValueChange = { viewModel.onPasswordChange(it) },
-                    label = { Text("Ingrese su contraseña") },
-                    visualTransformation = PasswordVisualTransformation(),
-                    isError = uiState.passwordError != null,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                if (uiState.passwordError != null) {
-                    Text(text = uiState.passwordError!!, color = MaterialTheme.colorScheme.error)
-                }
-
-                Spacer(modifier = Modifier.height(32.dp))
-
-                CustomButton(
-                    text = "Iniciar Sesión",
-                    onClick = { viewModel.onLoginClick() },
-                    type = ButtonType.PRIMARY,
-                    isLoading = uiState.isLoading
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
 
                 Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.Center,
-                    horizontalAlignment = Alignment.CenterHorizontally
+                    modifier = Modifier.padding(10.dp)
                 ) {
+                    Text(text = "Correo")
+                    OutlinedTextField(
+                        value = uiState.correo,
+                        onValueChange = { viewModel.onCorreoChange(it) },
+                        label = { Text("Ingrese su correo") },
+                        isError = uiState.correoError != null,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    if (uiState.correoError != null) {
+                        Text(text = uiState.correoError!!, color = MaterialTheme.colorScheme.error)
+                    }
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    Text(text = "Contraseña")
+
+                    OutlinedTextField(
+                        value = uiState.password,
+                        onValueChange = { viewModel.onPasswordChange(it) },
+                        label = { Text("Ingrese su contraseña") },
+                        visualTransformation = PasswordVisualTransformation(),
+                        isError = uiState.passwordError != null,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    if (uiState.passwordError != null) {
+                        Text(text = uiState.passwordError!!, color = MaterialTheme.colorScheme.error)
+                    }
+
+                    Spacer(modifier = Modifier.height(32.dp))
+
                     CustomButton(
-                        text = "¿Olvidó su contraseña?",
-                        onClick = onNavigateToForgotPassword,
-                        type = ButtonType.TEXT
+                        text = "Iniciar Sesión",
+                        onClick = { viewModel.onLoginClick() },
+                        type = ButtonType.PRIMARY,
+                        isLoading = uiState.isLoading
                     )
 
                     Spacer(modifier = Modifier.height(8.dp))
 
-                    CustomButton(
-                        text = "Crear usuario",
-                        onClick = onNavigateToRegisterScreen,
-                        type = ButtonType.TEXT
-                    )
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        CustomButton(
+                            text = "¿Olvidó su contraseña?",
+                            onClick = onNavigateToForgotPassword,
+                            type = ButtonType.TEXT
+                        )
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                        Spacer(modifier = Modifier.height(8.dp))
 
-                    // F6-T1: verificar un documento no requiere cuenta
-                    CustomButton(
-                        text = "Verificar un documento",
-                        onClick = onVerificarDocumento,
-                        type = ButtonType.TEXT
-                    )
+                        CustomButton(
+                            text = "Crear usuario",
+                            onClick = onNavigateToRegisterScreen,
+                            type = ButtonType.TEXT
+                        )
+
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        // F6-T1: verificar un documento no requiere cuenta
+                        CustomButton(
+                            text = "Verificar un documento",
+                            onClick = onVerificarDocumento,
+                            type = ButtonType.TEXT
+                        )
+                    }
                 }
             }
         }
