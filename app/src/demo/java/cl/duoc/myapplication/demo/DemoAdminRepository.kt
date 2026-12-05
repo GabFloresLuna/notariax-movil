@@ -3,7 +3,7 @@ package cl.duoc.myapplication.demo
 import cl.duoc.myapplication.data.repository.AdminRepository
 import cl.duoc.myapplication.data.repository.AdminRepositoryImpl
 import cl.duoc.myapplication.data.repository.ErrorParaUsuario
-import cl.duoc.myapplication.data.repository.SesionExpiradaException
+import cl.duoc.myapplication.data.repository.SinSesionException
 import cl.duoc.myapplication.domain.UsuarioResumen
 import cl.duoc.myapplication.model.Procedure
 import cl.duoc.myapplication.model.Rol
@@ -34,7 +34,7 @@ class DemoAdminRepository(
     }
 
     private suspend fun soloAdmin(): Exception? = when {
-        !sesion.haySesion() -> SesionExpiradaException()
+        !sesion.haySesion() -> SinSesionException()
         sesion.rolActual() != Rol.ADMIN -> ErrorParaUsuario(AdminRepositoryImpl.SOLO_ADMIN)
         else -> null
     }

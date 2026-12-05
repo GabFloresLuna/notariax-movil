@@ -32,7 +32,7 @@ import cl.duoc.myapplication.viewmodel.VisorDocumentoViewModel
 object AppViewModelProvider {
 
     val Factory = viewModelFactory {
-        initializer { InicioViewModel(contenedor().preferenciasApp) }
+        initializer { InicioViewModel(contenedor().preferenciasApp, contenedor().sessionManager) }
         initializer { OnboardingViewModel(contenedor().preferenciasApp) }
         initializer { LoginViewModel(contenedor().authRepository) }
         initializer { RegisterViewModel(contenedor().authRepository) }

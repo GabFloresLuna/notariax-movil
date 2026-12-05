@@ -42,7 +42,7 @@ import cl.duoc.myapplication.viewmodel.LoginViewModel
 fun LoginScreen(
     modifier: Modifier = Modifier,
     viewModel: LoginViewModel = viewModel(factory = AppViewModelProvider.Factory),
-    onBackClick: () -> Unit = {},
+    onBackClick: (() -> Unit)? = null, // null = el login es la primera pantalla: sin flecha atrás
     onNavigateToRegisterScreen: () -> Unit = {},
     onNavigateToForgotPassword: () -> Unit = {},
     onVerificarDocumento: () -> Unit = {},
@@ -148,10 +148,17 @@ fun LoginScreen(
 
                         Spacer(modifier = Modifier.height(8.dp))
 
+                        // La app exige cuenta desde el inicio: crearla debe verse tan claro como ingresar
+                        Text(
+                            text = "¿Aún no tienes cuenta?",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
                         CustomButton(
-                            text = "Crear usuario",
+                            text = "Crear mi cuenta",
                             onClick = onNavigateToRegisterScreen,
-                            type = ButtonType.TEXT
+                            type = ButtonType.SECONDARY
                         )
 
                         Spacer(modifier = Modifier.height(8.dp))

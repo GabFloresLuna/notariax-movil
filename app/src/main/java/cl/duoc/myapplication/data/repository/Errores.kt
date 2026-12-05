@@ -6,7 +6,12 @@ import cl.duoc.myapplication.domain.ValidadorArchivos
 
 class SinConexionException : Exception("Sin conexión con el servidor")
 
-class SesionExpiradaException : Exception("Tu sesión expiró, inicia sesión nuevamente")
+open class SesionExpiradaException(
+    mensaje: String = "Tu sesión expiró, inicia sesión nuevamente"
+) : Exception(mensaje)
+
+/** No hay sesión guardada (nunca se inició o se cerró): no corresponde decir que "expiró". */
+class SinSesionException : SesionExpiradaException("Inicia sesión o crea tu cuenta para continuar")
 
 /** Errores que el repositorio detecta por su cuenta (no son HTTP ni de red); su mensaje va directo a la UI. */
 open class ErrorParaUsuario(mensaje: String) : Exception(mensaje)

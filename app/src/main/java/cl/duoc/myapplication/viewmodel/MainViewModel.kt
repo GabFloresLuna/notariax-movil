@@ -38,7 +38,7 @@ class MainViewModel(
         carga = viewModelScope.launch {
             val correo = authRepository.getUsuarioLogueado()
             if (correo == null) {
-                _uiState.value = MainMenuUiState()
+                _uiState.value = MainMenuUiState(sinSesion = true)
                 return@launch
             }
             val rol = sessionManager.rolActual()
@@ -71,7 +71,7 @@ class MainViewModel(
         carga?.cancel()
         viewModelScope.launch {
             authRepository.logout()
-            _uiState.value = MainMenuUiState()
+            _uiState.value = MainMenuUiState(sinSesion = true)
         }
     }
 

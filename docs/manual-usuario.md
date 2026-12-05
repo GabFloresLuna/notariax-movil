@@ -7,7 +7,7 @@ Para probar sin servidor, instala la **versión demo** y entra con uno de los us
 ## Primeros pasos
 
 1. **Bienvenida.** La primera vez se muestran tres pantallas: «Adjunta o elige un formato», «Firma con el nivel que necesitas» y «Sigue tu trámite y verifica con código». Puedes tocar **Saltar**.
-2. **Iniciar sesión.** Escribe tu correo y tu contraseña y toca **Iniciar Sesión**. Desde esa pantalla también puedes **Crear usuario**, recuperar la clave (**¿Olvidó su contraseña?**) o **Verificar un documento** sin iniciar sesión.
+2. **Iniciar sesión o crear tu cuenta.** La app pide una cuenta desde el inicio. Escribe tu correo y tu contraseña y toca **Iniciar Sesión**, o toca **Crear mi cuenta** si aún no tienes una. Desde esa pantalla también puedes recuperar la clave (**¿Olvidó su contraseña?**) o **Verificar un documento** sin iniciar sesión. Al cerrar sesión vuelves a esta pantalla.
 3. La app abre el inicio que corresponde a tu perfil: cliente, notario o administrador.
 
 ## Cliente

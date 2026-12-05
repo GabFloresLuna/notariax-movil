@@ -111,7 +111,7 @@ class AuthRepositoryImpl(
     }
 
     override suspend fun getPerfil(): Result<PerfilUsuario> {
-        if (!sessionManager.haySesion()) return Result.failure(SesionExpiradaException())
+        if (!sessionManager.haySesion()) return Result.failure(SinSesionException())
         return try {
             Result.success(api.me().aPerfil())
         } catch (e: HttpException) {

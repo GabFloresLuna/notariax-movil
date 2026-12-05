@@ -2,6 +2,7 @@ package cl.duoc.myapplication.viewmodel
 
 import app.cash.turbine.test
 import cl.duoc.myapplication.data.preferences.FakePreferenciasApp
+import cl.duoc.myapplication.data.session.FakeSessionManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -30,16 +31,23 @@ class OnboardingViewModelTest {
 
     @Test
     fun primeraVez_laAppPartePorElOnboarding() {
-        val viewModel = InicioViewModel(FakePreferenciasApp(visto = false))
+        val viewModel = InicioViewModel(FakePreferenciasApp(visto = false), FakeSessionManager())
 
         assertEquals(DestinoInicial.MOSTRAR_ONBOARDING, viewModel.destino.value)
     }
 
     @Test
-    fun onboardingYaVisto_laAppParteEnElMenu() {
-        val viewModel = InicioViewModel(FakePreferenciasApp(visto = true))
+    fun onboardingYaVistoYSesionGuardada_laAppParteEnElMenu() {
+        val viewModel = InicioViewModel(FakePreferenciasApp(visto = true), FakeSessionManager(token = "token"))
 
         assertEquals(DestinoInicial.IR_AL_MENU, viewModel.destino.value)
+    }
+
+    @Test
+    fun onboardingYaVistoSinSesion_laAppPideIngresar() {
+        val viewModel = InicioViewModel(FakePreferenciasApp(visto = true), FakeSessionManager())
+
+        assertEquals(DestinoInicial.IR_AL_LOGIN, viewModel.destino.value)
     }
 
     @Test
@@ -56,12 +64,12 @@ class OnboardingViewModelTest {
     }
 
     @Test
-    fun despuesDeTerminar_laSiguienteAperturaVaDirectoAlMenu() = runTest {
+    fun despuesDeTerminar_laSiguienteAperturaNoRepiteElOnboarding() = runTest {
         val preferencias = FakePreferenciasApp(visto = false)
         OnboardingViewModel(preferencias).onTerminar()
 
-        val inicio = InicioViewModel(preferencias)
+        val inicio = InicioViewModel(preferencias, FakeSessionManager())
 
-        assertEquals(DestinoInicial.IR_AL_MENU, inicio.destino.value)
+        assertEquals(DestinoInicial.IR_AL_LOGIN, inicio.destino.value)
     }
 }

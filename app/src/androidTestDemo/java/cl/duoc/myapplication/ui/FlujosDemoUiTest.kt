@@ -39,7 +39,6 @@ class FlujosDemoUiTest {
 
     @Test
     fun a_loginConClaveIncorrecta_muestraElError() {
-        app.tocar("Iniciar sesión")
         app.escribir("Ingrese su correo", "cliente.demo@notariax.test")
         app.escribir("Ingrese su contraseña", "otra-clave")
         app.tocarBotonIngresar()
@@ -62,7 +61,6 @@ class FlujosDemoUiTest {
 
     @Test
     fun c_verificador_codigoValidoYCodigoInexistente() {
-        app.tocar("Iniciar sesión")
         app.tocar("Verificar un documento")
 
         app.escribir("Código de verificación", "NX-4K7Q2M")

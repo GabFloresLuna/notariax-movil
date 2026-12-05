@@ -39,6 +39,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -107,6 +108,10 @@ fun mainMenuScreen(
 
     // Se recarga cada vez que se vuelve al inicio, así los contadores quedan al día
     LaunchedEffect(Unit) { viewModel.cargarSesion() }
+
+    // La app exige sesión: sin ella (o al cerrarla) se vuelve al login
+    val irAlLogin by rememberUpdatedState(onNavigateToLoginScreen)
+    LaunchedEffect(uiState.sinSesion) { if (uiState.sinSesion) irAlLogin() }
 
     // F5-T1: cada rol tiene su propio inicio
     if (uiState.estaLogueado) {
@@ -177,6 +182,7 @@ private fun InicioContenido(
             .padding(padding)
             .fillMaxSize()
         when {
+            // Solo se ve un instante, mientras se abre el login
             !estado.estaLogueado -> SinSesion(onIniciarSesion = onIniciarSesion, modifier = modificador)
 
             estado.isLoading -> LoadingSkeleton(
@@ -535,7 +541,7 @@ private fun SinSesion(onIniciarSesion: () -> Unit, modifier: Modifier = Modifier
         EmptyState(
             icono = Icons.AutoMirrored.Filled.Login,
             titulo = "Tus trámites, en un solo lugar",
-            mensaje = "Inicia sesión para crear trámites, firmarlos y seguir su estado.",
+            mensaje = "Inicia sesión o crea tu cuenta para crear trámites, firmarlos y seguir su estado.",
             textoAccion = "Iniciar sesión",
             onAccion = onIniciarSesion
         )

@@ -89,7 +89,7 @@ fun appNavigation(
         val contenedor = (context.applicationContext as NotariaXApp).container
         contenedor.sessionManager.sesionExpirada.collect {
             Toast.makeText(context, "Tu sesión expiró, inicia sesión nuevamente", Toast.LENGTH_LONG).show()
-            navController.navigate(Login) { launchSingleTop = true }
+            navController.irAlLogin()
         }
     }
 
@@ -100,6 +100,7 @@ fun appNavigation(
                 navController = navController,
                 startDestination = when (inicio) {
                     DestinoInicial.MOSTRAR_ONBOARDING -> Onboarding
+                    DestinoInicial.IR_AL_LOGIN -> AuthGraph
                     DestinoInicial.IR_AL_MENU -> MainMenu
                 },
                 enterTransition = {
@@ -130,10 +131,8 @@ fun appNavigation(
                 composable<Onboarding> {
                     OnboardingScreen(
                         onTerminar = {
-                            // Se saca el onboarding del historial para no volver a él con "atrás"
-                            navController.navigate(MainMenu) {
-                                popUpTo<Onboarding> { inclusive = true }
-                            }
+                            // La app exige cuenta: tras el onboarding se pide ingresar o registrarse
+                            navController.irAlLogin()
                         }
                     )
                 }
@@ -141,7 +140,7 @@ fun appNavigation(
                 composable<MainMenu> {
                     DestinoAnimado {
                         mainMenuScreen(
-                            onNavigateToLoginScreen = { navController.navigate(AuthGraph) },
+                            onNavigateToLoginScreen = { navController.irAlLogin() },
                             onNuevoTramite = { navController.irAPestana(PestanaCliente.NUEVO) },
                             onMisTramites = { navController.irAPestana(PestanaCliente.MIS_TRAMITES) },
                             onMisTramitesGrupo = { navController.irAMisTramites(it) },
@@ -172,8 +171,8 @@ fun appNavigation(
                 composable<Perfil> {
                     PerfilScreen(
                         onPestana = { navController.irAPestana(it) },
-                        onIniciarSesion = { navController.navigate(Login) },
-                        onSesionCerrada = { navController.volverAlMenu() },
+                        onIniciarSesion = { navController.irAlLogin() },
+                        onSesionCerrada = { navController.irAlLogin() },
                         onNavigateBack = { navController.volverAlMenu() }
                     )
                 }
@@ -191,14 +190,17 @@ fun appNavigation(
                 navigation<AuthGraph>(startDestination = Login) {
                     composable<Login> {
                         LoginScreen(
-                            onBackClick = { navController.popBackStack() },
+                            // El login es la base de la app: "atrás" desde aquí la cierra (sin flecha)
+                            onBackClick = null,
                             onNavigateToRegisterScreen = { navController.navigate(Register) },
                             onNavigateToForgotPassword = { navController.navigate(ForgotPassword) },
                             onVerificarDocumento = { navController.navigate(VerificarPublico) },
                             onLoginSuccess = {
                                 // F6-T2: primera revisión de estados al entrar (base para los avisos)
                                 ProgramadorRevisiones.revisarAhora(context)
-                                navController.volverAlMenu()
+                                navController.navigate(MainMenu) {
+                                    popUpTo(navController.graph.id) { inclusive = true }
+                                }
                             }
                         )
                     }
@@ -375,6 +377,14 @@ private fun NavController.irAPestana(pestana: PestanaCliente) {
 private fun NavController.irAMisTramites(grupo: GrupoTramites) {
     navigate(MisTramites(grupo.name)) {
         popUpTo<MainMenu> { inclusive = false }
+        launchSingleTop = true
+    }
+}
+
+// Lleva al login dejándolo solo en el historial: sin sesión no se puede volver a otra pantalla
+private fun NavController.irAlLogin() {
+    navigate(AuthGraph) {
+        popUpTo(graph.id) { inclusive = true }
         launchSingleTop = true
     }
 }

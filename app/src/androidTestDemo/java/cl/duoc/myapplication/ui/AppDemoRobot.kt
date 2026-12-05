@@ -109,8 +109,8 @@ class AppDemoRobot(private val regla: ComposeTestRule) {
         regla.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText(texto))
     }
 
+    // Sin sesión la app parte directo en el login
     fun iniciarSesion(correo: String) {
-        tocar("Iniciar sesión")
         escribir("Ingrese su correo", correo)
         escribir("Ingrese su contraseña", CLAVE_DEMO)
         tocarBotonIngresar()

@@ -39,7 +39,7 @@ class ProcedureRepositoryImplTest {
         val resultado = repository.getProcedures()
 
         assertTrue(resultado.exceptionOrNull() is SesionExpiradaException)
-        assertEquals("Tu sesión expiró, inicia sesión nuevamente", resultado.exceptionOrNull()?.message)
+        assertEquals("Inicia sesión o crea tu cuenta para continuar", resultado.exceptionOrNull()?.message)
         coVerify(exactly = 0) { api.getProcedures() }
     }
 

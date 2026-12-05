@@ -54,7 +54,7 @@ public fun RegisterScreen(
                 showSuccessDialog = false
             },
             title = { Text(text = "¡Registro Exitoso!") },
-            text = { Text(text = "Tu cuenta ha sido creada correctamente. Ya puedes iniciar sesión") },
+            text = { Text(text = "Tu cuenta ha sido creada correctamente. Ahora inicia sesión con tu correo y contraseña") },
             confirmButton = {
                 CustomButton(
                     text = "Aceptar",

@@ -32,7 +32,7 @@ class AdminRepositoryImpl(
     }
 
     private suspend fun <T> llamar(bloque: suspend () -> T): Result<T> {
-        if (!sessionManager.haySesion()) return Result.failure(SesionExpiradaException())
+        if (!sessionManager.haySesion()) return Result.failure(SinSesionException())
         return try {
             Result.success(bloque())
         } catch (e: HttpException) {

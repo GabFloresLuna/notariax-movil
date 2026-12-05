@@ -58,7 +58,7 @@ class ProcedureRepositoryImpl(
         datosFormato: Map<String, String>,
         firmantes: List<Firmante>
     ): Result<Procedure> {
-        if (!sessionManager.haySesion()) return Result.failure(SesionExpiradaException())
+        if (!sessionManager.haySesion()) return Result.failure(SinSesionException())
         ValidadorArchivos.validarCantidad(
             0,
             ValidadorArchivos.cuentanParaElMaximo(
@@ -115,7 +115,7 @@ class ProcedureRepositoryImpl(
     // --- Borradores (F3-T5) ---
 
     override suspend fun guardarBorrador(id: String?, datos: DatosTramite): Result<Procedure> {
-        if (!sessionManager.haySesion()) return Result.failure(SesionExpiradaException())
+        if (!sessionManager.haySesion()) return Result.failure(SinSesionException())
         return try {
             val respuesta = if (id == null) {
                 api.createProcedure(
@@ -238,7 +238,7 @@ class ProcedureRepositoryImpl(
 
     // Catálogo de formatos: no requiere datos del usuario, pero sí sesión (como el resto del API)
     override suspend fun getFormatos(): Result<List<Formato>> {
-        if (!sessionManager.haySesion()) return Result.failure(SesionExpiradaException())
+        if (!sessionManager.haySesion()) return Result.failure(SinSesionException())
         return try {
             Result.success(api.getFormatos().map { it.toDomain() }.sortedWith(compareBy({ it.categoria }, { it.nombre })))
         } catch (e: HttpException) {
@@ -252,7 +252,7 @@ class ProcedureRepositoryImpl(
 
     // Una sola petición: la lista no pide los documentos de cada trámite (eso era el N+1)
     override suspend fun getProcedures(): Result<List<Procedure>> {
-        if (!sessionManager.haySesion()) return Result.failure(SesionExpiradaException())
+        if (!sessionManager.haySesion()) return Result.failure(SinSesionException())
 
         return try {
             val respuestas = api.getProcedures().sortedByDescending { it.id }
@@ -276,7 +276,7 @@ class ProcedureRepositoryImpl(
 
     // El detalle sí pide los documentos del trámite (2 peticiones, solo de ese trámite)
     override suspend fun getProcedure(id: String): Result<Procedure> {
-        if (!sessionManager.haySesion()) return Result.failure(SesionExpiradaException())
+        if (!sessionManager.haySesion()) return Result.failure(SinSesionException())
         val idNumerico = id.toIntOrNull() ?: return Result.failure(Exception("Id de trámite inválido"))
 
         return try {
@@ -405,7 +405,7 @@ class ProcedureRepositoryImpl(
 
     // Comprueba la sesión y el id, y traduce los errores de red a mensajes para la UI
     private suspend fun <T> conSesion(id: String, bloque: suspend (Int) -> T): Result<T> {
-        if (!sessionManager.haySesion()) return Result.failure(SesionExpiradaException())
+        if (!sessionManager.haySesion()) return Result.failure(SinSesionException())
         val idNumerico = id.toIntOrNull() ?: return Result.failure(Exception("Id de trámite inválido"))
         return try {
             Result.success(bloque(idNumerico))

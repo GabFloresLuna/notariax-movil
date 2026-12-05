@@ -30,7 +30,7 @@ Casos que demuestran las **señales de éxito** del caso DSY1105 (sección 4.1) 
 | CP-09 | Menos omisiones y errores de interacción | Asistente de nuevo trámite | Intentar avanzar con campos vacíos o un RUT mal escrito. | El paso no avanza, marca los campos en rojo y dice qué falta. | Lógica: pasa (`NuevoTramiteAsistenteTest`, `ValidatorsTest`). En la app: pendiente. | Captura pendiente |
 | CP-10 | Experiencia clara y legible | Teléfono con TalkBack y fuente al 200 % | Recorrer el inicio, «Mis trámites» y el detalle. | Los títulos se leen como encabezados, los botones se anuncian como botones y no hay textos cortados. | Pendiente (manual) | Captura pendiente |
 | CP-11 | Simulaciones comprensibles | Sesión de cliente; trámite con firma avanzada | Firmar con el e-token (simulado). | Se ve el aviso «Simulación — MVP académico», se explica que el e-token se confirma en el computador y no se pide ningún certificado real. | Lógica: pasa (`AdvancedSignatureViewModelTest`, `FirmaAvanzadaTest`). En la app: pendiente. | Captura pendiente |
-| CP-12 | Verificación pública del documento | Sin sesión | 1. «Iniciar sesión» → «Verificar un documento». 2. Escribir `NX-4K7Q2M`. 3. «Verificar». | «Documento válido», con el tipo de firma y la fecha de finalización. | Lógica: pasa (`VerificadorViewModelTest`). UI: `FlujosDemoUiTest.c_…`, pasa (tablet, 04-12-2026). | Captura pendiente |
+| CP-12 | Verificación pública del documento | Sin sesión | 1. En el login, «Verificar un documento». 2. Escribir `NX-4K7Q2M`. 3. «Verificar». | «Documento válido», con el tipo de firma y la fecha de finalización. | Lógica: pasa (`VerificadorViewModelTest`). UI: `FlujosDemoUiTest.c_…`, pasa (tablet, 04-12-2026). | Captura pendiente |
 
 ## 2. Casos de error
 

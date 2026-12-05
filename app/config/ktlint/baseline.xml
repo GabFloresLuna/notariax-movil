@@ -3,9 +3,6 @@
     <file name="src/androidTest/java/cl/duoc/myapplication/ExampleInstrumentedTest.kt">
         <error line="5" column="1" source="standard:no-wildcard-imports" />
     </file>
-    <file name="src/demo/java/cl/duoc/myapplication/demo/DemoAuthRepository.kt">
-        <error line="62" column="141" source="standard:max-line-length" />
-    </file>
     <file name="src/demo/java/cl/duoc/myapplication/demo/DemoData.kt">
         <error line="73" column="13" source="standard:property-naming" />
         <error line="74" column="13" source="standard:property-naming" />
@@ -22,10 +19,6 @@
         <error line="96" column="141" source="standard:max-line-length" />
         <error line="97" column="141" source="standard:max-line-length" />
         <error line="98" column="141" source="standard:max-line-length" />
-    </file>
-    <file name="src/demo/java/cl/duoc/myapplication/demo/DemoProcedureRepository.kt">
-        <error line="179" column="141" source="standard:max-line-length" />
-        <error line="198" column="141" source="standard:max-line-length" />
     </file>
     <file name="src/main/java/cl/duoc/myapplication/data/archivos/ArchivosAndroid.kt">
         <error line="89" column="140" source="standard:max-line-length" />
@@ -62,7 +55,7 @@
         <error line="12" column="52" source="standard:value-parameter-comment" />
     </file>
     <file name="src/main/java/cl/duoc/myapplication/model/MainMenuUiState.kt">
-        <error line="18" column="32" source="standard:value-parameter-comment" />
+        <error line="20" column="32" source="standard:value-parameter-comment" />
     </file>
     <file name="src/main/java/cl/duoc/myapplication/model/Seguimiento.kt">
         <error line="15" column="1" source="standard:kdoc" />
@@ -117,28 +110,14 @@
         <error line="383" column="141" source="standard:max-line-length" />
         <error line="426" column="141" source="standard:max-line-length" />
     </file>
-    <file name="src/main/java/cl/duoc/myapplication/ui/screen/ForgotPasswordScreen.kt">
-        <error line="3" column="1" source="standard:no-wildcard-imports" />
-        <error line="4" column="1" source="standard:no-wildcard-imports" />
-        <error line="5" column="1" source="standard:no-wildcard-imports" />
-        <error line="18" column="5" source="compose:modifier-missing-check" />
-    </file>
-    <file name="src/main/java/cl/duoc/myapplication/ui/screen/LoginScreen.kt">
-        <error line="16" column="1" source="standard:no-wildcard-imports" />
-        <error line="34" column="5" source="compose:modifier-missing-check" />
-        <error line="40" column="5" source="compose:lambda-param-in-effect" />
-    </file>
     <file name="src/main/java/cl/duoc/myapplication/ui/screen/MainMenuScreen.kt">
-        <error line="93" column="5" source="compose:naming-check" />
-        <error line="104" column="46" source="standard:value-parameter-comment" />
-        <error line="199" column="141" source="standard:max-line-length" />
+        <error line="94" column="5" source="compose:naming-check" />
+        <error line="105" column="46" source="standard:value-parameter-comment" />
+        <error line="205" column="141" source="standard:max-line-length" />
     </file>
     <file name="src/main/java/cl/duoc/myapplication/ui/screen/NewProcedureScreen.kt">
-        <error line="83" column="5" source="compose:param-order-check" />
-        <error line="86" column="5" source="compose:lambda-param-in-effect" />
-    </file>
-    <file name="src/main/java/cl/duoc/myapplication/ui/screen/OnboardingScreen.kt">
-        <error line="83" column="5" source="compose:lambda-param-in-effect" />
+        <error line="84" column="5" source="compose:param-order-check" />
+        <error line="87" column="5" source="compose:lambda-param-in-effect" />
     </file>
     <file name="src/main/java/cl/duoc/myapplication/ui/screen/PanelAdminScreen.kt">
         <error line="327" column="141" source="standard:max-line-length" />
