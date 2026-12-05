@@ -23,11 +23,14 @@ import androidx.compose.material.icons.filled.UploadFile
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -84,10 +87,11 @@ fun OnboardingScreen(
     modifier: Modifier = Modifier,
     viewModel: OnboardingViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
+    val alTerminar by rememberUpdatedState(onTerminar)
     LaunchedEffect(Unit) {
         viewModel.eventos.collect { evento ->
             when (evento) {
-                OnboardingEvento.Terminado -> onTerminar()
+                OnboardingEvento.Terminado -> alTerminar()
             }
         }
     }
@@ -97,63 +101,66 @@ fun OnboardingScreen(
     val scope = rememberCoroutineScope()
     val esUltima = pager.currentPage == paginas.lastIndex
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .safeDrawingPadding() // F7-T5: también respeta el recorte de cámara en horizontal
-            .padding(horizontal = Dimens.EspacioL, vertical = Dimens.EspacioM)
-    ) {
-        Row(
+    // Surface fija el color del contenido (onBackground): sin él, los textos sin color propio
+    // (como el título de cada página) salían negros sobre el fondo negro del tema oscuro
+    Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .height(Dimens.AreaTactilMinima),
-            horizontalArrangement = Arrangement.End,
-            verticalAlignment = Alignment.CenterVertically
+                .fillMaxSize()
+                .safeDrawingPadding() // F7-T5: también respeta el recorte de cámara en horizontal
+                .padding(horizontal = Dimens.EspacioL, vertical = Dimens.EspacioM)
         ) {
-            if (!esUltima) {
-                NxTextButton(text = "Saltar", onClick = viewModel::onTerminar)
-            }
-        }
-
-        Image(
-            painter = painterResource(id = R.drawable.logo_editado),
-            contentDescription = "NotariaX",
-            modifier = Modifier
-                .width(200.dp)
-                .align(Alignment.CenterHorizontally)
-        )
-
-        HorizontalPager(
-            state = pager,
-            modifier = Modifier.weight(1f)
-        ) { indice ->
-            Pagina(paginas[indice])
-        }
-
-        IndicadorDePaginas(
-            total = paginas.size,
-            actual = pager.currentPage,
-            modifier = Modifier.align(Alignment.CenterHorizontally)
-        )
-
-        Spacer(Modifier.height(Dimens.EspacioL))
-
-        if (esUltima) {
-            SimulationBanner()
-            Spacer(Modifier.height(Dimens.EspacioM))
-        }
-
-        NxPrimaryButton(
-            text = if (esUltima) "Comenzar" else "Siguiente",
-            onClick = {
-                if (esUltima) {
-                    viewModel.onTerminar()
-                } else {
-                    scope.launch { pager.animateScrollToPage(pager.currentPage + 1) }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(Dimens.AreaTactilMinima),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (!esUltima) {
+                    NxTextButton(text = "Saltar", onClick = viewModel::onTerminar)
                 }
             }
-        )
+
+            Image(
+                painter = painterResource(id = R.drawable.logo_editado),
+                contentDescription = "NotariaX",
+                modifier = Modifier
+                    .width(200.dp)
+                    .align(Alignment.CenterHorizontally)
+            )
+
+            HorizontalPager(
+                state = pager,
+                modifier = Modifier.weight(1f)
+            ) { indice ->
+                Pagina(paginas[indice])
+            }
+
+            IndicadorDePaginas(
+                total = paginas.size,
+                actual = pager.currentPage,
+                modifier = Modifier.align(Alignment.CenterHorizontally)
+            )
+
+            Spacer(Modifier.height(Dimens.EspacioL))
+
+            if (esUltima) {
+                SimulationBanner()
+                Spacer(Modifier.height(Dimens.EspacioM))
+            }
+
+            NxPrimaryButton(
+                text = if (esUltima) "Comenzar" else "Siguiente",
+                onClick = {
+                    if (esUltima) {
+                        viewModel.onTerminar()
+                    } else {
+                        scope.launch { pager.animateScrollToPage(pager.currentPage + 1) }
+                    }
+                }
+            )
+        }
     }
 }
 
