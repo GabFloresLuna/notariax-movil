@@ -199,6 +199,7 @@ class ArchivosAndroid(
         val imagenFirma = contenido.firmaImagen?.takeIf { contenido.firma == null }?.let { uri ->
             runCatching {
                 BitmapFactory.decodeFile(abrirLocal(Documento(uri = uri, nombre = FirmaManuscrita.NOMBRE_ARCHIVO)).path)
+                    ?.let(::sinFondo)
             }.getOrNull()
         }
         try {
@@ -243,6 +244,15 @@ class ArchivosAndroid(
         listOf("visor", CARPETA_DESCARGAS, "vista_previa", "vista_previa_pagina")
             .forEach { File(appContext.cacheDir, it).deleteRecursively() }
         Unit
+    }
+
+    // Copia de la firma con el fondo claro transparente (ver FondoFirma); libera la original
+    private fun sinFondo(original: Bitmap): Bitmap {
+        val ancho = original.width
+        val alto = original.height
+        val pixeles = IntArray(ancho * alto).also { original.getPixels(it, 0, ancho, 0, 0, ancho, alto) }
+        original.recycle()
+        return Bitmap.createBitmap(FondoFirma.transparentarClaros(pixeles), ancho, alto, Bitmap.Config.ARGB_8888)
     }
 
     private fun descargar(url: String, destino: File) {

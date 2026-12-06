@@ -9,7 +9,7 @@ Este guion es distinto al de la presentación en vivo ([`guion-presentacion.md`]
 
 - **Se graba por escenas** (un clip por escena) y después se edita: los inicios de sesión, los tiempos de espera y los errores de tipeo **se cortan**.
 - **Hablan tres personas, con cámara:** Daniel, Gabo y Javier. Cada uno graba su cara y su voz leyendo sus escenas (ver «Reparto» y la sección 3). Unas 140 palabras por minuto.
-- **Lo edita un agente:** las escenas del teléfono se graban con un registro de cada toque (segundo exacto), y todo se describe en `proyecto-video.json` (formato en [`video/edicion-para-agente.md`](video/edicion-para-agente.md)).
+- **Lo edita un agente:** las escenas del teléfono se graban con un registro de cada toque (segundo exacto), y todo se describe en `proyecto-video.json` (instrucciones en [`edicion-para-agente.md`](edicion-para-agente.md)). Las escenas del teléfono ya están grabadas (06-12-2026) en `C:\Users\danie\Videos\NotariaX-video\`, fuera del repositorio por su peso.
 - **Los rótulos** (textos sobre la imagen) reemplazan a lo que en vivo explicaría el presentador.
 - Se le habla a NotariaX: «sus clientes», «su notario», «su notaría».
 
@@ -40,8 +40,8 @@ En la portada y el cierre aparecen los tres juntos o uno tras otro (cada uno dic
 | Campo | Valor |
 |---|---|
 | Usuarios (clave `demo1234`) | `cliente.demo@notariax.test`, `notario.demo@notariax.test` |
-| Nombre / Apellido | Sofía / Ficticia |
-| Nombre del declarante | Sofía Ficticia |
+| Nombre / Apellido | Valentina / Ficticia |
+| Nombre del declarante | Valentina Ficticia |
 | RUT (primero el malo, después el bueno) | `12345678-0` → `12345678-5` |
 | Hecho que declara | Vivo en Calle Inventada 123, Ciudad Demo |
 | Fecha | 01-12-2026 |
@@ -97,7 +97,7 @@ Los tiempos son del video ya editado. Lo que está entre comillas en «Voz» se 
 ### Escena 4 — El notario revisa y observa (2:15 – 3:00) · `escena-04.mp4`
 
 - **Antes de grabar (sin grabar):** cerrar sesión y entrar como notario.
-- **Se graba:** **Bandeja de revisión** (contadores, filtros y avisos «prioritario») → abrir el trámite de Sofía Ficticia → «Comenzar revisión» → mostrar antecedentes, el PDF y el checklist → «Devolver con observaciones» → escribir la observación → «Enviar observaciones al cliente» → estado **Observado**.
+- **Se graba:** **Bandeja de revisión** (contadores, filtros y avisos «prioritario») → abrir el trámite de Valentina Ficticia → «Comenzar revisión» → mostrar antecedentes, el PDF y el checklist → «Devolver con observaciones» → escribir la observación → «Enviar observaciones al cliente» → estado **Observado**.
 - **Rótulo de transición (1 s):** «Del otro lado: el notario».
 - **Rótulos:** «Ordenado por antigüedad» · «Checklist obligatorio».
 - **Voz (Javier):**
@@ -152,7 +152,7 @@ Los tiempos son del video ya editado. Lo que está entre comillas en «Voz» se 
 - **Sonido:** pieza silenciosa, micrófono del celular a 30–40 cm o audífonos con micrófono. Grabar 3 segundos de silencio antes de hablar (sirve para limpiar ruido).
 - **Lectura:** se puede leer el texto en el computador detrás de la cámara. Mirar a la cámara al empezar y al terminar cada escena. Si alguien se equivoca, hacer una pausa y repetir la frase completa: el agente corta la parte mala.
 - **Los tres usan el mismo dispositivo y el mismo lugar** si es posible, para que se vea parejo.
-- Dejar los archivos en la carpeta `voces/` del proyecto de video (sección 4).
+- Dejar los archivos en la carpeta `voces/` del proyecto de video (`C:\Users\danie\Videos\NotariaX-video\voces\`).
 
 ## 4. Edición
 
