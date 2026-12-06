@@ -166,4 +166,57 @@ class CorreccionTramiteViewModelTest {
 
         assertEquals("Este trámite ya no tiene observaciones por corregir", vm.uiState.value.errorCarga)
     }
+
+    // El documento que NotariaX armó desde el formato y la firma que el cliente dibujó al firmar
+    private val documentoFormato = Documento("file://docs/poder.pdf", "Poder simple.pdf", "application/pdf", 2_000)
+    private val firmaPng = Documento("file://docs/firma.png", "Firma manuscrita.png", "image/png", 500)
+
+    @Test
+    fun datoDelFormatoEditado_rearmaElDocumentoConLosDatosNuevosYLaMismaFirma() = runTest {
+        val archivos = FakeArchivos()
+        repositorio.detalle = Result.success(observado.copy(documentos = listOf(documentoFormato, firmaPng, anexo)))
+        val viewModel = CorreccionTramiteViewModel(repositorio, archivos).apply { cargar("9") }
+        viewModel.uiState.value.observaciones.forEach { viewModel.onAtendida(it, true) }
+        viewModel.onCampoFormatoChange("mandatario", "Mandatario Corregido")
+
+        viewModel.onReenviar()
+
+        val contenido = archivos.generados.single()
+        assertEquals(listOf("Nombre del mandatario" to "Mandatario Corregido"), contenido.campos)
+        assertEquals("file://docs/firma.png", contenido.firmaImagen)
+        val correccion = repositorio.correcciones.single()
+        val rearmado = correccion.reemplazos.single()
+        assertEquals(documentoFormato, rearmado.anterior)
+        assertEquals("file://generados/Poder simple.pdf", rearmado.nuevo.uri)
+        assertEquals(2, rearmado.version)
+        assertTrue(correccion.resumen.contains("«Poder simple.pdf» se actualizó con los datos corregidos (versión 2)."))
+    }
+
+    @Test
+    fun sinEditarDatos_noSeRearmaElDocumento() {
+        val archivos = FakeArchivos()
+        repositorio.detalle = Result.success(observado.copy(documentos = listOf(documentoFormato, firmaPng)))
+        val viewModel = CorreccionTramiteViewModel(repositorio, archivos).apply { cargar("9") }
+        viewModel.uiState.value.observaciones.forEach { viewModel.onAtendida(it, true) }
+
+        viewModel.onReenviar()
+
+        assertTrue(archivos.generados.isEmpty())
+        assertTrue(repositorio.correcciones.single().reemplazos.isEmpty())
+    }
+
+    @Test
+    fun siNoSePuedeRearmarElDocumento_noSeReenvia() {
+        val archivos = FakeArchivos().apply { falloAlGenerar = true }
+        repositorio.detalle = Result.success(observado.copy(documentos = listOf(documentoFormato, firmaPng)))
+        val viewModel = CorreccionTramiteViewModel(repositorio, archivos).apply { cargar("9") }
+        viewModel.uiState.value.observaciones.forEach { viewModel.onAtendida(it, true) }
+        viewModel.onCampoFormatoChange("mandatario", "Mandatario Corregido")
+
+        viewModel.onReenviar()
+
+        assertTrue(repositorio.correcciones.isEmpty())
+        assertEquals("No se pudo actualizar el documento con los datos corregidos. Intenta de nuevo.", viewModel.uiState.value.errorEnvio)
+        assertFalse(viewModel.uiState.value.enviando)
+    }
 }

@@ -6,6 +6,7 @@ import cl.duoc.myapplication.data.archivos.ArchivosRepository
 import cl.duoc.myapplication.data.repository.ProcedureRepository
 import cl.duoc.myapplication.data.repository.mensajeParaUsuario
 import cl.duoc.myapplication.domain.CorreccionTramite
+import cl.duoc.myapplication.domain.DocumentoFormato
 import cl.duoc.myapplication.domain.Formato
 import cl.duoc.myapplication.domain.ValidadorArchivos
 import cl.duoc.myapplication.domain.ValidadorCampo
@@ -102,7 +103,8 @@ class CorreccionTramiteViewModel(
             val error = when {
                 tramiteCargado == null -> mensajeParaUsuario(tramite.exceptionOrNull(), "No se pudo cargar el trámite")
                 tramiteCargado.estado != ProcedureStatus.OBSERVADO -> "Este trámite ya no tiene observaciones por corregir"
-                observacionesCargadas.isFailure -> mensajeParaUsuario(observacionesCargadas.exceptionOrNull(), "No se pudieron cargar las observaciones")
+                observacionesCargadas.isFailure ->
+                    mensajeParaUsuario(observacionesCargadas.exceptionOrNull(), "No se pudieron cargar las observaciones")
                 else -> null
             }
             if (error != null || tramiteCargado == null) {
@@ -190,17 +192,36 @@ class CorreccionTramiteViewModel(
             return
         }
 
-        val resumen = CorreccionTramite.resumen(cambios, estado.reemplazos, estado.observaciones.size)
         _uiState.update { it.copy(enviando = true, errorEnvio = null) }
         viewModelScope.launch {
+            val intento = if (cambios.isEmpty()) null else documentoRearmado(estado, tramite, datos)
+            val rearmado = intento?.getOrElse {
+                _uiState.update { it.copy(enviando = false, errorEnvio = ERROR_REARMAR) }
+                return@launch
+            }
+            val resumen = CorreccionTramite.resumen(cambios, estado.reemplazos, estado.observaciones.size, rearmado)
             val resultado = repository.reenviarCorregido(
-                tramite.id, datos.takeIf { cambios.isNotEmpty() }, estado.reemplazos, resumen
+                tramite.id, datos.takeIf { cambios.isNotEmpty() }, estado.reemplazos + listOfNotNull(rearmado), resumen
             )
             _uiState.update {
-                it.copy(enviando = false, errorEnvio = resultado.exceptionOrNull()?.let { e -> mensajeParaUsuario(e, "No se pudo reenviar") })
+                val error = resultado.exceptionOrNull()?.let { e -> mensajeParaUsuario(e, "No se pudo reenviar") }
+                it.copy(enviando = false, errorEnvio = error)
             }
             if (resultado.isSuccess) _eventos.send(CorreccionEvento.Reenviado)
         }
+    }
+
+    /**
+     * Si el trámite se armó desde un formato y el cliente editó datos, NotariaX vuelve a armar ese
+     * documento con los datos nuevos (versión siguiente). null si no corresponde: sin formato, o el
+     * cliente ya reemplazó ese documento a mano.
+     */
+    private suspend fun documentoRearmado(estado: CorreccionUiState, tramite: Procedure, datos: DatosTramite): Result<ReemplazoDocumento>? {
+        val formato = estado.formato ?: return null
+        val anterior = DocumentoFormato.documentoDelFormato(tramite.documentos, formato) ?: return null
+        if (estado.reemplazoDe(anterior) != null) return null
+        val contenido = DocumentoFormato.armarCorregido(tramite, datos, formato) ?: return null
+        return runCatching { ReemplazoDocumento(anterior, archivos.generarDocumentoFormato(contenido)) }
     }
 
     private fun datosDe(estado: CorreccionUiState, tramite: Procedure) = DatosTramite(
@@ -233,5 +254,9 @@ class CorreccionTramiteViewModel(
             revisar(campo.clave, campo.etiqueta, ValidadorCampo.validar(campo, estado.datosFormato[campo.clave]))
         }
         return errores
+    }
+
+    private companion object {
+        const val ERROR_REARMAR = "No se pudo actualizar el documento con los datos corregidos. Intenta de nuevo."
     }
 }

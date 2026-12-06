@@ -1,7 +1,9 @@
 package cl.duoc.myapplication.data.archivos
 
+import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import cl.duoc.myapplication.domain.ContenidoDocumento
@@ -19,10 +21,11 @@ internal object GeneradorDocumentoFormato {
     private const val MARGEN = 56f
     private const val ALTO_FIRMA = 130f // espacio que necesita el bloque de firma al final
 
-    fun generar(contenido: ContenidoDocumento, destino: File): File {
+    /** @param imagenFirma firma ya guardada como imagen; se usa solo si [ContenidoDocumento.firma] es null. */
+    fun generar(contenido: ContenidoDocumento, destino: File, imagenFirma: Bitmap? = null): File {
         val pdf = PdfDocument()
         try {
-            Dibujante(pdf, contenido).dibujar()
+            Dibujante(pdf, contenido, imagenFirma).dibujar()
             destino.parentFile?.mkdirs()
             destino.outputStream().use { pdf.writeTo(it) }
         } finally {
@@ -31,9 +34,15 @@ internal object GeneradorDocumentoFormato {
         return destino
     }
 
-    private class Dibujante(private val pdf: PdfDocument, private val contenido: ContenidoDocumento) {
+    private class Dibujante(
+        private val pdf: PdfDocument,
+        private val contenido: ContenidoDocumento,
+        private val imagenFirma: Bitmap?
+    ) {
 
-        private val marca = Paint().apply { color = ColoresDocumento.DORADO; textSize = 14f; typeface = Typeface.DEFAULT_BOLD; isAntiAlias = true }
+        private val marca = Paint().apply {
+            color = ColoresDocumento.DORADO; textSize = 14f; typeface = Typeface.DEFAULT_BOLD; isAntiAlias = true
+        }
         private val titulo = Paint().apply {
             color = ColoresDocumento.NEGRO; textSize = 20f; typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD); isAntiAlias = true
         }
@@ -97,7 +106,12 @@ internal object GeneradorDocumentoFormato {
             val ancho = 220f
             val inicio = (ANCHO - ancho) / 2
             // F4-T1: la firma manuscrita queda estampada justo sobre la línea
-            contenido.firma?.let { DibujoFirma.dibujar(lienzo, it, inicio, y - 46f, ancho, 44f) }
+            val firma = contenido.firma
+            if (firma != null) {
+                DibujoFirma.dibujar(lienzo, firma, inicio, y - 46f, ancho, 44f)
+            } else if (imagenFirma != null) {
+                estamparImagen(imagenFirma, RectF(inicio, y - 46f, inicio + ancho, y - 2f))
+            }
             lienzo.drawLine(inicio, y, inicio + ancho, y, lineaFirma)
             y += 16
             centrar(contenido.firmante.ifBlank { "Firma del solicitante" }, texto)
@@ -105,6 +119,16 @@ internal object GeneradorDocumentoFormato {
             centrar("Firma del solicitante", etiqueta)
             y += 22
             centrar("Generado el ${contenido.fechaGeneracion} (hora de Chile)", pie)
+        }
+
+        // La imagen se ajusta al recuadro sin deformarse, centrada
+        private fun estamparImagen(imagen: Bitmap, recuadro: RectF) {
+            val escala = minOf(recuadro.width() / imagen.width, recuadro.height() / imagen.height)
+            val ancho = imagen.width * escala
+            val alto = imagen.height * escala
+            val izquierda = recuadro.centerX() - ancho / 2
+            val arriba = recuadro.bottom - alto
+            lienzo.drawBitmap(imagen, null, RectF(izquierda, arriba, izquierda + ancho, arriba + alto), Paint(Paint.FILTER_BITMAP_FLAG))
         }
 
         private fun centrar(valor: String, pintura: Paint) {

@@ -27,12 +27,21 @@ object CorreccionTramite {
         return cambios
     }
 
-    /** Comentario del evento OBSERVADO → ENVIADO: documentos reemplazados y campos editados. */
-    fun resumen(camposCambiados: List<String>, reemplazos: List<ReemplazoDocumento>, observacionesAtendidas: Int): String =
+    /**
+     * Comentario del evento OBSERVADO → ENVIADO: documentos reemplazados y campos editados.
+     * @param rearmado documento del formato que NotariaX volvió a armar con los datos corregidos.
+     */
+    fun resumen(
+        camposCambiados: List<String>,
+        reemplazos: List<ReemplazoDocumento>,
+        observacionesAtendidas: Int,
+        rearmado: ReemplazoDocumento? = null
+    ): String =
         buildString {
             append("Corregido por el cliente.")
             reemplazos.forEach { append(" Reemplazó «${it.anterior.nombre}» por «${it.nuevo.nombre}» (versión ${it.version}).") }
             if (camposCambiados.isNotEmpty()) append(" Editó: ${camposCambiados.joinToString(", ")}.")
+            rearmado?.let { append(" «${it.anterior.nombre}» se actualizó con los datos corregidos (versión ${it.version}).") }
             if (reemplazos.isEmpty() && camposCambiados.isEmpty()) append(" Sin cambios en datos ni documentos.")
             append(" Observaciones atendidas: $observacionesAtendidas.")
         }

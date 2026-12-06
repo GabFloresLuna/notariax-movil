@@ -1,5 +1,9 @@
 package cl.duoc.myapplication.domain
 
+import cl.duoc.myapplication.model.DatosTramite
+import cl.duoc.myapplication.model.Documento
+import cl.duoc.myapplication.model.Procedure
+import cl.duoc.myapplication.model.ProcedureStatus
 import cl.duoc.myapplication.model.ProcedureUiState
 import cl.duoc.myapplication.model.TipoFirma
 import cl.duoc.myapplication.model.TipoPersona
@@ -61,7 +65,10 @@ class DocumentoFormatoTest {
 
         val contenido = DocumentoFormato.armar(empresa, ahora)!!
 
-        assertEquals(listOf("Razón social", "RUT de la empresa", "Dirección", "Representante legal"), contenido.solicitante.map { it.first })
+        assertEquals(
+            listOf("Razón social", "RUT de la empresa", "Dirección", "Representante legal"),
+            contenido.solicitante.map { it.first }
+        )
         assertEquals("Representante Demo", contenido.firmante)
     }
 
@@ -75,5 +82,41 @@ class DocumentoFormatoTest {
     fun nombreArchivo_quitaCaracteresQueRompenUnaRuta() {
         assertEquals("Contrato compraventa.pdf", DocumentoFormato.nombreArchivo("Contrato / compraventa"))
         assertEquals("Documento.pdf", DocumentoFormato.nombreArchivo("  "))
+    }
+
+    private val tramite = Procedure(
+        id = "9", rut = "11.111.111-1", nombreCompleto = "Cliente Demo", tipoPersona = TipoPersona.NATURAL,
+        tipoFirma = TipoFirma.NOTARIADA, estado = ProcedureStatus.OBSERVADO, creadoEn = 0L,
+        documentos = listOf(
+            Documento("file://docs/poder.pdf", "Poder simple.pdf"),
+            Documento("file://docs/firma.png", "Firma manuscrita.png")
+        ),
+        formatoId = "2"
+    )
+    private val corregidos = DatosTramite(
+        rut = "11.111.111-1", nombreCompleto = "Cliente Demo", tipoPersona = TipoPersona.NATURAL,
+        tipoFirma = TipoFirma.NOTARIADA,
+        formatoId = "2", datosFormato = mapOf("mandatario" to "Mandatario Corregido", "rut_mandatario" to "12.345.678-5")
+    )
+
+    @Test
+    fun armarCorregido_usaLosDatosNuevosYLaFirmaQueYaTeniaElTramite() {
+        val contenido = DocumentoFormato.armarCorregido(tramite, corregidos, poder, ahora)!!
+
+        assertEquals("Poder simple.pdf", contenido.nombreArchivo)
+        assertEquals(listOf("Nombre" to "Cliente Demo", "RUT" to "11.111.111-1"), contenido.solicitante)
+        assertEquals(
+            listOf("Nombre del mandatario" to "Mandatario Corregido", "RUT del mandatario" to "12.345.678-5"),
+            contenido.campos
+        )
+        assertEquals("Notariada", contenido.tipoFirma)
+        assertEquals("Cliente Demo", contenido.firmante)
+        assertEquals("file://docs/firma.png", contenido.firmaImagen)
+        assertNull(contenido.firma)
+    }
+
+    @Test
+    fun armarCorregido_sinElDocumentoDelFormato_noArmaNada() {
+        assertNull(DocumentoFormato.armarCorregido(tramite.copy(documentos = emptyList()), corregidos, poder, ahora))
     }
 }

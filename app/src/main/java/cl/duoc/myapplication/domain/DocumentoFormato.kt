@@ -1,5 +1,8 @@
 package cl.duoc.myapplication.domain
 
+import cl.duoc.myapplication.model.DatosTramite
+import cl.duoc.myapplication.model.Documento
+import cl.duoc.myapplication.model.Procedure
 import cl.duoc.myapplication.model.ProcedureUiState
 import cl.duoc.myapplication.model.TipoPersona
 import java.time.Instant
@@ -24,7 +27,12 @@ data class ContenidoDocumento(
     /** Nombre con que queda el documento en el trámite (ej. "Poder simple.pdf"). */
     val nombreArchivo: String,
     /** F4-T1: firma manuscrita que se estampa sobre la línea de firma (null = línea en blanco). */
-    val firma: FirmaDibujada? = null
+    val firma: FirmaDibujada? = null,
+    /**
+     * Firma ya guardada como imagen (uri del PNG del trámite). Se usa al rearmar el documento tras
+     * una corrección, cuando ya no están los trazos; [firma] tiene prioridad.
+     */
+    val firmaImagen: String? = null
 ) {
     val aviso: String get() = AVISO
 
@@ -74,6 +82,47 @@ object DocumentoFormato {
             nombreArchivo = nombreArchivo(formato.nombre)
         )
     }
+
+    /**
+     * Contenido del documento de un trámite corregido: los [datos] nuevos sobre el mismo [formato],
+     * con la firma que ya tenía el trámite. null si el trámite no tiene el documento del formato.
+     */
+    fun armarCorregido(tramite: Procedure, datos: DatosTramite, formato: Formato, ahora: Instant = Instant.now()): ContenidoDocumento? {
+        val nombre = documentoDelFormato(tramite.documentos, formato)?.nombre ?: return null
+        val esEmpresa = datos.tipoPersona == TipoPersona.EMPRESA
+
+        val solicitante = if (esEmpresa) {
+            listOf(
+                "Razón social" to datos.nombreCompleto,
+                "RUT de la empresa" to datos.rut,
+                "Dirección" to datos.direccion,
+                "Representante legal" to datos.representante
+            )
+        } else {
+            listOf("Nombre" to datos.nombreCompleto, "RUT" to datos.rut)
+        }.map { (etiqueta, valor) -> etiqueta to valor.trim() }.filter { it.second.isNotEmpty() }
+
+        val campos = formato.campos.mapNotNull { campo ->
+            datos.datosFormato[campo.clave]?.trim()?.takeIf { it.isNotEmpty() }?.let { campo.etiqueta to it }
+        }
+
+        return ContenidoDocumento(
+            titulo = formato.nombre,
+            codigoFormato = formato.codigo,
+            categoria = formato.categoria,
+            solicitante = solicitante,
+            campos = campos,
+            tipoFirma = datos.tipoFirma.etiqueta,
+            firmante = (if (esEmpresa) datos.representante else datos.nombreCompleto).trim(),
+            fechaGeneracion = FORMATO_FECHA.format(ahora.atZone(ZONA_CHILE)),
+            nombreArchivo = nombre,
+            firmaImagen = tramite.documentos.firstOrNull { it.nombre == FirmaManuscrita.NOMBRE_ARCHIVO }?.uri
+        )
+    }
+
+    /** El documento que NotariaX armó desde [formato] dentro de [documentos], si está. */
+    fun documentoDelFormato(documentos: List<Documento>, formato: Formato): Documento? =
+        documentos.firstOrNull { it.nombre == nombreArchivo(formato.nombre) }
 
     /** "Poder simple" → "Poder simple.pdf", sin caracteres que rompan una ruta. */
     fun nombreArchivo(nombreFormato: String): String {

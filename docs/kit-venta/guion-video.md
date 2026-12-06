@@ -8,9 +8,20 @@
 Este guion es distinto al de la presentación en vivo ([`guion-presentacion.md`](guion-presentacion.md)):
 
 - **Se graba por escenas** (un clip por escena) y después se edita: los inicios de sesión, los tiempos de espera y los errores de tipeo **se cortan**.
-- **La voz se graba aparte** (voz en off), leyendo el texto de cada escena con calma. Unas 140 palabras por minuto.
+- **Hablan tres personas, con cámara:** Daniel, Gabo y Javier. Cada uno graba su cara y su voz leyendo sus escenas (ver «Reparto» y la sección 3). Unas 140 palabras por minuto.
+- **Lo edita un agente:** las escenas del teléfono se graban con un registro de cada toque (segundo exacto), y todo se describe en `proyecto-video.json` (formato en [`video/edicion-para-agente.md`](video/edicion-para-agente.md)).
 - **Los rótulos** (textos sobre la imagen) reemplazan a lo que en vivo explicaría el presentador.
 - Se le habla a NotariaX: «sus clientes», «su notario», «su notaría».
+
+## Reparto
+
+| Persona | Papel en el video | Escenas |
+|---|---|---|
+| Daniel | Presenta: abre con el problema, muestra la verificación y cierra | 1, 7 y 8 |
+| Gabo | Cuenta el lado del cliente | 2, 3 y 5 |
+| Javier | Cuenta el lado del notario | 4 y 6 |
+
+En la portada y el cierre aparecen los tres juntos o uno tras otro (cada uno dice su nombre y «del equipo NotariaX Móvil»). En el resto, la cara de quien habla va en un recuadro pequeño junto a la pantalla del teléfono.
 
 ---
 
@@ -58,7 +69,7 @@ Los tiempos son del video ya editado. Lo que está entre comillas en «Voz» se 
 
 - **Se graba:** abrir la app → splash → las 3 páginas de bienvenida con «Siguiente» → pantalla de inicio de sesión.
 - **Rótulo:** «Todos los datos de este video son ficticios. Firmas, validación de identidad y pagos están simulados.»
-- **Voz:**
+- **Voz (Daniel):**
   > «Hoy, un trámite notarial obliga a ir y volver entre el computador, el correo y la notaría. El cliente no sabe en qué va su trámite ni qué tiene que corregir, y el notario recibe solicitudes incompletas.
   > NotariaX Móvil lleva todo el trámite al teléfono: crearlo, firmarlo, revisarlo, corregirlo y verificarlo.»
 
@@ -67,7 +78,7 @@ Los tiempos son del video ya editado. Lo que está entre comillas en «Voz» se 
 - **Se graba:** iniciar sesión como cliente → **Inicio** (recuadro «Requiere tu atención» y contadores) → botón central **+** → «Usar un formato» → mostrar el buscador → «Declaración jurada simple» → «Continuar» → en **Datos**, escribir el RUT malo y tocar «Continuar» (aparece «El dígito verificador no corresponde») → corregirlo → completar el resto → «Continuar» → **Docs** → «Continuar» → **Firma**: «Firma notariada» → «Continuar» → **Resumen**: marcar la declaración → «Ir a firmar».
 - **En edición:** cortar el inicio de sesión (que el clip parta en el Inicio) y acelerar al doble la escritura de los campos largos.
 - **Rótulos:** «Asistente de 5 pasos» (al entrar al asistente) · «El RUT se valida al escribirlo» (al aparecer el error) · «Tres niveles de firma» (en el paso Firma).
-- **Voz:**
+- **Voz (Gabo):**
   > «Al entrar, su cliente ve primero lo que necesita de él.
   > Para un trámite nuevo, puede subir su documento o partir de un formato. Un asistente lo guía en cinco pasos y siempre muestra en cuál va.
   > Si escribe mal un RUT, la app lo detecta al instante. Un dato mal escrito ya no llega al notario: menos trámites devueltos.
@@ -79,7 +90,7 @@ Los tiempos son del video ya editado. Lo que está entre comillas en «Voz» se 
 - **Se graba:** «Comenzar validación» → la guía → «Simular verificación exitosa» → «Continuar a la firma» → firmar con el dedo → «Firmar y enviar» → comprobante «¡Trámite firmado y enviado!» con el código NX → bajar → «Activar avisos».
 - **En edición:** cortar la espera de la guía de validación (dejar 1–2 segundos). Hacer zoom al código NX del comprobante.
 - **Rótulos:** «Validación simulada: la app no captura ni guarda rostro ni huella» · «Código de verificación único» (sobre el código NX).
-- **Voz:**
+- **Voz (Gabo):**
   > «La firma notariada exige validar la identidad. En esta demo está simulada, con un aviso visible; la app está preparada para conectarse a un proveedor acreditado.
   > Su cliente firma con el dedo y recibe al momento un comprobante con un código único. Y la app le avisará cuando el notario revise su trámite.»
 
@@ -89,7 +100,7 @@ Los tiempos son del video ya editado. Lo que está entre comillas en «Voz» se 
 - **Se graba:** **Bandeja de revisión** (contadores, filtros y avisos «prioritario») → abrir el trámite de Sofía Ficticia → «Comenzar revisión» → mostrar antecedentes, el PDF y el checklist → «Devolver con observaciones» → escribir la observación → «Enviar observaciones al cliente» → estado **Observado**.
 - **Rótulo de transición (1 s):** «Del otro lado: el notario».
 - **Rótulos:** «Ordenado por antigüedad» · «Checklist obligatorio».
-- **Voz:**
+- **Voz (Javier):**
   > «Del otro lado, el notario trabaja con una bandeja ordenada por antigüedad: lo que lleva más días esperando aparece marcado.
   > Revisa los antecedentes y el documento con un checklist. Si falta algo, devuelve el trámite con una observación concreta, y el cliente sabe exactamente qué corregir.»
 
@@ -98,7 +109,7 @@ Los tiempos son del video ya editado. Lo que está entre comillas en «Voz» se 
 - **Antes de grabar:** cerrar sesión y entrar como cliente.
 - **Se graba:** **Inicio** con el trámite en «Requiere tu atención» → abrirlo → «Corregir y reenviar» → leer la observación → «Marcar como atendida» → «Reenviar al notario» → estado **Enviado** → abrir **Historial**.
 - **Rótulos:** «Aviso inmediato al cliente» · «Historial con fecha, hora y responsable».
-- **Voz:**
+- **Voz (Gabo):**
   > «Su cliente no tiene que adivinar: la app le muestra que hay algo pendiente. Atiende cada observación y reenvía; no puede reenviar si deja alguna sin atender.
   > Cada paso queda en el historial, con fecha, hora y quién lo hizo. Trazabilidad completa, algo que hoy se pierde entre correos.»
 
@@ -107,7 +118,7 @@ Los tiempos son del video ya editado. Lo que está entre comillas en «Voz» se 
 - **Antes de grabar:** cerrar sesión y entrar como notario.
 - **Se graba:** abrir el trámite → «Comenzar revisión» → marcar los 5 puntos del checklist (el botón pasa de «Aprobar (faltan 5 puntos)» a «Aprobar») → «Aprobar» → confirmar → **Finalizado**.
 - **En edición:** acelerar el marcado del checklist.
-- **Voz:**
+- **Voz (Javier):**
   > «Con todo en orden, el notario completa el checklist y aprueba. El trámite queda finalizado y su código pasa a validar el documento.»
 
 ### Escena 7 — Cualquiera verifica el documento (3:55 – 4:35) · `escena-07.mp4`
@@ -116,7 +127,7 @@ Los tiempos son del video ya editado. Lo que está entre comillas en «Voz» se 
 - **Se graba:** «Mis trámites» → «Finalizados» → abrir el trámite → «Descargar documento» → «Descargas» → «Guardar» → abrir el PDF (datos, firma dibujada y, al pie, sello con código NX y QR) → volver a la app → cerrar sesión → «Verificar un documento» → escribir el código → «Verificar» → **Documento válido** → probar `NX-ZZZZZZ` → «Código no encontrado».
 - **En edición:** cortar el cierre de sesión. Zoom al QR del PDF.
 - **Rótulos:** «Sello, código y QR en el documento» · «Verificación sin cuenta» · «Un código falso no pasa».
-- **Voz:**
+- **Voz (Daniel):**
   > «El documento final lleva el sello de NotariaX, el código y un QR.
   > Cualquier persona, sin tener cuenta, puede comprobar que es auténtico. Por privacidad solo se muestra el estado, el tipo de firma y la fecha; nunca nombres ni RUT. Y un código falso, simplemente, no pasa.»
 
@@ -128,13 +139,22 @@ Los tiempos son del video ya editado. Lo que está entre comillas en «Voz» se 
   2. «Menos errores»
   3. «Todo trazable»
   4. «Próximos pasos: firma electrónica avanzada real, notificaciones push y publicación en Google Play».
-- **Voz:**
+- **Voz (Daniel):**
   > «NotariaX Móvil funciona en teléfonos y tablets, y está lista para conectarse a sus sistemas y a un proveedor de firma acreditado.
   > Menos idas y vueltas, menos errores y todo trazable. NotariaX Móvil.»
 
 ---
 
-## 3. Edición
+## 3. Grabar las caras y las voces
+
+- **Un archivo por persona y escena:** `voz-<persona>-escena-NN.mp4` (por ejemplo `voz-gabo-escena-02.mp4`). Si una toma sale mal, grabar otra y llamarla `...-toma2.mp4`; el agente usa la última.
+- **Cámara:** horizontal, a la altura de los ojos, cara centrada con espacio sobre la cabeza, luz de frente (una ventana delante, nunca detrás). Fondo liso y ordenado.
+- **Sonido:** pieza silenciosa, micrófono del celular a 30–40 cm o audífonos con micrófono. Grabar 3 segundos de silencio antes de hablar (sirve para limpiar ruido).
+- **Lectura:** se puede leer el texto en el computador detrás de la cámara. Mirar a la cámara al empezar y al terminar cada escena. Si alguien se equivoca, hacer una pausa y repetir la frase completa: el agente corta la parte mala.
+- **Los tres usan el mismo dispositivo y el mismo lugar** si es posible, para que se vea parejo.
+- Dejar los archivos en la carpeta `voces/` del proyecto de video (sección 4).
+
+## 4. Edición
 
 - **Programa:** cualquiera sirve (Clipchamp viene con Windows; también CapCut o DaVinci Resolve).
 - **Orden:** poner los clips en orden, cortar esperas e inicios de sesión, agregar la voz escena por escena y ajustar cada clip al largo de su voz (acelerar o congelar el último cuadro, no al revés).
@@ -143,7 +163,7 @@ Los tiempos son del video ya editado. Lo que está entre comillas en «Voz» se 
 - **Música:** sin derechos de autor (biblioteca de YouTube o la del editor), al 10–15 % bajo la voz.
 - **Exportar:** 1080p, 30 fps, MP4. Revisar antes de enviar que no aparezca ningún dato real (correos, notificaciones, nombre del teléfono).
 
-## 4. Revisión final (antes de enviarlo a NotariaX)
+## 5. Revisión final (antes de enviarlo a NotariaX)
 
 - [ ] Dura menos de 5 minutos.
 - [ ] Se entiende sin sonido (rótulos y subtítulos).

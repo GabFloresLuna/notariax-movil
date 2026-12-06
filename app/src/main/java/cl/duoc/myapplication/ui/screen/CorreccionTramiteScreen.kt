@@ -269,7 +269,7 @@ private fun FilaDocumentoCorregible(documento: Documento, reemplazo: ReemplazoDo
 private fun CamposEditables(estado: CorreccionUiState, acciones: AccionesCorreccion) {
     Column(verticalArrangement = Arrangement.spacedBy(Dimens.EspacioS)) {
         Text(
-            "Cambia solo lo que pidió el notario. Usa únicamente datos inventados.",
+            "Cambia solo lo que pidió el notario. Usa únicamente datos inventados. Al reenviar, NotariaX actualiza el documento con los datos nuevos.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

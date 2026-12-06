@@ -195,7 +195,17 @@ class ArchivosAndroid(
     override suspend fun generarDocumentoFormato(contenido: ContenidoDocumento): Documento = withContext(Dispatchers.IO) {
         val carpeta = File(appContext.filesDir, "documentos").apply { mkdirs() }
         val destino = File(carpeta, "${System.currentTimeMillis()}_${contenido.nombreArchivo}")
-        GeneradorDocumentoFormato.generar(contenido, destino)
+        // Al rearmar tras una corrección, la firma es el PNG que ya tiene el trámite
+        val imagenFirma = contenido.firmaImagen?.takeIf { contenido.firma == null }?.let { uri ->
+            runCatching {
+                BitmapFactory.decodeFile(abrirLocal(Documento(uri = uri, nombre = FirmaManuscrita.NOMBRE_ARCHIVO)).path)
+            }.getOrNull()
+        }
+        try {
+            GeneradorDocumentoFormato.generar(contenido, destino, imagenFirma)
+        } finally {
+            imagenFirma?.recycle()
+        }
         Documento(
             uri = Uri.fromFile(destino).toString(),
             nombre = contenido.nombreArchivo,
