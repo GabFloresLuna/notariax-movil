@@ -1,6 +1,6 @@
 # Guion de demo — 5 minutos
 
-> Versión corta. Para una presentación completa (unos 10 minutos, con plan B y cierre técnico), usar [`guion-presentacion.md`](guion-presentacion.md).
+> Versión corta. Para una presentación completa (unos 10 minutos, con plan B y cierre técnico), usar [`guion-presentacion.md`](guion-presentacion.md). Para grabar el video para el cliente, usar [`guion-video.md`](guion-video.md).
 
 **Objetivo:** mostrar el ciclo completo de un trámite notariado en el teléfono: el cliente lo crea y firma, el notario lo observa, el cliente corrige, el notario aprueba y cualquiera verifica el documento por QR.
 
