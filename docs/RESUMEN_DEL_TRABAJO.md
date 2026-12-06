@@ -103,4 +103,4 @@ La forma más simple es instalar la versión **demo** en un celular o emulador y
 - ✅ Fase 5 simple: inicio del notario con bandeja y revisión (aprobar, devolver con observaciones por documento, rechazar); el administrador tiene un panel con métricas generales, el catálogo de formatos y los usuarios (F5-T4).
 - ⏳ Fase 6 en curso: verificador público de documentos con código NX o escaneo del QR, también sin iniciar sesión (F6-T1).
 - ⏳ Fases 6 a 8: por hacer.
-- Detalle técnico y reglas de trabajo para quien continúe: ver `docs/CONTINUAR_TRABAJO.md`. El plan completo está en `docs/PLAN_MEJORA_NOTARIAX.md`.
+- El plan completo está en `docs/PLAN_MEJORA_NOTARIAX.md`.

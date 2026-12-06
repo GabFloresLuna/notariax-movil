@@ -18,3 +18,12 @@ local.properties
 keystore.properties
 *.jks
 *.keystore
+
+# Archivos para asistentes de IA (Claude y otros agentes): solo en el equipo local, nunca en el repositorio
+.claude/
+CLAUDE.md
+AGENTS.md
+docs/CONTINUAR_TRABAJO.md
+docs/PROMPT_XANO_PENDIENTES.md
+docs/prompt-xano-agent.md
+docs/kit-venta/edicion-para-agente.md

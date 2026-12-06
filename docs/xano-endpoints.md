@@ -294,7 +294,7 @@ Function stack:
 
 ---
 
-# F3-T5 — Borradores y continuidad (ya incluido en `docs/prompt-xano-agent.md`, Parte 2)
+# F3-T5 — Borradores y continuidad
 
 El asistente "Nuevo trámite" guarda su avance en el teléfono (`filesDir/borrador_asistente.json`, se borra al cerrar sesión) y, **desde que los antecedentes están completos**, también en Xano. Así se puede continuar desde otro dispositivo ("Mis trámites" › Borradores › *Continuar borrador*).
 
@@ -328,7 +328,7 @@ No requiere cambios en Xano. Pruebas: `CorreccionTramiteViewModelTest`, `Borrado
 
 # F3-T7 — Perfil
 
-`GET auth/me` (ya pedido en `docs/prompt-xano-agent.md`) debe responder `id, name, apellidos, rut, email, role, tipo` (nunca `password`). La app lo usa en la pestaña Perfil (`AuthRepository.getPerfil`). Si `role` o `tipo` faltan, se muestran como Cliente / Persona natural. Las preferencias (tema, notificaciones, desbloqueo biométrico simulado) se guardan solo en el teléfono (DataStore), no en Xano.
+`GET auth/me` debe responder `id, name, apellidos, rut, email, role, tipo` (nunca `password`). La app lo usa en la pestaña Perfil (`AuthRepository.getPerfil`). Si `role` o `tipo` faltan, se muestran como Cliente / Persona natural. Las preferencias (tema, notificaciones, desbloqueo biométrico simulado) se guardan solo en el teléfono (DataStore), no en Xano.
 
 ---
 
@@ -416,7 +416,7 @@ El inicio del usuario `ADMIN` es ahora un panel de solo lectura con tres pestañ
 
 ## F6-T1 · Verificador de documentos (sin cambios en Xano)
 
-La pantalla "Verificar documento" (pestaña del cliente y, sin sesión, desde el login) usa el endpoint público que ya existe, `GET verificar/{codigo}`: 200 con `{ codigo, valido, estado, tipo_firma, fecha }` o 404 si no existe (la app lo muestra como "Código no encontrado"). Para que un código del comprobante se pueda verificar en la versión xano hace falta el cambio de la Tarea 1 de `docs/PROMPT_XANO_PENDIENTES.md` (código válido desde que se firma y conservado al aprobar).
+La pantalla "Verificar documento" (pestaña del cliente y, sin sesión, desde el login) usa el endpoint público que ya existe, `GET verificar/{codigo}`: 200 con `{ codigo, valido, estado, tipo_firma, fecha }` o 404 si no existe (la app lo muestra como "Código no encontrado"). Para que un código del comprobante se pueda verificar en la versión xano hace falta que Xano deje válido el código desde que se firma y lo conserve al aprobar.
 
 ## F6-T2 y F6-T3: sin cambios en Xano
 

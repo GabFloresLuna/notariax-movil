@@ -9,7 +9,7 @@ Este guion es distinto al de la presentación en vivo ([`guion-presentacion.md`]
 
 - **Se graba por escenas** (un clip por escena) y después se edita: los inicios de sesión, los tiempos de espera y los errores de tipeo **se cortan**.
 - **Hablan tres personas, con cámara:** Daniel, Gabo y Javier. Cada uno graba su cara y su voz leyendo sus escenas (ver «Reparto» y la sección 3). Unas 140 palabras por minuto.
-- **Lo edita un agente:** las escenas del teléfono se graban con un registro de cada toque (segundo exacto), y todo se describe en `proyecto-video.json` (instrucciones en [`edicion-para-agente.md`](edicion-para-agente.md)). Las escenas del teléfono ya están grabadas (06-12-2026) en `C:\Users\danie\Videos\NotariaX-video\`, fuera del repositorio por su peso.
+- **Lo edita un agente:** las escenas del teléfono se graban con un registro de cada toque (segundo exacto), y todo se describe en `proyecto-video.json` (las instrucciones de edición están en `EDICION.md`, dentro de esa misma carpeta). Las escenas del teléfono ya están grabadas (06-12-2026) en `C:\Users\danie\Videos\NotariaX-video\`, fuera del repositorio por su peso.
 - **Los rótulos** (textos sobre la imagen) reemplazan a lo que en vivo explicaría el presentador.
 - Se le habla a NotariaX: «sus clientes», «su notario», «su notaría».
 

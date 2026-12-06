@@ -6,8 +6,8 @@ import cl.duoc.myapplication.domain.TipoCampo
 import cl.duoc.myapplication.model.TipoFirma
 
 /**
- * Catálogo ficticio de formatos (plan, sección 4.3). Es el mismo que se carga en Xano
- * (docs/prompt-xano-agent.md, parte 4): 12 formatos en 4 categorías, con 3 a 6 campos cada uno.
+ * Catálogo ficticio de formatos (plan, sección 4.3). Es el mismo que se carga en la
+ * tabla `formato` de Xano: 12 formatos en 4 categorías, con 3 a 6 campos cada uno.
  */
 internal object DemoFormatos {
 

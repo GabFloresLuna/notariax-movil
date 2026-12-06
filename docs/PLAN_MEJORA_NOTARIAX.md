@@ -1,45 +1,20 @@
 # Plan de mejora — NotariaX Móvil ("Digi Notas")
 
-> **Para el agente que lea esto:** este documento es tu hoja de ruta. Trabaja **fase por fase y tarea por tarea**, en orden. Cada tarea tiene un ID (`F1-T3`), los archivos que toca, qué hacer y un **criterio de aceptación** que debes verificar antes de marcarla como hecha. Al terminar cada tarea, actualiza la casilla `[ ]` → `[x]` en este mismo archivo y haz un commit pequeño.
+> Hoja de ruta del proyecto: fases y tareas en orden. Cada tarea tiene un ID (`F1-T3`), qué hacer y un **criterio de aceptación**; al terminarla se marca `[ ]` → `[x]`.
+
 
 ---
 
-## 0. Reglas de trabajo para el agente
+## 0. Reglas del proyecto
 
-> ⚠️ **Push:** **El agente hace el push, solo a `rangel` y con la cuenta de GitHub del dueño** (`danielrangelksh`, guardada en Git Credential Manager; si desde la terminal del agente no autentica, se corre `git push origin rangel` en la terminal de Android Studio). Prohibido `--force`, push a `main` u otra rama, y crear o fusionar PRs (`gh pr ...` / `gh repo ...`). Decisión del dueño, 03-12-2026.
->
-> Hasta el 03-12-2026 solo el usuario hacía push; desde esa fecha el dueño se lo encargó al agente con estas condiciones (ver regla 2.1).
-
-1. **Rama:** trabajar en `rangel`. El agente hace los commits y el push a `origin/rangel` con la cuenta del dueño.
-2. **Commits pequeños**, en español, con prefijo convencional: `feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `style:`. Un commit por tarea como mínimo.
-   1. **Push.** Al terminar cada tarea, si se cumplen las condiciones, el agente hace `git push origin rangel` (sin `--force`) y le informa al usuario con este resumen:
-      - **Cuándo avisar:** al terminar cada fase completa; al terminar una tarea que el equipo necesite ver o probar (por ejemplo, un cambio en Xano o en el modelo de datos que afecte a otros integrantes); o antes de un cambio grande o riesgoso (refactor de paquete, migración de base de datos), para que exista un punto seguro al que volver.
-      - **Solo hacer push si:** `./gradlew testXanoDebugUnitTest testDemoDebugUnitTest` (antes de F0-T5: `testDebugUnitTest`) y `./gradlew assembleDebug` pasan, y `git status` está limpio (sin cambios sin commitear).
-      - **Formato del aviso:**
-        ```
-        ✅ PUSH HECHO
-        Rama local:        rangel
-        Commit subido:     <hash corto> — <mensaje del commit>
-        Commits incluidos: <lista de hash + mensaje desde el último push (git log origin/rangel..HEAD --oneline)>
-        Tareas cubiertas:  F2-T1, F2-T2 ...
-        Verificación:      testDebugUnitTest ✔  assembleDebug ✔
-        Comando:           git push origin rangel (cuenta danielrangelksh)
-        Notas:             <cambios en Xano, migraciones, cosas que el equipo debe saber>
-        ```
-      - Nunca subir trabajo a medias: si hay commits que todavía no deben subirse, se sube solo hasta el hash seguro (`git push origin <hash>:rangel`) y se avisa.
-      - Si el push falla por autenticación o porque el remoto avanzó, **no** forzar: avisar al usuario (puede correrlo en la terminal de Android Studio) o hacer `git pull --rebase origin rangel` solo si no hay conflictos.
-3. **Después de cada tarea** ejecutar:
-   ```bash
-   ./gradlew testXanoDebugUnitTest testDemoDebugUnitTest
-   ./gradlew assembleDebug
-   ```
-   Si algo falla, se arregla antes de seguir. No dejar la app sin compilar entre tareas.
-4. **Datos 100 % ficticios** (exigencia del caso, sección 3.2 y 5.1): ningún RUT, nombre, teléfono, dirección, firma, certificado o dato biométrico real. Los datos semilla deben verse claramente inventados (ej. "Empresa Demo SpA", RUT generado con dígito verificador válido pero ficticio).
-5. **Nada real que no se pueda simular:** e-token, firma avanzada, certificados, biometría, pagos y videollamada **se simulan**. Siempre con un aviso visible "Simulación — MVP académico".
-6. **No romper el backend Xano existente**: los endpoints actuales (`auth/*`, `procedure`, `documento`) siguen funcionando. Lo nuevo se agrega, no se reemplaza, hasta que la app migre.
-7. **Comentarios y textos de UI en español** (estilo actual del proyecto). Nombres de clases/funciones pueden seguir el estilo mixto actual, pero lo nuevo debe ser consistente dentro de cada archivo.
-8. **No instalar librerías sin justificar** en el commit qué aportan. Usar el *version catalog* (`gradle/libs.versions.toml`) para toda dependencia nueva.
-9. Si una tarea exige una decisión de negocio no definida aquí (marcada con ❓), **parar y preguntar al equipo** en vez de inventar.
+1. **Rama de trabajo:** `rangel`. Commits pequeños, en español, con prefijo convencional (`feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `style:`) y el ID de la tarea; un commit por tarea como mínimo.
+2. **Después de cada tarea** pasan `./gradlew testXanoDebugUnitTest testDemoDebugUnitTest` y `./gradlew assembleDebug`. Si algo falla, se arregla antes de seguir.
+3. **Datos 100 % ficticios** (exigencia del caso, sección 3.2 y 5.1): ningún RUT, nombre, teléfono, dirección, firma, certificado o dato biométrico real. Los datos semilla deben verse claramente inventados (ej. "Empresa Demo SpA", RUT generado con dígito verificador válido pero ficticio).
+4. **Nada real que no se pueda simular:** e-token, firma avanzada, certificados, biometría, pagos y videollamada **se simulan**. Siempre con un aviso visible "Simulación — MVP académico".
+5. **No romper el backend Xano existente**: los endpoints actuales (`auth/*`, `procedure`, `documento`) siguen funcionando. Lo nuevo se agrega, no se reemplaza.
+6. **Comentarios y textos de UI en español.**
+7. **Dependencias nuevas** solo con el *version catalog* (`gradle/libs.versions.toml`) y justificando en el commit qué aportan.
+8. Si una tarea exige una decisión de negocio no definida aquí (marcada con ❓), se decide en equipo.
 
 ---
 
@@ -179,12 +154,12 @@ Cada uno con 3–6 campos (`CampoFormato`) y su tipo de firma permitido.
 
 ## 5. Plan por fases
 
-> Estimación orientativa para un equipo de 3 con apoyo de agente. Las fases 0–5 son **obligatorias** para cubrir el caso.
+> Estimación orientativa para un equipo de 3 con apoyo de herramientas de IA. Las fases 0–5 son **obligatorias** para cubrir el caso.
 
 ### FASE 0 — Cimientos técnicos (robustez antes de crecer)
 
-- [x] **F0-T0 · Archivo de contexto para agentes.** Crear `CLAUDE.md` (y/o `AGENTS.md`) en la raíz con: descripción del proyecto, comandos (`./gradlew testDebugUnitTest`, `assembleDebug`), estructura de carpetas, convenciones (español, MVVM, UiState inmutable, datos ficticios) y enlace a este plan.
-  *Aceptación:* el archivo existe y resume las reglas de la sección 0.
+- [x] **F0-T0 · Archivo de contexto del proyecto.** Resumen del proyecto, comandos, estructura de carpetas, convenciones (español, MVVM, UiState inmutable, datos ficticios) y enlace a este plan.
+  *Aceptación:* el archivo existe y resume las reglas de la sección 0. Desde el 06-12-2026 los archivos para asistentes de IA se guardan solo en el equipo local, fuera del repositorio.
 
 - [x] **F0-T1 · Ordenar dependencias.** Mover todas las dependencias sueltas al catálogo `libs.versions.toml`; alinear `lifecycle-viewmodel-compose` con `lifecycleRuntimeKtx`; agregar `kotlinx-coroutines-test`, `turbine` (tests de Flow), OkHttp + `logging-interceptor`.
   *Aceptación:* `build.gradle.kts` no tiene strings de versión; compila y pasan los tests.
@@ -211,8 +186,6 @@ Cada uno con 3–6 campos (`CampoFormato`) y su tipo de firma permitido.
 
 ### FASE 1 — Identidad visual NotariaX (vistoso)
 
-> Usar la skill **frontend-design** para la dirección estética y el plugin **Design** (`design-system`, `accessibility-review`, `ux-copy`) para revisar. Ver sección 7.
-
 - [x] **F1-T1 · Tema de marca.** Reescribir `Color.kt`, `Theme.kt`, `Type.kt` con la paleta de la sección 3. `dynamicColor = false`. Esquema **oscuro "noir & gold"** como experiencia principal y esquema claro (crema + dorado + negro) igualmente pulido. Fuentes Playfair Display + Montserrat como *downloadable fonts* de Google Fonts o empaquetadas en `res/font`. Definir `Shapes` (radios 12–20 dp) y una escala de espaciado (`Dimens.kt`).
   *Aceptación:* ningún color hardcodeado en pantallas (buscar `Color(0x` fuera de `theme/` → 0 resultados); contraste AA verificado.
 
@@ -233,7 +206,7 @@ Cada uno con 3–6 campos (`CampoFormato`) y su tipo de firma permitido.
 - [x] **F2-T1 · Modelo y máquina de estados.** _Hecho: 9 estados con `esFinal` y mapeo de los antiguos (PENDIENTE → ENVIADO), `ProcedureStateMachine` (11 transiciones por rol, 32 pruebas), `TipoFirma`/`Rol` como enum, fechas `Long` formateadas en `ui/format/Fechas.kt`. La firma NOTARIADA usa por ahora el flujo de firma simple (se completa en F4)._ Implementar `ProcedureStatus` completo (4.1), `ProcedureStateMachine`, `TipoFirma` como `enum` (SIMPLE, AVANZADA, NOTARIADA), fechas como `Instant`/`Long` con formateo en la UI (`dd-MM-yyyy HH:mm`, zona `America/Santiago`). Mapeo de estados legados.
   *Aceptación:* `ProcedureStateMachineTest` cubre todas las transiciones válidas e inválidas por rol (≥ 15 casos).
 
-- [x] **F2-T2 · Backend Xano: nuevas tablas y endpoints.** _Hecho en la app y documentado: receta completa (tablas, reglas de transición, endpoints 11–21) en `docs/xano-endpoints.md`. La app ya llama a los endpoints nuevos y, mientras no existan en Xano (404), muestra un aviso claro sin romperse. El flavor demo implementa el mismo comportamiento en memoria. **Pendiente del equipo:** crearlos en Xano y probar con "Run & Debug" (el agente no tiene acceso a Xano)._ (Documentar en `docs/xano-endpoints.md`, mismo formato actual.)
+- [x] **F2-T2 · Backend Xano: nuevas tablas y endpoints.** _Hecho en la app y documentado: receta completa (tablas, reglas de transición, endpoints 11–21) en `docs/xano-endpoints.md`. La app ya llama a los endpoints nuevos y, mientras no existan en Xano (404), muestra un aviso claro sin romperse. El flavor demo implementa el mismo comportamiento en memoria. **Pendiente del equipo:** crearlos en Xano y probar con "Run & Debug" (desde la app no hay acceso al panel de Xano)._ (Documentar en `docs/xano-endpoints.md`, mismo formato actual.)
   - Tablas: `formato`, `observacion`, `evento_tramite`; columnas nuevas en `procedure`: `codigo_verificacion`, `formato_id`, `datos_formato` (JSON), `notario_id`, `updated_at`; en `user`: `role`.
   - Endpoints cliente: `GET formatos`, `GET formatos/{id}`, `PATCH procedure/{id}` (editar borrador), `POST procedure/{id}/enviar`, `POST procedure/{id}/reenviar`, `POST procedure/{id}/cancelar`, `GET procedure/{id}/eventos`, `GET procedure/{id}/observaciones`.
   - Endpoints notario (validan `role = NOTARIO`): `GET notario/bandeja?estado=`, `POST procedure/{id}/tomar`, `POST procedure/{id}/aprobar`, `POST procedure/{id}/observar` (body: lista de observaciones), `POST procedure/{id}/rechazar` (motivo obligatorio).
@@ -302,7 +275,7 @@ Cada uno con 3–6 campos (`CampoFormato`) y su tipo de firma permitido.
 
 - [x] **F5-T1 · Enrutamiento por rol.** Tras el login, según `user.role`: CLIENTE → `clienteGraph`; NOTARIO → `notarioGraph`; ADMIN → `adminGraph`. Usuarios demo para cada rol (ver F8-T2).
 
-- [x] **F5-T2 · Bandeja del notario.** Lista de trámites ENVIADOS / EN_REVISION / OBSERVADOS (esperando corrección) / reenviados (marcados "Corregido"). Indicadores: pendientes hoy, tiempo promedio de revisión, aprobados/observados de la semana (usar skill **dataviz** para los gráficos). Filtros por tipo de firma y antigüedad; los más antiguos primero.
+- [x] **F5-T2 · Bandeja del notario.** Lista de trámites ENVIADOS / EN_REVISION / OBSERVADOS (esperando corrección) / reenviados (marcados "Corregido"). Indicadores: pendientes hoy, tiempo promedio de revisión, aprobados/observados de la semana. Filtros por tipo de firma y antigüedad; los más antiguos primero.
 
 - [x] **F5-T3 · Revisión de trámite.** Pantalla de revisión: datos, documentos (visor), *checklist* de verificación según formato (ej. "RUT coincide", "Documento legible", "Firma presente"), y tres acciones: **Aprobar** (confirma) · **Devolver con observaciones** (agregar una o varias observaciones, opcionalmente asociadas a un documento) · **Rechazar** (motivo obligatorio). Toda acción crea un evento de historial.
   *Aceptación:* no se puede devolver sin al menos una observación ni rechazar sin motivo.
@@ -328,8 +301,8 @@ Cada uno con 3–6 campos (`CampoFormato`) y su tipo de firma permitido.
   *Hecho (04-12-2026):* token cifrado con AES-256/GCM y clave del Android Keystore (`CifradorKeystore`, sin dependencias nuevas; un token antiguo en texto plano se migra solo); `allowBackup="false"` + reglas que excluyen todo (nube y transferencia entre equipos); `network_security_config` solo HTTPS; al cerrar sesión se borran caché de trámites, borrador y copias temporales (visor, descargas, vistas previas); `FLAG_SECURE` en firma, validación de identidad y visor **solo en release** (en debug se necesitan capturas para F8-T6). Pendiente probar en el teléfono que la sesión xano siga abierta al reabrir la app.
 - [x] **F7-T2 · Validación y errores.** Mensajes de error humanos por tipo (sin red, servidor, sesión, validación); `Snackbar` con acción; reintentos con *backoff* para 429/5xx; nunca mostrar stacktrace.
   *Hecho (04-12-2026):* errores por tipo (`SesionExpirada`, `SinPermiso`, `NoEncontrado`, `DemasiadasSolicitudes` 429, `ServidorNoDisponible` 5xx, `SinConexion`) con `errorHttpComun`; `mensajeParaUsuario` en todos los ViewModels: solo pasan los textos escritos por la app, cualquier detalle técnico se cambia por un mensaje comprensible (nunca un stacktrace); `ReintentoInterceptor` con espera creciente 0,5/1/2 s para 429 (respeta `Retry-After`) y 5xx (no en POST/PATCH, para no duplicar); Snackbar con acción "Reintentar" en el detalle cuando falla por red o servidor. Corrige además el doble cifrado del token al validar la sesión (F7-T1).
-- [x] **F7-T3 · R8 y release.** Activar minificación y `shrinkResources` en release; reglas keep para Gson/Retrofit (o migrar a `kotlinx.serialization`); firma de release documentada (keystore fuera del repo). Usar la skill oficial de Android para auditoría de R8 (sección 7).
-  *Hecho (04-12-2026):* R8 + `shrinkResources` en release (APK 24 MB → 2,8 MB); reglas para Retrofit 2.9 (modo full) y Gson (DTOs de `model/`, borrador y firmantes) en `app/proguard-rules.pro`; firma con `keystore.properties` fuera del repo (en `.gitignore` con `*.jks`), documentada en `docs/release.md`. Auditoría con la skill r8-analyzer: config completa, sin `fullMode=false`; las reglas propias son acotadas a lo que usa reflexión. Pendiente instalar un release firmado en el teléfono y recorrer el guion.
+- [x] **F7-T3 · R8 y release.** Activar minificación y `shrinkResources` en release; reglas keep para Gson/Retrofit (o migrar a `kotlinx.serialization`); firma de release documentada (keystore fuera del repo).
+  *Hecho (04-12-2026):* R8 + `shrinkResources` en release (APK 24 MB → 2,8 MB); reglas para Retrofit 2.9 (modo full) y Gson (DTOs de `model/`, borrador y firmantes) en `app/proguard-rules.pro`; firma con `keystore.properties` fuera del repo (en `.gitignore` con `*.jks`), documentada en `docs/release.md`. Auditoría de R8: config completa, sin `fullMode=false`; las reglas propias son acotadas a lo que usa reflexión. Pendiente instalar un release firmado en el teléfono y recorrer el guion.
 - [x] **F7-T4 · Accesibilidad.** `contentDescription` en todos los íconos e imágenes, tamaños táctiles ≥ 48 dp, soporte de escala de fuente 200 %, orden de foco lógico, TalkBack probado en el flujo principal. Revisar con `accessibility-review` del plugin Design.
 - [x] **F7-T5 · Adaptativo y edge-to-edge.** Insets correctos (ya se llama `enableEdgeToEdge()`), layouts que funcionen en teléfonos pequeños y en tablet/plegable (lista-detalle con `ListDetailPaneScaffold` para la bandeja del notario).
 - [x] **F7-T6 · Rendimiento.** `LazyColumn` con `key` y `contentType`, evitar recomposiciones (parámetros estables), *Baseline Profile* para el arranque.
@@ -346,12 +319,21 @@ Cada uno con 3–6 campos (`CampoFormato`) y su tipo de firma permitido.
   - Hecho (04-12-2026): la demo trae los 4 usuarios y 15 trámites ficticios en todos los estados con historial coherente (`DemoData`); los mismos 4 usuarios funcionan en Xano (ver `docs/xano-endpoints.md`). Por decisión del equipo se borraron del README los usuarios antiguos.
 - [x] **F8-T3 · Casos de prueba documentados.** `docs/casos-de-prueba.md` (o planilla) con ID, precondición, pasos, resultado esperado, resultado obtenido, evidencia (captura). Mínimo: 1 por cada señal de éxito del caso (sección 4.1) + casos de error (sin red, sesión expirada, archivo muy grande, RUT inválido, transición inválida). Exigido por el caso.
   - Hecho en `docs/casos-de-prueba.md` (12 casos de éxito + 8 de error, con las pruebas automáticas que cubren cada uno). Las columnas «Resultado obtenido» y «Evidencia» de los casos manuales se llenan en la sesión de pruebas en el teléfono.
-- [x] **F8-T4 · CI.** GitHub Actions: en cada PR a `main`/`rangel` → `./gradlew lint testDemoDebugUnitTest assembleDemoDebug`, adjuntando el APK demo como artefacto. (El agente crea el archivo del workflow, lo commitea y lo sube a `rangel`; los PR los hace el usuario.)
+- [x] **F8-T4 · CI.** GitHub Actions: en cada PR a `main`/`rangel` → `./gradlew lint testDemoDebugUnitTest assembleDemoDebug`, adjuntando el APK demo como artefacto.
   - Hecho en `.github/workflows/android.yml`: en PR a `main`/`rangel` y en push a `rangel` corre `ktlintCheck`, `lintDemoDebug`, `lintXanoDebug`, las pruebas unitarias de los dos flavors y `assembleDemoDebug`; el APK queda como artefacto (14 días). `gradlew` quedó ejecutable en git.
 - [x] **F8-T5 · Documentación de continuidad.** Actualizar `README.md` (capturas, flujos, roles, cómo ejecutar cada flavor), `docs/arquitectura.md` (diagrama de capas y de estados), `docs/xano-endpoints.md`, `docs/manual-usuario.md` (cliente y notario), `docs/limitaciones-y-trabajo-futuro.md` (integración real FEA por API, e-token, push FCM, pagos, biometría real, publicación en tienda).
   - Avance (04-12-2026): README reescrito (roles, flavors, usuarios demo, cómo ejecutar, calidad), `docs/arquitectura.md` (capas, paquetes, flavors, diagrama de estados en Mermaid), índice de los 27 endpoints en `docs/xano-endpoints.md`, `docs/manual-usuario.md` y `docs/limitaciones-y-trabajo-futuro.md`. Capturas agregadas al README (15 en `docs/capturas/`, tablet RedMagic Nova, temas oscuro y claro y vista de dos paneles en horizontal).
 - [ ] **F8-T6 · Kit de venta / presentación.** Guion de demo de 5 minutos (cliente crea notariada → notario observa → cliente corrige → notario aprueba → verificación por QR), capturas en ambos temas, video corto de la demo, *one-pager* con problema → solución → beneficios (ahorro de tiempo, menos errores, trazabilidad) y hoja de ruta futura.
   - Avance (04-12-2026): `docs/kit-venta/guion-demo.md` (guion minuto a minuto con preparación, plan B y preguntas probables) y `docs/kit-venta/one-pager.md` (problema → solución → beneficios → hoja de ruta). Capturas en ambos temas listas (`docs/capturas/`). Guion de presentación completo de unos 10 minutos (`docs/kit-venta/guion-presentacion.md`), ensayado de punta a punta en la tablet. Guion del video para el cliente por escenas, con voz en off, rótulos y pautas de edición (`docs/kit-venta/guion-video.md`, 05-12-2026). **Falta:** grabar y editar el video.
+
+### FASE 9 — Feedback de NotariaX sobre la entrega de `main` (06-12-2026)
+
+La empresa revisó la versión de `main` y dejó tres observaciones: (1) se confunde el registro del usuario con la creación de documentos; (2) al subir un documento falta poder ajustar o posicionar la firma dentro del archivo, y se sugiere guardar la firma en el registro para reutilizarla; (3) el video necesita explicar mejor el funcionamiento, las funciones principales y el objetivo de cada proceso.
+
+- [ ] **F9-T1 · Firma guardada en el perfil.** "Mi firma" en el perfil: dibujarla una vez, verla, cambiarla o borrarla. Se guarda solo en el teléfono, por cuenta (archivo privado de la app, nombre derivado del correo con SHA-256). En la pantalla de firma, botón "Usar mi firma guardada" y casilla "Guardar esta firma en mi perfil". Lienzo y dibujo de la firma pasan a componentes `Nx` reutilizables. Con `SimulationBanner`.
+- [ ] **F9-T2 · Ubicar la firma en el documento.** En la vista previa, la firma se arrastra sobre la última página y se cambia su tamaño (también con botones, por accesibilidad). En el PDF del formato se estampa donde quedó; en un PDF subido por el cliente se genera una copia "(firmado)" con la firma en ese lugar, que reemplaza al original en el trámite (si la copia supera 2 MB se mantiene el original y se avisa). Las fotos (JPG/PNG) siguen con la hoja de firma.
+- [ ] **F9-T3 · Separar la cuenta de los trámites.** Al registrarse se guía a "completar tu cuenta" (datos y firma), no a crear un trámite. El paso "Antecedentes" del asistente toma los datos del perfil y deja claro que son los datos del solicitante del trámite (no un registro). El inicio muestra "1. Tu cuenta (una vez) · 2. Tus trámites (cada vez)".
+- [ ] **F9-T4 · Video y presentación con explicación.** Rehacer `docs/kit-venta/guion-video.md` con narración del objetivo de cada proceso y las funciones nuevas, y escribir el guion de la presentación de 2 minutos según la pauta del profesor (pendiente de recibir).
 
 ---
 
@@ -380,38 +362,7 @@ Cada uno con 3–6 campos (`CampoFormato`) y su tipo de firma permitido.
 
 ---
 
-## 7. Skills y plugins recomendados para el agente
-
-### 7.1 Ya disponibles en esta cuenta de Claude
-| Skill | Para qué usarla en este proyecto | Fases |
-|---|---|---|
-| **frontend-design** (habilitada) | Dirección estética "noir & gold", jerarquía tipográfica, evitar look genérico de plantilla. Aunque está orientada a web, sus principios aplican al rediseño Compose. | 1, 3 |
-| **dataviz** | Gráficos de la bandeja del notario y del dashboard (colores, accesibilidad, KPIs). | 5 |
-| **skill-creator** | Crear una skill propia del proyecto, `notariax-conventions`, con la paleta, componentes `Nx*`, reglas de datos ficticios y comandos de build, para que cualquier agente futuro las respete. | 0 |
-| **docx / pdf** | Generar el manual de usuario, los casos de prueba y el informe final en Word/PDF si el ramo los pide en ese formato. | 8 |
-| **pptx** / Slides | Presentación de venta y defensa del proyecto. | 8 |
-
-### 7.2 Plugins del directorio de Anthropic (instalar desde Claude → Plugins)
-| Plugin | Qué aporta | Fases |
-|---|---|---|
-| **Design** (oficial Anthropic) | `design-system`, `design-critique`, `accessibility-review`, `ux-copy`, `design-handoff`. Ideal para definir y auditar el sistema de componentes y los textos de la app. | 1, 3, 7 |
-| **code-review** (oficial Anthropic) | Revisar los cambios antes del push. El agente solo reporta los hallazgos al usuario; no publica comentarios ni crea PRs en GitHub. | Todas |
-| **KotlinSense** o **kotlin-lsp** (comunidad) | Diagnóstico de tipos e imports de Kotlin cuando el agente edita fuera de Android Studio; reduce errores de compilación. Revisar antes de instalar (son de terceros). | Todas |
-
-### 7.3 Skills externas de Android (GitHub, formato Agent Skills — revisar el contenido antes de instalar, son de terceros salvo la de Google)
-| Skill | Fuente | Para qué |
-|---|---|---|
-| **Android skills oficiales de Google** | developer.android.com/skills (`android skills add <nombre>`) | Edge-to-edge, actualización a AGP 9, Navigation 3, auditoría R8, UI adaptativa. Prioridad alta por ser oficial. |
-| **claude-android-skill** | github.com/dpconde/claude-android-skill | Arquitectura por capas estilo *Now in Android*, patrones Compose, testing, Gradle. Útil para Fase 0. |
-| **chrisbanes/skills** | github.com/chrisbanes/skills | Buenas prácticas de Kotlin y Compose (estado, efectos, estabilidad). |
-| **android-skills** | github.com/rcosteira79/android-skills | Coroutines/Flow, networking, persistencia, DI, testing y debugging. |
-| **mobile-android-design** | wshobson/agents | Patrones de diseño Material 3 para Android. |
-
-Instalación típica en el proyecto: copiar la carpeta de la skill a `.claude/skills/<nombre>/` (debe contener `SKILL.md`) y commitearla para que todo el equipo y el agente la usen.
-
----
-
-## 8. Orden sugerido de ejecución (sprints)
+## 7. Orden sugerido de ejecución (sprints)
 
 | Sprint | Contenido | Resultado demostrable |
 |---|---|---|
@@ -426,7 +377,7 @@ Instalación típica en el proyecto: copiar la carpeta de la skill a `.claude/sk
 
 ---
 
-## 9. Decisiones pendientes del equipo (❓)
+## 8. Decisiones pendientes del equipo (❓)
 1. ~~Nombre visible~~ → **NotariaX** (decidido 02-12-2026).
 2. ~~Cambio de paquete~~ → **no por ahora**; se mantiene `cl.duoc.myapplication` (decidido 02-12-2026).
 3. Hilt vs contenedor manual según lo permitido en DSY1105 (F0-T2).
