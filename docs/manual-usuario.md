@@ -8,6 +8,7 @@ Para probar sin servidor, instala la **versión demo** y entra con uno de los us
 
 1. **Bienvenida.** La primera vez se muestran tres pantallas: «Adjunta o elige un formato», «Firma con el nivel que necesitas» y «Sigue tu trámite y verifica con código». Puedes tocar **Saltar**.
 2. **Iniciar sesión o crear tu cuenta.** La app pide una cuenta desde el inicio. Escribe tu correo y tu contraseña y toca **Iniciar Sesión**, o toca **Crear mi cuenta** si aún no tienes una. Desde esa pantalla también puedes recuperar la clave (**¿Olvidó su contraseña?**) o **Verificar un documento** sin iniciar sesión. Al cerrar sesión vuelves a esta pantalla.
+   - **Al crear tu cuenta** entras de inmediato (no tienes que volver a escribir la clave) y la app te propone **Guardar mi firma**: la cuenta se prepara una sola vez; los trámites los creas cada vez que los necesites. Si prefieres, toca **Ir al inicio** y guarda la firma después desde **Perfil › Mi firma**.
 3. La app abre el inicio que corresponde a tu perfil: cliente, notario o administrador.
 
 ## Cliente
@@ -16,14 +17,14 @@ La barra inferior tiene cinco pestañas: **Inicio**, **Mis trámites**, **Nuevo*
 
 ### Inicio
 
-Saludo, «Así van tus trámites notariales» con el resumen por grupo y tus trámites recientes (**Ver todos** abre la lista). Si dejaste un trámite a medias en el asistente, aparece una tarjeta para **Continuar**. Los trámites observados o pendientes de firma se agrupan en **Requieren acción**.
+Saludo, «Así van tus trámites notariales» con el resumen por grupo y tus trámites recientes (**Ver todos** abre la lista). Si dejaste un trámite a medias en el asistente, aparece una tarjeta para **Continuar**. Los trámites observados o pendientes de firma se agrupan en **Requieren acción**. La franja **1 Tu cuenta (una vez) → 2 Tus trámites (cada vez)** recuerda las dos etapas: tocar la primera abre tu perfil y la segunda, un trámite nuevo.
 
 ### Crear un trámite (pestaña Nuevo)
 
 El asistente tiene 5 pasos y guarda el avance solo: si sales, puedes retomarlo después.
 
 1. **¿Cómo quieres empezar?** Elige **Usar un formato** (catálogo con buscador: declaración jurada, poder simple, contrato de arriendo, etc.) o **Subir mis documentos**.
-2. **Antecedentes.** Completa los datos del trámite (persona natural o empresa). El RUT se valida con su dígito verificador y los campos con error se marcan en rojo. Las empresas pueden **Agregar firmante** para que firmen varias personas.
+2. **Antecedentes.** Son los datos de **quien solicita el trámite**, no un registro: vienen completados con los datos de tu cuenta. Si el trámite es para otra persona o empresa, cámbialos ahí (tu cuenta no cambia). El RUT se valida con su dígito verificador y los campos con error se marcan en rojo. Las empresas pueden **Agregar firmante** para que firmen varias personas.
 3. **Documentos.** Con un formato, el documento se genera a partir de tus datos. Con documentos propios, toca **Adjuntar** (PDF, JPG o PNG) o **Tomar foto**; máximo 3 archivos de hasta 2 MB cada uno. Puedes reordenarlos o quitarlos.
 4. **Tipo de firma.** Simple, avanzada o notariada, con lo que incluye cada una, el tiempo estimado y el precio de referencia.
 5. **Resumen y confirmación.** Revisa todo; con **Editar** vuelves a cualquier paso. Toca **Ir a firmar**.

@@ -45,7 +45,13 @@ object AppViewModelProvider {
             )
         }
         initializer { MisTramitesViewModel(contenedor().procedureRepository) }
-        initializer { NewProcedureViewModel(contenedor().procedureRepository, contenedor().archivos, contenedor().borradorLocal) }
+        initializer {
+            val contenedor = contenedor()
+            NewProcedureViewModel(
+                contenedor.procedureRepository, contenedor.archivos, contenedor.borradorLocal,
+                perfilCuenta = { contenedor.authRepository.getPerfil().getOrNull() }
+            )
+        }
         initializer { VisorDocumentoViewModel(contenedor().archivos) }
         initializer { DetalleTramiteViewModel(contenedor().procedureRepository, contenedor().sessionManager, contenedor().archivos) }
         initializer { PerfilViewModel(contenedor().authRepository, contenedor().preferenciasApp, contenedor().revisorDeTramites) }

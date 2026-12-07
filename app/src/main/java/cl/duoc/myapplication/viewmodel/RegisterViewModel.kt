@@ -14,7 +14,11 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 
 sealed interface RegistroEvento {
+    /** La cuenta se creó; hay que iniciar sesión a mano (no se pudo entrar automáticamente). */
     data object Exitoso : RegistroEvento
+
+    /** F9-T3: la cuenta se creó y la sesión ya quedó abierta: se sigue a completar la cuenta. */
+    data object CuentaLista : RegistroEvento
 }
 
 class RegisterViewModel(
@@ -77,8 +81,10 @@ class RegisterViewModel(
             )
 
             if (result.isSuccess) {
+                // F9-T3: entra de inmediato, para no volver al login justo después de registrarse
+                val sesion = repository.login(_uiState.value.correo, _uiState.value.password)
                 _uiState.value = _uiState.value.copy(isLoading = false)
-                _eventos.send(RegistroEvento.Exitoso)
+                _eventos.send(if (sesion.isSuccess) RegistroEvento.CuentaLista else RegistroEvento.Exitoso)
             } else {
                 _uiState.value = _uiState.value.copy(
                     isLoading = false,

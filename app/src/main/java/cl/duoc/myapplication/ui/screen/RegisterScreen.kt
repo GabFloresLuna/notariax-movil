@@ -37,16 +37,40 @@ public fun RegisterScreen(
     viewModel: RegisterViewModel = viewModel(factory = AppViewModelProvider.Factory),
     onNavigateBack: () -> Unit,
     onRegisterSuccess: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    // F9-T3: la sesión quedó abierta; true = ir a guardar la firma, false = ir al inicio
+    onCuentaLista: (Boolean) -> Unit = { onRegisterSuccess() }
 ) {
     val state = viewModel.uiState.collectAsStateWithLifecycle().value
     var showSuccessDialog by rememberSaveable { mutableStateOf(false) }
+    var cuentaLista by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         viewModel.eventos.collect { evento ->
             when (evento) {
                 RegistroEvento.Exitoso -> showSuccessDialog = true
+                RegistroEvento.CuentaLista -> cuentaLista = true
             }
         }
+    }
+
+    if (cuentaLista) {
+        AlertDialog(
+            onDismissRequest = {},
+            title = { Text(text = "¡Tu cuenta está lista!") },
+            text = {
+                Text(
+                    text = "Ya iniciaste sesión. Tu cuenta se crea una sola vez; tus trámites los creas cuando los necesites.\n\n" +
+                        "Paso recomendado: guarda tu firma para usarla con un toque en tus trámites. " +
+                        "También puedes hacerlo después desde tu perfil."
+                )
+            },
+            confirmButton = {
+                CustomButton(text = "Guardar mi firma", onClick = { cuentaLista = false; onCuentaLista(true) })
+            },
+            dismissButton = {
+                CustomButton(text = "Ir al inicio", onClick = { cuentaLista = false; onCuentaLista(false) }, type = ButtonType.SECONDARY)
+            }
+        )
     }
 
     if (showSuccessDialog) {

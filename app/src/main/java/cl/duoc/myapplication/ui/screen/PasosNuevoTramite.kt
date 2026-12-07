@@ -276,7 +276,13 @@ private fun TarjetaFormato(formato: Formato, seleccionado: Boolean, onClick: () 
 @Composable
 internal fun PasoAntecedentes(estado: ProcedureUiState, acciones: AccionesAsistente) {
     Column(verticalArrangement = Arrangement.spacedBy(Dimens.EspacioS + Dimens.EspacioXs)) {
-        TituloSeccion("Datos de quien solicita")
+        TituloSeccion("Solicitante del trámite")
+        // F9-T3: deja claro que no es un registro; la cuenta ya existe
+        Ayuda(
+            estado.solicitanteDeLaCuenta?.let {
+                "Usamos los datos de tu cuenta ($it). Si el trámite es para otra persona o empresa, cámbialos aquí: tu cuenta no cambia."
+            } ?: "Ingresa los datos de la persona o empresa que pide este trámite. No es un registro: tu cuenta ya está creada."
+        )
         CustomRadioGroup(
             options = listOf(TipoPersona.NATURAL, TipoPersona.EMPRESA),
             selectedOption = estado.tipoPersona,

@@ -70,9 +70,10 @@ class EventosViewModelTest {
     }
 
     @Test
-    fun registro_correcto_emiteEventoExitoso() = runTest {
+    fun registro_correcto_emiteEventoCuentaLista() = runTest {
         val repositorio = mockk<AuthRepository>()
         coEvery { repositorio.registerUser(any(), any(), any(), any(), any()) } returns Result.success(Unit)
+        coEvery { repositorio.login(any(), any()) } returns Result.success(Unit) // F9-T3: entra de inmediato
         val viewModel = RegisterViewModel(repositorio)
         viewModel.onNombreChange("Ana")
         viewModel.onApellidosChange("Soto")
@@ -83,7 +84,7 @@ class EventosViewModelTest {
         viewModel.eventos.test {
             viewModel.onCrearUsuarioClick()
 
-            assertEquals(RegistroEvento.Exitoso, awaitItem())
+            assertEquals(RegistroEvento.CuentaLista, awaitItem())
         }
     }
 

@@ -11,8 +11,11 @@ import cl.duoc.myapplication.domain.Formato
 import cl.duoc.myapplication.domain.OrigenTramite
 import cl.duoc.myapplication.domain.PasoAsistente
 import cl.duoc.myapplication.domain.TipoCampo
+import cl.duoc.myapplication.model.PerfilUsuario
 import cl.duoc.myapplication.model.Procedure
 import cl.duoc.myapplication.model.ProcedureStatus
+import cl.duoc.myapplication.model.Rol
+import cl.duoc.myapplication.model.TipoCuenta
 import cl.duoc.myapplication.model.TipoFirma
 import cl.duoc.myapplication.model.TipoPersona
 import kotlinx.coroutines.Dispatchers
@@ -317,5 +320,42 @@ class NuevoTramiteAsistenteTest {
 
         val estado = vm.uiState.value.copy(paso = PasoAsistente.DOCUMENTOS)
         assertEquals(listOf("dejar como máximo 2 documentos adjuntos"), AsistenteTramite.pendientes(estado))
+    }
+
+    // --- F9-T3: el solicitante parte con los datos de la cuenta ---
+
+    private val cuenta = PerfilUsuario("Cliente", "Demo", "11.111.111-1", "cliente.demo@notariax.test", Rol.CLIENTE, TipoCuenta.PERSONA)
+
+    @Test
+    fun alLlegarAAntecedentes_elSolicitanteVieneDeLaCuenta() {
+        val conCuenta = NewProcedureViewModel(repositorio, FakeArchivos(), FakeBorradorLocal(), perfilCuenta = { cuenta })
+        conCuenta.onOrigenElegido(OrigenTramite.FORMATO)
+        conCuenta.onFormatoElegido(poder)
+
+        conCuenta.onContinuar()
+
+        val estado = conCuenta.uiState.value
+        assertEquals(PasoAsistente.ANTECEDENTES, estado.paso)
+        assertEquals("11.111.111-1", estado.rut)
+        assertEquals("Cliente", estado.nombre)
+        assertEquals("Demo", estado.apellido)
+        assertEquals("Cliente Demo", estado.solicitanteDeLaCuenta)
+    }
+
+    @Test
+    fun cambiarAEmpresa_dejaLosCamposVaciosParaOtraPersona() {
+        val conCuenta = NewProcedureViewModel(repositorio, FakeArchivos(), FakeBorradorLocal(), perfilCuenta = { cuenta })
+        conCuenta.onOrigenElegido(OrigenTramite.FORMATO)
+        conCuenta.onFormatoElegido(poder)
+        conCuenta.onContinuar()
+
+        conCuenta.onTipoPersonaChange(TipoPersona.EMPRESA)
+
+        assertEquals("", conCuenta.uiState.value.rut)
+        assertNull(conCuenta.uiState.value.solicitanteDeLaCuenta)
+
+        // Al volver a persona natural, vuelven los datos de la cuenta
+        conCuenta.onTipoPersonaChange(TipoPersona.NATURAL)
+        assertEquals("11.111.111-1", conCuenta.uiState.value.rut)
     }
 }

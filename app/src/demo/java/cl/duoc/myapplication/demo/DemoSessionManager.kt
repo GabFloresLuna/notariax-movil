@@ -9,7 +9,10 @@ import kotlinx.coroutines.flow.asSharedFlow
 /** Sesión de demostración: vive solo en memoria (al cerrar la app hay que volver a entrar). */
 class DemoSessionManager(
     // F3-T5: al cerrar sesión se borra el borrador del asistente (no debe verlo otro usuario)
-    private val alCerrarSesion: suspend () -> Unit = {}
+    private val alCerrarSesion: suspend () -> Unit = {},
+    // F9-T3: la demo vive en memoria; un borrador que quedó de una ejecución anterior
+    // (o de otra cuenta) ya no corresponde a nada, así que se limpia al entrar
+    private val alIniciarSesion: suspend () -> Unit = {}
 ) : SessionManager {
 
     private val _sesionExpirada = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
@@ -34,6 +37,7 @@ class DemoSessionManager(
         this.token = token
         this.rol = rol
         this.nombre = nombre
+        alIniciarSesion()
     }
 
     override suspend fun cerrarSesion() {

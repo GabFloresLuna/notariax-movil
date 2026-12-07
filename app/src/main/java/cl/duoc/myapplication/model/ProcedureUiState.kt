@@ -108,6 +108,8 @@ data class ProcedureUiState(
     val vistaPreviaFirma: VistaPreviaFirma? = null,
     // F9-T2: dónde dejó el usuario la firma sobre la última página (null = aún no la ubica)
     val ubicacionFirma: UbicacionFirma? = null,
+    // F9-T3: nombre de la cuenta cuyos datos se usaron como solicitante (null = los escribió el usuario)
+    val solicitanteDeLaCuenta: String? = null,
     // F4-T3: la firma notariada exige pasar antes por la validación de identidad (simulada)
     val identidadVerificada: Boolean = false,
     // F4-T4: el trámite tal como quedó en el servidor al enviarlo (para el comprobante)

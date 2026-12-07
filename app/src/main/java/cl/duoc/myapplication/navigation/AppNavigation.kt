@@ -179,8 +179,15 @@ fun appNavigation(
                     )
                 }
 
-                composable<MiFirma> {
-                    MiFirmaScreen(onNavigateBack = { navController.popBackStack() })
+                composable<MiFirma> { entrada ->
+                    val alInicio = {
+                        navController.navigate(MainMenu) { popUpTo(navController.graph.id) { inclusive = true } }
+                    }
+                    if (entrada.toRoute<MiFirma>().despuesDelRegistro) {
+                        MiFirmaScreen(onNavigateBack = alInicio, onListo = alInicio)
+                    } else {
+                        MiFirmaScreen(onNavigateBack = { navController.popBackStack() })
+                    }
                 }
 
                 // Visor de documentos (PDF e imágenes), se abre desde el formulario y desde el detalle
@@ -220,7 +227,14 @@ fun appNavigation(
                     composable<Register> {
                         RegisterScreen(
                             onNavigateBack = { navController.popBackStack() },
-                            onRegisterSuccess = { navController.popBackStack() }
+                            onRegisterSuccess = { navController.popBackStack() },
+                            // F9-T3: la sesión ya quedó abierta; la cuenta se completa con la firma
+                            onCuentaLista = { guardarFirma ->
+                                ProgramadorRevisiones.revisarAhora(context)
+                                navController.navigate(if (guardarFirma) MiFirma(despuesDelRegistro = true) else MainMenu) {
+                                    popUpTo(navController.graph.id) { inclusive = true }
+                                }
+                            }
                         )
                     }
                 }

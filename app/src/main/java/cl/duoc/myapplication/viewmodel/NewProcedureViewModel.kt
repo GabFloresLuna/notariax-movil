@@ -9,6 +9,7 @@ import cl.duoc.myapplication.data.repository.ProcedureRepository
 import cl.duoc.myapplication.data.repository.mensajeParaUsuario
 import cl.duoc.myapplication.domain.AsistenteTramite
 import cl.duoc.myapplication.domain.BorradorAsistente
+import cl.duoc.myapplication.domain.DatosDeLaCuenta
 import cl.duoc.myapplication.domain.DocumentoFormato
 import cl.duoc.myapplication.domain.FirmaDibujada
 import cl.duoc.myapplication.domain.Formato
@@ -21,6 +22,7 @@ import cl.duoc.myapplication.model.DatosTramite
 import cl.duoc.myapplication.model.Documento
 import cl.duoc.myapplication.model.EstadoGuardado
 import cl.duoc.myapplication.model.MecanismoFirma
+import cl.duoc.myapplication.model.PerfilUsuario
 import cl.duoc.myapplication.model.ProcedureStatus
 import cl.duoc.myapplication.model.ProcedureUiState
 import cl.duoc.myapplication.model.TipoFirma
@@ -50,7 +52,9 @@ class NewProcedureViewModel(
     private val repository: ProcedureRepository,
     private val archivos: ArchivosRepository,
     private val borradorLocal: BorradorLocal,
-    private val ahora: () -> Long = System::currentTimeMillis
+    private val ahora: () -> Long = System::currentTimeMillis,
+    // F9-T3: datos de la cuenta con sesión abierta, para completar al solicitante
+    private val perfilCuenta: suspend () -> PerfilUsuario? = { null }
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ProcedureUiState())
@@ -65,9 +69,12 @@ class NewProcedureViewModel(
     // Cambia al descartar o terminar el trámite: un guardado que responda tarde ya no aplica
     private var generacion = 0
 
+    private var cuenta: PerfilUsuario? = null
+
     init {
         cargarFormatos()
         recuperarBorradorLocal()
+        viewModelScope.launch { cuenta = runCatching { perfilCuenta() }.getOrNull() }
     }
 
     // --- Borrador (F3-T5) ---
@@ -234,8 +241,8 @@ class NewProcedureViewModel(
                 rutError = null, nombreError = null, apellidoError = null, razonSocialError = null,
                 direccionError = null, representanteError = null,
                 firmantes = emptyList(), nombreFirmante = "", correoFirmante = "",
-                nombreFirmanteError = null, correoFirmanteError = null
-            )
+                nombreFirmanteError = null, correoFirmanteError = null, solicitanteDeLaCuenta = null
+            ).let { limpio -> DatosDeLaCuenta.aplicar(limpio, cuenta, cambiarTipo = false) }
         }
     }
 
@@ -385,7 +392,9 @@ class NewProcedureViewModel(
         if (siguiente == null) {
             _eventos.trySend(NuevoTramiteEvento.IrAFirmar(estado.tipoFirma))
         } else {
-            _uiState.value = estado.copy(paso = siguiente, intentoAvanzar = false, borradorRecuperado = false)
+            val avanzado = estado.copy(paso = siguiente, intentoAvanzar = false, borradorRecuperado = false)
+            // F9-T3: el solicitante parte con los datos de la cuenta (solo si está vacío)
+            _uiState.value = if (siguiente == PasoAsistente.ANTECEDENTES) DatosDeLaCuenta.aplicar(avanzado, cuenta) else avanzado
         }
         guardarAvance()
     }

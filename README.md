@@ -205,7 +205,7 @@ NotariaX revisó la entrega de `main` y pidió: (1) separar mejor el registro de
 
 - [x] Firma guardada en el perfil («Mi firma») y botón «Usar mi firma guardada» al firmar.
 - [x] Ubicar y ajustar el tamaño de la firma sobre el documento (en el PDF del formato y en los PDF que sube el cliente).
-- [ ] Cuenta y trámites como etapas separadas (completar la cuenta al registrarse).
+- [x] Cuenta y trámites como etapas separadas: al registrarse se entra de inmediato y se propone guardar la firma; el paso «Antecedentes» parte con los datos de la cuenta; el inicio muestra «1 Tu cuenta (una vez) → 2 Tus trámites (cada vez)».
 - [ ] Video y presentación con la explicación de cada proceso.
 
 ## Equipo

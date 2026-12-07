@@ -1,6 +1,7 @@
 package cl.duoc.myapplication.ui.screen
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -9,12 +10,15 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.Login
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.AccountCircle
@@ -44,6 +48,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -196,6 +201,11 @@ private fun InicioContenido(
 
             estado.resumen.total == 0 -> Column(modificador) {
                 Saludo(nombre = estado.nombreUsuario, modifier = Modifier.padding(Dimens.EspacioM))
+                CuentaYTramites(
+                    onCuenta = { onPestana(PestanaCliente.PERFIL) },
+                    onTramites = onNuevoTramite,
+                    modifier = Modifier.padding(start = Dimens.EspacioM, end = Dimens.EspacioM, bottom = Dimens.EspacioM)
+                )
                 estado.borradorPendiente?.let { borrador ->
                     TarjetaBorrador(borrador, onContinuar = onNuevoTramite, modifier = Modifier.padding(horizontal = Dimens.EspacioM))
                 }
@@ -217,6 +227,7 @@ private fun InicioContenido(
                 onVerificar = onVerificar,
                 onFormatos = onFormatos,
                 onAbrirTramite = onAbrirTramite,
+                onCuenta = { onPestana(PestanaCliente.PERFIL) },
                 modifier = modificador
             )
         }
@@ -232,6 +243,7 @@ private fun Panel(
     onVerificar: () -> Unit,
     onFormatos: () -> Unit,
     onAbrirTramite: (String) -> Unit,
+    onCuenta: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val resumen = estado.resumen
@@ -264,6 +276,10 @@ private fun Panel(
         }
 
         item(key = "contadores", contentType = "contadores") { Contadores(contadores = resumen.contadores, onClick = onMisTramitesGrupo) }
+
+        item(key = "cuenta-y-tramites", contentType = "cuenta-y-tramites") {
+            CuentaYTramites(onCuenta = onCuenta, onTramites = onNuevoTramite)
+        }
 
         item(key = "accesos", contentType = "accesos") {
             AccesosRapidos(onNuevoTramite = onNuevoTramite, onVerificar = onVerificar, onFormatos = onFormatos)
@@ -299,6 +315,57 @@ private fun Saludo(nombre: String, modifier: Modifier = Modifier) {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+    }
+}
+
+/**
+ * F9-T3: separa las dos etapas que NotariaX vio confundidas: la cuenta (datos y firma) se
+ * prepara una sola vez; los trámites se crean cada vez que se necesitan.
+ */
+@Composable
+private fun CuentaYTramites(onCuenta: () -> Unit, onTramites: () -> Unit, modifier: Modifier = Modifier) {
+    Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Etapa(numero = 1, titulo = "Tu cuenta", frecuencia = "una vez", onClick = onCuenta, modifier = Modifier.weight(1f))
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.outline,
+            modifier = Modifier.padding(horizontal = Dimens.EspacioXs).size(18.dp)
+        )
+        Etapa(numero = 2, titulo = "Tus trámites", frecuencia = "cada vez", onClick = onTramites, modifier = Modifier.weight(1f))
+    }
+}
+
+/** Una etapa de la franja: número dorado, nombre y cada cuánto se hace. Se puede tocar (≥ 48 dp). */
+@Composable
+private fun Etapa(numero: Int, titulo: String, frecuencia: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier
+            .heightIn(min = 48.dp)
+            .clip(MaterialTheme.shapes.medium)
+            .clickable(role = Role.Button, onClickLabel = "Abrir $titulo", onClick = onClick)
+            .padding(horizontal = Dimens.EspacioXs, vertical = Dimens.EspacioS),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Dimens.EspacioS)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(28.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.primary),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = numero.toString(),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onPrimary
+            )
+        }
+        Column {
+            Text(text = titulo, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            Text(text = frecuencia, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }
 

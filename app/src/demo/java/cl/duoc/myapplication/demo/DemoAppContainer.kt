@@ -28,7 +28,10 @@ class DemoAppContainer(context: Context) : AppContainer {
     override val proveedorFirma: ProveedorFirmaAvanzada = MockProveedorFirma()
 
     // F7-T1: al salir también se borran las copias temporales de documentos (la lambda corre al cerrar sesión)
-    private val sesionDemo = DemoSessionManager { borradorLocal.borrar(); archivos.borrarTemporales() }
+    private val sesionDemo = DemoSessionManager(
+        alCerrarSesion = { borradorLocal.borrar(); archivos.borrarTemporales() },
+        alIniciarSesion = { borradorLocal.borrar() }
+    )
 
     override val sessionManager: SessionManager = sesionDemo
     private val authDemo = DemoAuthRepository(sesionDemo)
