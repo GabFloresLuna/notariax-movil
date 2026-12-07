@@ -12,12 +12,27 @@ El ciclo completo de un trámite notarial digital, con tres perfiles:
 
 | Perfil | Qué puede hacer |
 | --- | --- |
-| **Cliente** (persona natural o empresa) | Crear un trámite desde un **formato** del catálogo o con **documentos propios** (PDF, imagen o foto), en un asistente de 5 pasos que guarda el borrador solo. Firmar con **firma simple** (dibujada), **avanzada** (e-token o certificado, simulados) o **notariada** (con validación de identidad simulada). Varios firmantes para empresas. Seguir el estado y el historial, corregir lo que el notario observó y descargar o compartir el documento final con su código **NX** y su QR. |
+| **Cliente** (persona natural o empresa) | Crear un trámite desde un **formato** del catálogo o con **documentos propios** (PDF, imagen o foto), en un asistente de 5 pasos que guarda el borrador solo. Firmar con **firma simple** (dibujada), **avanzada** (e-token o certificado, simulados) o **notariada** (con validación de identidad simulada). Varios firmantes para empresas. Guardar su **firma en el perfil** para ponerla con un toque en cada trámite. Seguir el estado y el historial, corregir lo que el notario observó y descargar o compartir el documento final con su código **NX** y su QR. |
 | **Notario** | Bandeja de revisión con filtros y contadores; tomar un trámite, revisar antecedentes y documentos con un checklist, **aprobar**, **devolver con observaciones** o **rechazar** con motivo. En tablets y pantallas anchas, lista y detalle lado a lado. |
 | **Administrador** | Panel con métricas de trámites por estado y la lista de usuarios. |
 | **Cualquiera, sin sesión** | **Verificar** un documento con su código NX o escaneando el QR. |
 
 Además: tema claro y oscuro, desbloqueo con huella **simulado**, avisos (notificaciones) cuando cambia el estado de un trámite, funciona sin internet mostrando la última lista guardada, y textos y botones accesibles para TalkBack.
+
+### Cómo funciona un trámite, paso a paso
+
+La app separa dos momentos: **tu cuenta**, que se crea una sola vez, y **tus trámites**, que se crean cada vez que se necesita uno.
+
+| Etapa | Quién | Qué pasa en la app | Para qué sirve |
+| --- | --- | --- | --- |
+| 1. Crear la cuenta | Cliente | «Crear mi cuenta» con nombre, RUT ficticio, correo y tipo (persona o empresa). En el perfil, «Mi firma» guarda su firma dibujada. | Identificar a quien firma. La firma se dibuja una vez y se reutiliza. |
+| 2. Armar el trámite | Cliente | Asistente de 5 pasos: origen (formato del catálogo o documentos propios), antecedentes, documentos, tipo de firma y resumen. Cada paso se valida antes de avanzar y el borrador se guarda solo. | Que el trámite llegue completo al notario, sin omisiones. |
+| 3. Firmar | Cliente | Firma simple (dibujada o la guardada), avanzada (e-token o certificado simulados) o notariada (con validación de identidad simulada). Vista previa sobre el documento. Al enviar, comprobante con código NX y QR. | Dejar constancia de la voluntad de quien firma, con el nivel de firma que exige el documento. |
+| 4. Revisar | Notario | Bandeja con los trámites enviados; toma uno, revisa antecedentes y documentos con un checklist y decide: aprobar, observar (con comentarios) o rechazar. | Controlar la legalidad y la calidad de lo que se firma. |
+| 5. Corregir (si hay observaciones) | Cliente | Ve las observaciones en el detalle, corrige datos o reemplaza documentos y reenvía. Todo queda en el historial. | Resolver los problemas sin empezar de cero ni ir a la notaría. |
+| 6. Finalizar y verificar | Notario y cualquiera | El notario aprueba y finaliza; el cliente descarga el documento final sellado con código NX y QR. Cualquiera, sin cuenta, lo verifica escaneando el QR. | Que terceros (un banco, una empresa) confirmen que el documento es auténtico. |
+
+En cada etapa el cliente ve el estado del trámite y recibe un aviso cuando cambia.
 
 **Estados del trámite:** `BORRADOR → PENDIENTE_FIRMA → ENVIADO → EN_REVISION → APROBADO → FINALIZADO`, con `OBSERVADO` (vuelve a `ENVIADO` al corregir), `RECHAZADO` y `CANCELADO`. El diagrama completo está en [`docs/arquitectura.md`](docs/arquitectura.md).
 
@@ -43,6 +58,13 @@ En tablet horizontal, el notario ve la lista y el detalle a la vez:
 | **xano** | La versión conectada al servidor real (backend en Xano). | Servidor Xano; sesión y última lista guardadas en el teléfono (Room, token cifrado con Keystore). |
 
 Las dos se pueden instalar a la vez (la demo usa el sufijo `.demo`). Para conectar la versión xano a otro servidor, ver [`docs/conectar-otro-servidor.md`](docs/conectar-otro-servidor.md).
+
+## Datos, privacidad y simulaciones
+
+- **Todo es ficticio:** usuarios, RUT (con dígito verificador válido, pero inventados), empresas (`Empresa Demo SpA`), correos `@notariax.test`, documentos y códigos.
+- **Se simula:** firma electrónica avanzada, e-token, certificados, validación de identidad, desbloqueo con huella, pagos y videollamada. No se captura ni se guarda biometría.
+- **En el teléfono:** el token de sesión va cifrado con Android Keystore; la firma guardada en el perfil queda en la carpeta privada de la app, separada por cuenta, y no se borra al cerrar sesión (se puede borrar desde «Mi firma»).
+- **En el servidor (versión xano):** trámites, documentos (en base64, máximo 2 MB por archivo y 3 por trámite) e historial.
 
 ## Usuarios de prueba
 
@@ -116,18 +138,75 @@ El CI de GitHub Actions ([`.github/workflows/android.yml`](.github/workflows/and
 | JUnit4, MockK, Turbine, MockWebServer, Compose UI Test | Pruebas |
 | ktlint (+ reglas de Compose) y Android Lint | Calidad del código |
 
+## Estructura del proyecto
+
+```
+app/src/
+├── main/java/cl/duoc/myapplication/
+│   ├── data/          # repositorios, Room, Retrofit (Xano), archivos y PDF, firma guardada, avisos
+│   ├── di/            # contenedor de dependencias (sin librerías de inyección)
+│   ├── domain/        # reglas del negocio: máquina de estados, formatos, firmas, validaciones
+│   ├── model/         # modelos, estados de pantalla y DTOs de la API
+│   ├── navigation/    # rutas tipadas y grafo de navegación
+│   ├── ui/            # pantallas, componentes Nx* y tema NotariaX
+│   ├── validation/    # RUT, correo y otros validadores
+│   └── viewmodel/     # un ViewModel por pantalla
+├── demo/  xano/       # lo propio de cada flavor (datos en memoria o servidor real)
+├── test/  testDemo/   # pruebas unitarias
+└── androidTest/  androidTestDemo/   # pruebas de UI
+baselineprofile/       # perfil de arranque (Baseline Profile)
+docs/                  # documentación, capturas y kit de venta
+```
+
+Más detalle en [`docs/arquitectura.md`](docs/arquitectura.md).
+
 ## Documentación
+
+**Del caso**
 
 | Documento | Contenido |
 | --- | --- |
-| [`docs/arquitectura.md`](docs/arquitectura.md) | Capas, paquetes, flavors y diagrama de estados |
+| [`docs/Caso_DSY1105-03_NotariaX_Caso1.pdf`](docs/Caso_DSY1105-03_NotariaX_Caso1.pdf) | Enunciado del caso NotariaX (DSY1105) |
+| [`docs/Flujo 1.png`](docs/Flujo%201.png) | Diagrama del flujo del trámite |
+
+**Para usar y probar la app**
+
+| Documento | Contenido |
+| --- | --- |
 | [`docs/manual-usuario.md`](docs/manual-usuario.md) | Cómo usar la app como cliente, notario y administrador |
-| [`docs/xano-endpoints.md`](docs/xano-endpoints.md) | Endpoints del backend Xano |
 | [`docs/casos-de-prueba.md`](docs/casos-de-prueba.md) | Casos de prueba y su resultado |
+| [`docs/capturas/`](docs/capturas/) | 15 capturas en tema oscuro y claro, teléfono y tablet |
+
+**Técnica**
+
+| Documento | Contenido |
+| --- | --- |
+| [`docs/arquitectura.md`](docs/arquitectura.md) | Capas, paquetes, flavors, diagrama de estados y navegación |
+| [`docs/xano-endpoints.md`](docs/xano-endpoints.md) | Endpoints del backend Xano |
+| [`docs/conectar-otro-servidor.md`](docs/conectar-otro-servidor.md) | Cómo apuntar la versión xano a otro servidor |
+| [`docs/release.md`](docs/release.md) | Firma y compilación del APK de release |
+| [`docs/rendimiento.md`](docs/rendimiento.md) | Listas, estabilidad de Compose y Baseline Profile |
 | [`docs/limitaciones-y-trabajo-futuro.md`](docs/limitaciones-y-trabajo-futuro.md) | Qué se simula hoy y cómo seguir |
-| [`docs/PLAN_MEJORA_NOTARIAX.md`](docs/PLAN_MEJORA_NOTARIAX.md) | Hoja de ruta por fases y tareas |
+
+**Gestión del proyecto y presentación**
+
+| Documento | Contenido |
+| --- | --- |
+| [`docs/PLAN_MEJORA_NOTARIAX.md`](docs/PLAN_MEJORA_NOTARIAX.md) | Hoja de ruta por fases y tareas, con su avance (incluye la Fase 9: feedback de NotariaX) |
 | [`docs/RESUMEN_DEL_TRABAJO.md`](docs/RESUMEN_DEL_TRABAJO.md) | Resumen sin tecnicismos de lo hecho |
-| [`docs/release.md`](docs/release.md), [`docs/rendimiento.md`](docs/rendimiento.md) | Firma de release y rendimiento |
+| [`docs/kit-venta/one-pager.md`](docs/kit-venta/one-pager.md) | Propuesta en una página: problema, solución, beneficios y hoja de ruta |
+| [`docs/kit-venta/guion-demo.md`](docs/kit-venta/guion-demo.md) | Guion de demo de 5 minutos |
+| [`docs/kit-venta/guion-presentacion.md`](docs/kit-venta/guion-presentacion.md) | Guion de presentación completa (unos 10 minutos) |
+| [`docs/kit-venta/guion-video.md`](docs/kit-venta/guion-video.md) | Guion del video para el cliente, por escenas |
+
+## Feedback de NotariaX (Fase 9)
+
+NotariaX revisó la entrega de `main` y pidió: (1) separar mejor el registro del usuario de la creación de documentos; (2) poder ubicar la firma dentro del documento y guardarla para usarla después; (3) un video que explique el objetivo de cada proceso. El avance está en la Fase 9 del [plan](docs/PLAN_MEJORA_NOTARIAX.md):
+
+- [x] Firma guardada en el perfil («Mi firma») y botón «Usar mi firma guardada» al firmar.
+- [ ] Ubicar y ajustar el tamaño de la firma sobre el documento.
+- [ ] Cuenta y trámites como etapas separadas (completar la cuenta al registrarse).
+- [ ] Video y presentación con la explicación de cada proceso.
 
 ## Equipo
 
@@ -144,3 +223,4 @@ Docente: Álvaro Maurelia
 - **Control de versiones:** ramas por integrante, integradas a `main` mediante Pull Requests.
 - **Gestión de tareas:** [tablero de Trello](https://trello.com/invite/b/6ab2c63ef0608de7d0555359/ATTIc47aa4f011b04f162c9220c8a5732f3947094E64/notariax-movil).
 - **Documentación del caso:** carpeta [`docs/`](docs/).
+- **Asistentes de IA:** los archivos de configuración de asistentes de código (instrucciones, *skills*, *prompts*) se mantienen en el equipo local de cada integrante y no se suben al repositorio (ver `.gitignore`).

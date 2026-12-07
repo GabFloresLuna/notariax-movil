@@ -32,7 +32,7 @@ El botón **Continuar** solo avanza cuando el paso está completo; si falta algo
 
 ### Firmar
 
-- **Firma simple:** dibuja tu firma con el dedo, revisa la vista previa sobre el documento y confirma.
+- **Firma simple:** dibuja tu firma con el dedo (o toca **Usar mi firma guardada** si la guardaste en tu perfil), revisa la vista previa sobre el documento y confirma. Marca **Guardar esta firma en mi perfil** para usarla en tus próximos trámites.
 - **Firma avanzada (simulada):** elige el mecanismo:
   - **e-token:** toca **Generar código de vinculación**; en un trámite real se confirmaría desde el computador con el e-token conectado. La demo simula la confirmación (y también el caso en que no confirmas a tiempo).
   - **Certificado digital:** ingresa un PIN de prueba con **Verificar con PIN**.
@@ -69,7 +69,7 @@ Pestaña **Verificar** (o **Verificar un documento** desde el inicio de sesión)
 
 ### Perfil
 
-Tus datos, **Preferencias** (tema oscuro, claro o del sistema; notificaciones; desbloqueo con huella **simulado**), **Ayuda**, **Contacto**, **Acerca de** y **Cerrar sesión**.
+Tus datos, **Mi firma** (dibuja tu firma una vez y queda guardada solo en este teléfono para usarla al firmar; la puedes cambiar o borrar), **Preferencias** (tema oscuro, claro o del sistema; notificaciones; desbloqueo con huella **simulado**), **Ayuda**, **Contacto**, **Acerca de** y **Cerrar sesión**.
 
 ## Notario
 

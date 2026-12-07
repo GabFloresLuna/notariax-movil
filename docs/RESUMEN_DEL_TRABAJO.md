@@ -93,7 +93,7 @@ La forma más simple es instalar la versión **demo** en un celular o emulador y
 
 ---
 
-## Estado al 03-12-2026
+## Estado al 06-12-2026
 
 - ✅ Fase 0 completa.
 - ✅ Fase 1 completa (tema, piezas visuales, inicio y bienvenida, nombre e ícono, animaciones).
@@ -101,6 +101,9 @@ La forma más simple es instalar la versión **demo** en un celular o emulador y
 - ✅ Fase 3 terminada: inicio con resumen y barra de navegación, "Mis trámites" con pestañas, buscador y filtros, el asistente "Nuevo trámite" de 5 pasos con catálogo de formatos, el PDF que se arma solo desde el formato, el guardado automático como borrador, la corrección tras observaciones y el perfil.
 - ✅ Fase 4 completa: firma simple con grosor, tinta, deshacer y vista previa en el documento (F4-T1); firma avanzada simulada con certificado de prueba y PIN `1234`, e-token con código de vinculación que expira, y compra simulada de la firma (F4-T2); firma notariada con validación de identidad simulada, sin cámara ni imágenes del rostro, y revisión obligatoria del notario (F4-T3); y al enviar, un comprobante con el código `NX-XXXXXX`, su QR, botón para compartirlo sin datos personales y acceso al trámite (F4-T4).
 - ✅ Fase 5 simple: inicio del notario con bandeja y revisión (aprobar, devolver con observaciones por documento, rechazar); el administrador tiene un panel con métricas generales, el catálogo de formatos y los usuarios (F5-T4).
-- ⏳ Fase 6 en curso: verificador público de documentos con código NX o escaneo del QR, también sin iniciar sesión (F6-T1).
-- ⏳ Fases 6 a 8: por hacer.
+- ✅ Fase 6 completa: verificador público con código NX o QR, avisos cuando cambia un trámite, desbloqueo con huella simulado, varios firmantes para empresas, descarga del documento final sellado y boleta simulada.
+- ✅ Fase 7 completa: sesión cifrada, mensajes de error claros con «Reintentar», versión de release liviana, accesibilidad, tablets (lista y detalle lado a lado), rendimiento y revisión automática del estilo del código.
+- ✅ Fase 8 casi completa: pruebas automáticas, usuarios demo, casos de prueba, revisión automática en GitHub y documentación. Falta terminar el video (F8-T6).
+- ⏳ Fase 9 (comentarios de NotariaX sobre la entrega): ya se puede **guardar la firma en el perfil** y ponerla con un toque al firmar. Faltan: ubicar la firma dentro del documento, separar mejor la cuenta de los trámites y el video con explicación de cada proceso.
+- ✅ Arreglo (06-12-2026): el teclado ya no tapa los campos donde se escribe (asistente de trámite, registro y demás pantallas con texto).
 - El plan completo está en `docs/PLAN_MEJORA_NOTARIAX.md`.
