@@ -31,12 +31,17 @@
 }
 -keepclassmembers class cl.duoc.myapplication.domain.BorradorAsistente { <fields>; <init>(...); }
 -keepclassmembers class cl.duoc.myapplication.domain.Formato { <fields>; <init>(...); }
+# F9-T1: firma guardada en el perfil (JSON con Gson)
+-keepclassmembers class cl.duoc.myapplication.domain.FirmaDibujada { <fields>; <init>(...); }
+-keepclassmembers class cl.duoc.myapplication.domain.PuntoFirma { <fields>; <init>(...); }
 -keepclassmembers class cl.duoc.myapplication.domain.CampoFormato { <fields>; <init>(...); }
 -keepclassmembers enum cl.duoc.myapplication.domain.** { <fields>; }
 # Los nombres de estas clases no importan (Gson usa los de los campos), pero sí que no se fusionen
 -keep,allowobfuscation class cl.duoc.myapplication.model.**
 -keep,allowobfuscation class cl.duoc.myapplication.domain.BorradorAsistente
 -keep,allowobfuscation class cl.duoc.myapplication.domain.Formato
+-keep,allowobfuscation class cl.duoc.myapplication.domain.FirmaDibujada
+-keep,allowobfuscation class cl.duoc.myapplication.domain.PuntoFirma
 -keep,allowobfuscation class cl.duoc.myapplication.domain.CampoFormato
 
 # Trazas legibles en los reportes de errores (mapping.txt se guarda con cada release)

@@ -49,4 +49,29 @@ class FirmaManuscritaTest {
         val f = FirmaManuscrita.desdePixeles(listOf(listOf(1f to 1f)), 0f, 0f, GrosorTrazo.FINO, ColorTinta.NEGRA)
         assertEquals("Dibuja tu firma para continuar", FirmaManuscrita.validar(f))
     }
+
+    // --- F9-T1: cargar una firma guardada en el recuadro ---
+
+    @Test
+    fun aPixeles_conLaMismaProporcion_devuelveLosPuntosOriginales() {
+        val original = listOf(100f to 300f, 300f to 100f, 900f to 350f)
+        val pixeles = FirmaManuscrita.aPixeles(firma(original), 1000f, 400f)
+        pixeles[0].zip(original).forEach { (obtenido, esperado) ->
+            assertEquals(esperado.first, obtenido.first, 0.01f)
+            assertEquals(esperado.second, obtenido.second, 0.01f)
+        }
+    }
+
+    @Test
+    fun aPixeles_enUnRecuadroMasAngosto_seAjustaSinDeformarYCentrada() {
+        // Firma de 2,5:1 en un recuadro de 500 x 400: ocupa 500 x 200, centrada en el alto
+        val pixeles = FirmaManuscrita.aPixeles(firma(listOf(0f to 0f, 1000f to 400f)), 500f, 400f)
+        assertEquals(0f to 100f, pixeles[0][0])
+        assertEquals(500f to 300f, pixeles[0][1])
+    }
+
+    @Test
+    fun aPixeles_sinTamano_noDevuelveTrazos() {
+        assertEquals(emptyList<List<Pair<Float, Float>>>(), FirmaManuscrita.aPixeles(firma(listOf(1f to 1f)), 0f, 400f))
+    }
 }

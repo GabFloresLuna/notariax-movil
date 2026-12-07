@@ -57,6 +57,20 @@ object FirmaManuscrita {
         )
     }
 
+    /**
+     * F9-T1: lo contrario de [desdePixeles], para cargar una firma guardada en un recuadro de
+     * [ancho] x [alto] píxeles. Si el recuadro tiene otra proporción, la firma se ajusta sin
+     * deformarse y queda centrada.
+     */
+    fun aPixeles(firma: FirmaDibujada, ancho: Float, alto: Float): List<List<Pair<Float, Float>>> {
+        if (ancho <= 0f || alto <= 0f || firma.proporcion <= 0f) return emptyList()
+        val altoFirma = minOf(alto, ancho / firma.proporcion)
+        val anchoFirma = altoFirma * firma.proporcion
+        val x0 = (ancho - anchoFirma) / 2
+        val y0 = (alto - altoFirma) / 2
+        return firma.trazos.map { trazo -> trazo.map { x0 + it.x * anchoFirma to y0 + it.y * altoFirma } }
+    }
+
     /** null si la firma sirve; si no, el mensaje para el usuario. */
     fun validar(firma: FirmaDibujada): String? = when {
         firma.trazos.none { it.isNotEmpty() } -> "Dibuja tu firma para continuar"

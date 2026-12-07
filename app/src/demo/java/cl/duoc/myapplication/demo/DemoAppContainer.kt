@@ -8,6 +8,8 @@ import cl.duoc.myapplication.data.avisos.NotificacionesTramites
 import cl.duoc.myapplication.data.avisos.RevisorDeTramites
 import cl.duoc.myapplication.data.borrador.BorradorEnArchivo
 import cl.duoc.myapplication.data.borrador.BorradorLocal
+import cl.duoc.myapplication.data.firma.FirmaGuardadaEnArchivo
+import cl.duoc.myapplication.data.firma.FirmaGuardadaRepository
 import cl.duoc.myapplication.data.firma.MockProveedorFirma
 import cl.duoc.myapplication.data.preferences.DataStorePreferenciasApp
 import cl.duoc.myapplication.data.preferences.PreferenciasApp
@@ -36,6 +38,9 @@ class DemoAppContainer(context: Context) : AppContainer {
     private val tramitesDemo = DemoProcedureRepository(sesionDemo, archivos = archivos)
     override val procedureRepository: ProcedureRepository = tramitesDemo
     override val adminRepository: AdminRepository = DemoAdminRepository(sesionDemo, tramitesDemo, authDemo)
+
+    // F9-T1: la firma guardada sí queda en el teléfono (archivo privado), separada por cuenta demo
+    override val firmaGuardada: FirmaGuardadaRepository = FirmaGuardadaEnArchivo(context) { authDemo.getUsuarioLogueado() }
 
     // F6-T2: en la demo los cambios los hace el notario demo en el mismo teléfono
     private val appContext = context.applicationContext

@@ -43,7 +43,7 @@
         <error line="380" column="5" source="standard:kdoc" />
     </file>
     <file name="src/main/java/cl/duoc/myapplication/di/AppContainer.kt">
-        <error line="53" column="1" source="standard:kdoc" />
+        <error line="58" column="1" source="standard:kdoc" />
     </file>
     <file name="src/main/java/cl/duoc/myapplication/domain/RevisionTramite.kt">
         <error line="19" column="141" source="standard:max-line-length" />
@@ -61,8 +61,8 @@
         <error line="15" column="1" source="standard:kdoc" />
     </file>
     <file name="src/main/java/cl/duoc/myapplication/navigation/AppNavigation.kt">
-        <error line="72" column="5" source="compose:naming-check" />
-        <error line="75" column="5" source="compose:lambda-param-in-effect" />
+        <error line="73" column="5" source="compose:naming-check" />
+        <error line="76" column="5" source="compose:lambda-param-in-effect" />
     </file>
     <file name="src/main/java/cl/duoc/myapplication/ui/components/CustomRadioButton.kt">
         <error line="33" column="5" source="compose:parameter-naming" />
@@ -135,11 +135,11 @@
         <error line="519" column="141" source="standard:max-line-length" />
     </file>
     <file name="src/main/java/cl/duoc/myapplication/ui/screen/PerfilScreen.kt">
-        <error line="104" column="5" source="compose:modifier-missing-check" />
-        <error line="107" column="5" source="compose:lambda-param-in-effect" />
-        <error line="120" column="141" source="standard:max-line-length" />
-        <error line="143" column="141" source="standard:max-line-length" />
-        <error line="223" column="141" source="standard:max-line-length" />
+        <error line="108" column="5" source="compose:modifier-missing-check" />
+        <error line="111" column="5" source="compose:lambda-param-in-effect" />
+        <error line="125" column="141" source="standard:max-line-length" />
+        <error line="148" column="141" source="standard:max-line-length" />
+        <error line="244" column="141" source="standard:max-line-length" />
     </file>
     <file name="src/main/java/cl/duoc/myapplication/ui/screen/RegisterScreen.kt">
         <error line="3" column="1" source="standard:no-wildcard-imports" />
@@ -156,13 +156,13 @@
         <error line="450" column="141" source="standard:max-line-length" />
     </file>
     <file name="src/main/java/cl/duoc/myapplication/ui/screen/SimpleSignatureScreen.kt">
-        <error line="99" column="5" source="compose:param-order-check" />
-        <error line="103" column="5" source="compose:lambda-param-in-effect" />
-        <error line="103" column="5" source="compose:parameter-naming" />
-        <error line="165" column="13" source="compose:param-order-check" />
-        <error line="178" column="5" source="compose:lambda-param-event-trailing" />
-        <error line="227" column="140" source="standard:max-line-length" />
-        <error line="337" column="141" source="standard:max-line-length" />
+        <error line="96" column="5" source="compose:param-order-check" />
+        <error line="101" column="5" source="compose:lambda-param-in-effect" />
+        <error line="101" column="5" source="compose:parameter-naming" />
+        <error line="174" column="13" source="compose:param-order-check" />
+        <error line="188" column="5" source="compose:lambda-param-event-trailing" />
+        <error line="265" column="140" source="standard:max-line-length" />
+        <error line="304" column="141" source="standard:max-line-length" />
     </file>
     <file name="src/main/java/cl/duoc/myapplication/ui/screen/VerificarDocumentoScreen.kt">
         <error line="68" column="5" source="compose:modifier-missing-check" />

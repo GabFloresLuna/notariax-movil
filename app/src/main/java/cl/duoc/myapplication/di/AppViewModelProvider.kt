@@ -14,6 +14,7 @@ import cl.duoc.myapplication.viewmodel.ForgotPasswordViewModel
 import cl.duoc.myapplication.viewmodel.InicioViewModel
 import cl.duoc.myapplication.viewmodel.LoginViewModel
 import cl.duoc.myapplication.viewmodel.MainViewModel
+import cl.duoc.myapplication.viewmodel.MiFirmaViewModel
 import cl.duoc.myapplication.viewmodel.MisTramitesViewModel
 import cl.duoc.myapplication.viewmodel.NewProcedureViewModel
 import cl.duoc.myapplication.viewmodel.OnboardingViewModel
@@ -55,6 +56,7 @@ object AppViewModelProvider {
         initializer { PanelAdminViewModel(contenedor().adminRepository, contenedor().procedureRepository) }
         initializer { VerificadorViewModel(contenedor().procedureRepository) }
         initializer { CandadoAppViewModel(contenedor().preferenciasApp, contenedor().sessionManager) }
+        initializer { MiFirmaViewModel(contenedor().firmaGuardada) }
     }
 }
 

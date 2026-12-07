@@ -19,7 +19,26 @@ class SimpleSignatureViewModel : ViewModel() {
     val uiState: StateFlow<SimpleSignatureUiState> = _uiState.asStateFlow()
 
     /** El recuadro avisa su tamaño al dibujarse (cambia si gira la pantalla o el tamaño de letra). */
-    fun onTamanoLienzo(ancho: Float, alto: Float) = _uiState.update { it.copy(ancho = ancho, alto = alto) }
+    fun onTamanoLienzo(ancho: Float, alto: Float) = _uiState.update { estado ->
+        val conTamano = estado.copy(ancho = ancho, alto = alto)
+        estado.firmaPorCargar?.let { conTamano.conFirma(it) } ?: conTamano
+    }
+
+    /**
+     * F9-T1: pone en el recuadro la firma guardada en el perfil (reemplaza lo dibujado), con su
+     * grosor y su tinta. Si el recuadro aún no tiene tamaño, se carga apenas lo tenga.
+     */
+    fun onCargarFirma(firma: FirmaDibujada) = _uiState.update { estado ->
+        if (estado.ancho <= 0f || estado.alto <= 0f) estado.copy(firmaPorCargar = firma) else estado.conFirma(firma)
+    }
+
+    private fun SimpleSignatureUiState.conFirma(firma: FirmaDibujada) = copy(
+        trazos = FirmaManuscrita.aPixeles(firma, ancho, alto).map { trazo -> trazo.map { (x, y) -> Offset(x, y) } },
+        grosor = firma.grosor,
+        tinta = firma.tinta,
+        errorMessage = null,
+        firmaPorCargar = null
+    )
 
     fun onTrazoIniciado(punto: Offset) = _uiState.update {
         it.copy(trazos = it.trazos + listOf(listOf(punto)), errorMessage = null)

@@ -41,6 +41,9 @@ import kotlinx.serialization.Serializable
 
 @Serializable data object Perfil
 
+// F9-T1: firma guardada en el perfil; despuesDelRegistro muestra "Listo" para seguir al inicio
+@Serializable data class MiFirma(val despuesDelRegistro: Boolean = false)
+
 // --- Nuevo trámite (sub-grafo del cliente) ---
 // idBorrador: continuar un borrador del servidor (F3-T5); null = asistente nuevo o el que quedó en el teléfono
 @Serializable data class NuevoTramiteGraph(val idBorrador: String? = null)

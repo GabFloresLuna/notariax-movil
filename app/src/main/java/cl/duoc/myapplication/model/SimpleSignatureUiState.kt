@@ -2,6 +2,7 @@ package cl.duoc.myapplication.model
 
 import androidx.compose.ui.geometry.Offset
 import cl.duoc.myapplication.domain.ColorTinta
+import cl.duoc.myapplication.domain.FirmaDibujada
 import cl.duoc.myapplication.domain.GrosorTrazo
 
 /**
@@ -18,7 +19,9 @@ data class SimpleSignatureUiState(
     val tinta: ColorTinta = ColorTinta.AZUL,
     val ancho: Float = 0f,
     val alto: Float = 0f,
-    val errorMessage: String? = null
+    val errorMessage: String? = null,
+    // F9-T1: firma guardada que se pidió cargar antes de que el recuadro supiera su tamaño
+    val firmaPorCargar: FirmaDibujada? = null
 ) {
     val hayTrazos: Boolean get() = trazos.isNotEmpty()
 }

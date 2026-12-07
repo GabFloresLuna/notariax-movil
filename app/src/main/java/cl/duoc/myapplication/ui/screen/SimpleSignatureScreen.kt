@@ -5,32 +5,31 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.content.pm.ActivityInfo
 import android.graphics.BitmapFactory
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Undo
+import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Draw
 import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -45,22 +44,16 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -71,6 +64,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import cl.duoc.myapplication.di.AppViewModelProvider
 import cl.duoc.myapplication.domain.ColorTinta
 import cl.duoc.myapplication.domain.FirmaDibujada
 import cl.duoc.myapplication.domain.GrosorTrazo
@@ -80,6 +74,8 @@ import cl.duoc.myapplication.model.SimpleSignatureUiState
 import cl.duoc.myapplication.model.TipoFirma
 import cl.duoc.myapplication.model.VistaPreviaFirma
 import cl.duoc.myapplication.ui.components.AppHeader
+import cl.duoc.myapplication.ui.components.NxFirmaDibujada
+import cl.duoc.myapplication.ui.components.NxLienzoFirma
 import cl.duoc.myapplication.ui.components.NxPrimaryButton
 import cl.duoc.myapplication.ui.components.NxSecondaryButton
 import cl.duoc.myapplication.ui.components.PantallaProtegida
@@ -87,6 +83,7 @@ import cl.duoc.myapplication.ui.components.SimulationBanner
 import cl.duoc.myapplication.ui.theme.ColoresFirma
 import cl.duoc.myapplication.ui.theme.Dimens
 import cl.duoc.myapplication.ui.theme.NotariaxmovilTheme
+import cl.duoc.myapplication.viewmodel.MiFirmaViewModel
 import cl.duoc.myapplication.viewmodel.NewProcedureViewModel
 import cl.duoc.myapplication.viewmodel.SimpleSignatureViewModel
 
@@ -99,6 +96,7 @@ import cl.duoc.myapplication.viewmodel.SimpleSignatureViewModel
 fun SimpleSignatureScreen(
     procedureViewModel: NewProcedureViewModel,
     viewModel: SimpleSignatureViewModel = viewModel(),
+    miFirmaViewModel: MiFirmaViewModel = viewModel(factory = AppViewModelProvider.Factory),
     onNavigateBack: () -> Unit,
     onProcedureCreated: () -> Unit,
     modifier: Modifier = Modifier
@@ -106,6 +104,9 @@ fun SimpleSignatureScreen(
     PantallaProtegida() // F7-T1: sin capturas en release
     val state = viewModel.uiState.collectAsStateWithLifecycle().value
     val procedureState = procedureViewModel.uiState.collectAsStateWithLifecycle().value
+    // F9-T1: firma guardada en el perfil y opción de guardar la que se dibuje ahora
+    val miFirma = miFirmaViewModel.uiState.collectAsStateWithLifecycle().value
+    var guardarEnPerfil by rememberSaveable { mutableStateOf(false) }
     // Firma que se está mostrando en la vista previa (para dibujarla encima de la página)
     var firmaEnVista by remember { mutableStateOf<FirmaDibujada?>(null) }
 
@@ -118,9 +119,11 @@ fun SimpleSignatureScreen(
         if (procedureState.isSuccess) onProcedureCreated()
     }
 
-    val firmar = {
-        viewModel.firmaValida()?.let { procedureViewModel.onFirmaCompletada(MecanismoFirma.MANUSCRITA, it) }
+    val firmarCon = { firma: FirmaDibujada ->
+        if (guardarEnPerfil) miFirmaViewModel.onGuardar(firma)
+        procedureViewModel.onFirmaCompletada(MecanismoFirma.MANUSCRITA, firma)
     }
+    val firmar = { viewModel.firmaValida()?.let(firmarCon) }
 
     procedureState.vistaPreviaFirma?.let { vista ->
         firmaEnVista?.let { firma ->
@@ -129,7 +132,7 @@ fun SimpleSignatureScreen(
                 firma = firma,
                 enviando = procedureState.isLoading,
                 onCerrar = procedureViewModel::onCerrarVistaPrevia,
-                onFirmar = { procedureViewModel.onFirmaCompletada(MecanismoFirma.MANUSCRITA, firma) }
+                onFirmar = { firmarCon(firma) }
             )
         }
     }
@@ -142,6 +145,12 @@ fun SimpleSignatureScreen(
             state = state,
             errorEnvio = procedureState.errorMessage,
             enviando = procedureState.isLoading,
+            guardada = FirmaGuardadaEnPantalla(
+                firma = miFirma.guardada,
+                guardarEnPerfil = guardarEnPerfil,
+                onUsar = { miFirma.guardada?.let(viewModel::onCargarFirma) },
+                onGuardarEnPerfil = { guardarEnPerfil = it }
+            ),
             modifier = Modifier.padding(paddingValues),
             onTamano = viewModel::onTamanoLienzo,
             onTrazoIniciado = viewModel::onTrazoIniciado,
@@ -166,6 +175,7 @@ private fun ContenidoFirma(
     state: SimpleSignatureUiState,
     errorEnvio: String?,
     enviando: Boolean,
+    guardada: FirmaGuardadaEnPantalla,
     modifier: Modifier = Modifier,
     onTamano: (Float, Float) -> Unit,
     onTrazoIniciado: (Offset) -> Unit,
@@ -187,7 +197,19 @@ private fun ContenidoFirma(
         SimulationBanner()
         Text("Dibuja tu firma con el dedo sobre la línea.", style = MaterialTheme.typography.bodyLarge)
 
-        LienzoFirma(state, onTamano, onTrazoIniciado, onTrazoContinuado)
+        // F9-T1: si guardó su firma en el perfil, la puede poner con un toque
+        if (guardada.firma != null) {
+            NxSecondaryButton(text = "Usar mi firma guardada", onClick = guardada.onUsar, enabled = !enviando, icon = Icons.Filled.Badge)
+        }
+
+        NxLienzoFirma(
+            trazos = state.trazos,
+            grosor = state.grosor,
+            tinta = state.tinta,
+            onTamano = onTamano,
+            onTrazoIniciado = onTrazoIniciado,
+            onTrazoContinuado = onTrazoContinuado
+        )
 
         // Herramientas: deshacer, limpiar, grosor y tinta
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -221,82 +243,27 @@ private fun ContenidoFirma(
             }
         }
 
+        // F9-T1: guardar la firma de este trámite para los próximos
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = Dimens.AreaTactilMinima)
+                .toggleable(value = guardada.guardarEnPerfil, role = Role.Checkbox, onValueChange = guardada.onGuardarEnPerfil),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Checkbox(checked = guardada.guardarEnPerfil, onCheckedChange = null)
+            Text(
+                if (guardada.firma == null) "Guardar esta firma en mi perfil" else "Reemplazar la firma guardada en mi perfil",
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(start = Dimens.EspacioS)
+            )
+        }
+
         state.errorMessage?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
         errorEnvio?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
 
         NxSecondaryButton(text = "Vista previa en el documento", onClick = onVistaPrevia, enabled = state.hayTrazos && !enviando, icon = Icons.Filled.Visibility)
         NxPrimaryButton(text = "Firmar y enviar", onClick = onFirmar, isLoading = enviando, enabled = !enviando, icon = Icons.Filled.Draw)
-    }
-}
-
-@Composable
-private fun LienzoFirma(
-    state: SimpleSignatureUiState,
-    onTamano: (Float, Float) -> Unit,
-    onTrazoIniciado: (Offset) -> Unit,
-    onTrazoContinuado: (Offset) -> Unit
-) {
-    val tinta = ColoresFirma.tinta(state.tinta)
-    Canvas(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(220.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(ColoresFirma.papel)
-            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp))
-            .semantics { contentDescription = "Recuadro para dibujar la firma" }
-            .onSizeChanged { onTamano(it.width.toFloat(), it.height.toFloat()) }
-            .pointerInput(Unit) {
-                // Un toque sin arrastrar también cuenta (la validación decide si alcanza)
-                detectTapGestures(onTap = { onTrazoIniciado(it) })
-            }
-            .pointerInput(Unit) {
-                detectDragGestures(
-                    onDragStart = { punto -> onTrazoIniciado(punto) },
-                    onDrag = { cambio, _ ->
-                        cambio.consume()
-                        onTrazoContinuado(cambio.position)
-                    }
-                )
-            }
-    ) {
-        // Guía: línea punteada y una "x" donde empezar
-        val yLinea = size.height * 0.78f
-        drawLine(
-            ColoresFirma.guia, Offset(size.width * 0.08f, yLinea), Offset(size.width * 0.92f, yLinea),
-            strokeWidth = 2f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 10f))
-        )
-        val x = size.width * 0.08f
-        drawLine(ColoresFirma.guia, Offset(x, yLinea - 28f), Offset(x + 20f, yLinea - 8f), strokeWidth = 3f)
-        drawLine(ColoresFirma.guia, Offset(x + 20f, yLinea - 28f), Offset(x, yLinea - 8f), strokeWidth = 3f)
-
-        val ancho = state.grosor.fraccionAlto * size.height
-        state.trazos.forEach { trazo -> dibujarTrazo(trazo, tinta, ancho) }
-    }
-}
-
-private fun DrawScope.dibujarTrazo(trazo: List<Offset>, color: androidx.compose.ui.graphics.Color, ancho: Float) {
-    if (trazo.isEmpty()) return
-    if (trazo.size == 1) {
-        drawCircle(color, radius = ancho / 2, center = trazo[0])
-        return
-    }
-    val camino = Path().apply {
-        moveTo(trazo[0].x, trazo[0].y)
-        trazo.drop(1).forEach { lineTo(it.x, it.y) }
-    }
-    drawPath(camino, color, style = Stroke(width = ancho, cap = StrokeCap.Round, join = StrokeJoin.Round))
-}
-
-/** Dibuja una firma en coordenadas relativas ocupando todo el espacio del modificador. */
-@Composable
-private fun FirmaEscalada(firma: FirmaDibujada, modifier: Modifier = Modifier) {
-    val tinta = ColoresFirma.tinta(firma.tinta)
-    Canvas(modifier.aspectRatio(firma.proporcion)) {
-        val ancho = firma.grosor.fraccionAlto * size.height
-        firma.trazos.forEach { trazo ->
-            dibujarTrazo(trazo.map { Offset(it.x * size.width, it.y * size.height) }, tinta, ancho)
-        }
     }
 }
 
@@ -357,7 +324,7 @@ private fun PaginaConFirma(ruta: String, firma: FirmaDibujada?) {
             modifier = Modifier.fillMaxWidth()
         )
         if (firma != null) {
-            FirmaEscalada(
+            NxFirmaDibujada(
                 firma,
                 Modifier.align(Alignment.BottomEnd).padding(end = Dimens.EspacioL, bottom = Dimens.EspacioXl).fillMaxWidth(0.4f)
             )
@@ -369,7 +336,7 @@ private fun PaginaConFirma(ruta: String, firma: FirmaDibujada?) {
 @Composable
 private fun HojaDeFirma(firma: FirmaDibujada) {
     Column(Modifier.fillMaxWidth().padding(Dimens.EspacioL), horizontalAlignment = Alignment.CenterHorizontally) {
-        FirmaEscalada(firma, Modifier.fillMaxWidth(0.6f))
+        NxFirmaDibujada(firma, Modifier.fillMaxWidth(0.6f))
         Box(Modifier.fillMaxWidth(0.7f).height(1.dp).background(ColoresFirma.guia))
         Text(
             "Firma del solicitante",
@@ -379,6 +346,14 @@ private fun HojaDeFirma(firma: FirmaDibujada) {
         )
     }
 }
+
+/** F9-T1: lo que la pantalla de firma necesita de la firma guardada en el perfil. */
+private class FirmaGuardadaEnPantalla(
+    val firma: FirmaDibujada?,
+    val guardarEnPerfil: Boolean,
+    val onUsar: () -> Unit,
+    val onGuardarEnPerfil: (Boolean) -> Unit
+)
 
 /** No gira la pantalla mientras se firma; al salir vuelve a lo que tenía la actividad. */
 @Composable
@@ -408,7 +383,7 @@ private val firmaEjemplo = FirmaDibujada(
 private fun PreviewFirmaOscuro() = NotariaxmovilTheme(darkTheme = true) {
     ContenidoFirma(
         SimpleSignatureUiState(trazos = listOf(listOf(Offset(40f, 150f), Offset(160f, 60f), Offset(300f, 150f)))),
-        null, false, Modifier, { _, _ -> }, {}, {}, {}, {}, {}, {}, {}, {}
+        null, false, FirmaGuardadaEnPantalla(firmaEjemplo, false, {}, {}), Modifier, { _, _ -> }, {}, {}, {}, {}, {}, {}, {}, {}
     )
 }
 

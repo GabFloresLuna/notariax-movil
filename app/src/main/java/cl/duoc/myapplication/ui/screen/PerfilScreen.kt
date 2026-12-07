@@ -24,6 +24,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.filled.Draw
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Login
@@ -50,6 +51,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -93,7 +95,9 @@ data class AccionesPerfil(
     val onReintentar: () -> Unit = {},
     val onIniciarSesion: () -> Unit = {},
     val onContactar: () -> Unit = {},
-    val onCerrarSesion: () -> Unit = {}
+    val onCerrarSesion: () -> Unit = {},
+    // F9-T1: abrir "Mi firma"
+    val onMiFirma: () -> Unit = {}
 )
 
 /**
@@ -106,6 +110,7 @@ fun PerfilScreen(
     onIniciarSesion: () -> Unit,
     onSesionCerrada: () -> Unit,
     onNavigateBack: () -> Unit = {},
+    onMiFirma: () -> Unit = {},
     viewModel: PerfilViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
@@ -164,7 +169,8 @@ fun PerfilScreen(
                 .putExtra(Intent.EXTRA_SUBJECT, "Consulta NotariaX Móvil (demo)")
             runCatching { contexto.startActivity(Intent.createChooser(correo, "Escribir a soporte")) }
         },
-        onCerrarSesion = { confirmarCierre = true }
+        onCerrarSesion = { confirmarCierre = true },
+        onMiFirma = onMiFirma
     )
 
     // F5-T1: el notario y el admin no tienen las pestañas del cliente; vuelven a su inicio con la flecha
@@ -200,6 +206,21 @@ private fun ContenidoPerfil(estado: PerfilUiState, version: String, acciones: Ac
             estado.sinSesion -> TarjetaSinSesion(acciones.onIniciarSesion)
             perfil != null -> TarjetaUsuario(perfil)
             else -> TarjetaError(estado.error ?: "No se pudo cargar tu perfil", acciones.onReintentar)
+        }
+
+        // F9-T1: la firma se guarda una vez en la cuenta y se reutiliza en cada trámite
+        if (perfil != null && perfil.rol == Rol.CLIENTE) {
+            NxCard(modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(Dimens.EspacioM), verticalArrangement = Arrangement.spacedBy(Dimens.EspacioS)) {
+                    Text("Mi firma", style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+                    Text(
+                        "Guárdala una vez y úsala con un toque al firmar tus trámites.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    NxSecondaryButton(text = "Configurar mi firma", onClick = acciones.onMiFirma, icon = Icons.Filled.Draw)
+                }
+            }
         }
 
         NxSeccionColapsable(titulo = "Preferencias", icono = Icons.Filled.Tune) {

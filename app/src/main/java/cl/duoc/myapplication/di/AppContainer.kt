@@ -9,6 +9,8 @@ import cl.duoc.myapplication.data.avisos.NotificacionesTramites
 import cl.duoc.myapplication.data.avisos.RevisorDeTramites
 import cl.duoc.myapplication.data.borrador.BorradorEnArchivo
 import cl.duoc.myapplication.data.borrador.BorradorLocal
+import cl.duoc.myapplication.data.firma.FirmaGuardadaEnArchivo
+import cl.duoc.myapplication.data.firma.FirmaGuardadaRepository
 import cl.duoc.myapplication.data.firma.MockProveedorFirma
 import cl.duoc.myapplication.data.local.AppDatabase
 import cl.duoc.myapplication.data.preferences.DataStorePreferenciasApp
@@ -48,6 +50,9 @@ interface AppContainer {
 
     /** Avisos de cambios de estado de los trámites (F6-T2). */
     val revisorDeTramites: RevisorDeTramites
+
+    /** F9-T1: firma guardada en el perfil, solo en este teléfono. */
+    val firmaGuardada: FirmaGuardadaRepository
 }
 
 /**
@@ -120,6 +125,10 @@ class DefaultAppContainer(context: Context, urlServidor: String) : AppContainer 
     }
 
     override val adminRepository: AdminRepository by lazy { AdminRepositoryImpl(api, sessionManager) }
+
+    override val firmaGuardada: FirmaGuardadaRepository by lazy {
+        FirmaGuardadaEnArchivo(appContext) { authRepository.getUsuarioLogueado() }
+    }
 
     override val revisorDeTramites: RevisorDeTramites by lazy {
         RevisorDeTramites(sessionManager, procedureRepository, preferenciasApp, DataStoreEstadosConocidos(appContext)) { avisos ->

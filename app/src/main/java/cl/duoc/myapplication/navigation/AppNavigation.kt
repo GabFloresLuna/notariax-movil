@@ -36,6 +36,7 @@ import cl.duoc.myapplication.ui.screen.CorreccionTramiteScreen
 import cl.duoc.myapplication.ui.screen.DetalleTramiteScreen
 import cl.duoc.myapplication.ui.screen.ForgotPasswordScreen
 import cl.duoc.myapplication.ui.screen.LoginScreen
+import cl.duoc.myapplication.ui.screen.MiFirmaScreen
 import cl.duoc.myapplication.ui.screen.MisTramitesScreen
 import cl.duoc.myapplication.ui.screen.NewProcedureScreen
 import cl.duoc.myapplication.ui.screen.OnboardingScreen
@@ -173,8 +174,13 @@ fun appNavigation(
                         onPestana = { navController.irAPestana(it) },
                         onIniciarSesion = { navController.irAlLogin() },
                         onSesionCerrada = { navController.irAlLogin() },
-                        onNavigateBack = { navController.volverAlMenu() }
+                        onNavigateBack = { navController.volverAlMenu() },
+                        onMiFirma = { navController.navigate(MiFirma()) }
                     )
+                }
+
+                composable<MiFirma> {
+                    MiFirmaScreen(onNavigateBack = { navController.popBackStack() })
                 }
 
                 // Visor de documentos (PDF e imágenes), se abre desde el formulario y desde el detalle
