@@ -3,6 +3,7 @@ package cl.duoc.myapplication.model
 import cl.duoc.myapplication.domain.Formato
 import cl.duoc.myapplication.domain.OrigenTramite
 import cl.duoc.myapplication.domain.PasoAsistente
+import cl.duoc.myapplication.domain.UbicacionFirma
 
 /**
  * Opciones del tipo de persona que ingresa el trámite.
@@ -105,6 +106,8 @@ data class ProcedureUiState(
     val isSuccess: Boolean = false,
     // F4-T1: vista previa de la firma sobre la última página (null = cerrada)
     val vistaPreviaFirma: VistaPreviaFirma? = null,
+    // F9-T2: dónde dejó el usuario la firma sobre la última página (null = aún no la ubica)
+    val ubicacionFirma: UbicacionFirma? = null,
     // F4-T3: la firma notariada exige pasar antes por la validación de identidad (simulada)
     val identidadVerificada: Boolean = false,
     // F4-T4: el trámite tal como quedó en el servidor al enviarlo (para el comprobante)
@@ -135,14 +138,20 @@ val ProcedureUiState.formatosVisibles: List<Formato>
     get() = formatos.filter { (categoriaFormato == null || it.categoria == categoriaFormato) && it.coincide(busquedaFormato) }
 
 /**
- * Vista previa de la firma simple (F4-T1).
+ * Vista previa de la firma simple (F4-T1). F9-T2: la firma se dibuja encima de la página y el
+ * usuario la mueve y le cambia el tamaño; la ubicación queda en [ProcedureUiState.ubicacionFirma].
  * @param imagenPagina PNG de la última página del PDF (null = no hay PDF: se muestra una hoja en blanco).
- * @param firmaIncluida true si la imagen ya trae la firma estampada (PDF del formato); si no, la
- *   pantalla la dibuja encima.
+ * @param proporcionPagina ancho / alto de esa página.
+ * @param sugerida ubicación inicial (sobre la línea de firma o abajo a la derecha), para "Restablecer".
  */
 data class VistaPreviaFirma(
     val cargando: Boolean = true,
     val imagenPagina: String? = null,
-    val firmaIncluida: Boolean = false,
-    val nombreDocumento: String? = null
+    val nombreDocumento: String? = null,
+    val proporcionPagina: Float = 1f,
+    val proporcionFirma: Float = 1f,
+    val sugerida: UbicacionFirma? = null
 )
+
+/** F9-T2: imagen de la última página de un PDF, lista para ubicar la firma encima. */
+data class PaginaParaFirmar(val imagen: String, val proporcion: Float, val sugerida: UbicacionFirma)

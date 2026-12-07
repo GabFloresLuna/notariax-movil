@@ -7,6 +7,7 @@ import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import cl.duoc.myapplication.domain.ContenidoDocumento
+import cl.duoc.myapplication.domain.UbicacionFirma
 import cl.duoc.myapplication.ui.theme.ColoresDocumento
 import java.io.File
 
@@ -16,16 +17,30 @@ import java.io.File
  */
 internal object GeneradorDocumentoFormato {
 
-    private const val ANCHO = 595 // A4 en puntos
-    private const val ALTO = 842
+    const val ANCHO = 595 // A4 en puntos
+    const val ALTO = 842
     private const val MARGEN = 56f
     private const val ALTO_FIRMA = 130f // espacio que necesita el bloque de firma al final
 
-    /** @param imagenFirma firma ya guardada como imagen; se usa solo si [ContenidoDocumento.firma] es null. */
-    fun generar(contenido: ContenidoDocumento, destino: File, imagenFirma: Bitmap? = null): File {
+    /** Recuadro sobre la línea de firma, en puntos de la última página (F9-T2: posición sugerida). */
+    data class RecuadroFirma(val izquierda: Float, val arriba: Float, val ancho: Float, val alto: Float) {
+        fun ubicacion(proporcionFirma: Float): UbicacionFirma =
+            UbicacionFirma.sobreRecuadro(izquierda, arriba, ancho, alto, ANCHO.toFloat(), ALTO.toFloat(), proporcionFirma)
+    }
+
+    /**
+     * @param imagenFirma firma ya guardada como imagen; se usa solo si [ContenidoDocumento.firma] es null.
+     * @param alUbicarLinea F9-T2: recibe dónde quedó la línea de firma, para sugerir ahí la firma.
+     */
+    fun generar(
+        contenido: ContenidoDocumento,
+        destino: File,
+        imagenFirma: Bitmap? = null,
+        alUbicarLinea: (RecuadroFirma) -> Unit = {}
+    ): File {
         val pdf = PdfDocument()
         try {
-            Dibujante(pdf, contenido, imagenFirma).dibujar()
+            Dibujante(pdf, contenido, imagenFirma, alUbicarLinea).dibujar()
             destino.parentFile?.mkdirs()
             destino.outputStream().use { pdf.writeTo(it) }
         } finally {
@@ -37,7 +52,8 @@ internal object GeneradorDocumentoFormato {
     private class Dibujante(
         private val pdf: PdfDocument,
         private val contenido: ContenidoDocumento,
-        private val imagenFirma: Bitmap?
+        private val imagenFirma: Bitmap?,
+        private val alUbicarLinea: (RecuadroFirma) -> Unit
     ) {
 
         private val marca = Paint().apply {
@@ -105,9 +121,14 @@ internal object GeneradorDocumentoFormato {
             y += 50
             val ancho = 220f
             val inicio = (ANCHO - ancho) / 2
-            // F4-T1: la firma manuscrita queda estampada justo sobre la línea
+            alUbicarLinea(RecuadroFirma(inicio, y - 46f, ancho, 44f))
+            // F4-T1: la firma manuscrita queda estampada justo sobre la línea (F9-T2: o donde la dejó el usuario)
             val firma = contenido.firma
-            if (firma != null) {
+            val ubicacion = contenido.ubicacionFirma
+            if (firma != null && ubicacion != null) {
+                val anchoFirma = ubicacion.ancho * ANCHO
+                DibujoFirma.dibujar(lienzo, firma, ubicacion.x * ANCHO, ubicacion.y * ALTO, anchoFirma, anchoFirma / firma.proporcion)
+            } else if (firma != null) {
                 DibujoFirma.dibujar(lienzo, firma, inicio, y - 46f, ancho, 44f)
             } else if (imagenFirma != null) {
                 estamparImagen(imagenFirma, RectF(inicio, y - 46f, inicio + ancho, y - 2f))

@@ -2,7 +2,9 @@ package cl.duoc.myapplication.data.archivos
 
 import cl.duoc.myapplication.domain.ContenidoDocumento
 import cl.duoc.myapplication.domain.FirmaDibujada
+import cl.duoc.myapplication.domain.UbicacionFirma
 import cl.duoc.myapplication.model.Documento
+import cl.duoc.myapplication.model.PaginaParaFirmar
 import java.io.File
 
 /**
@@ -41,11 +43,21 @@ interface ArchivosRepository {
     /** F4-T1: guarda la firma manuscrita como PNG dentro de la app, lista para adjuntar al trámite ficticio. */
     suspend fun guardarFirma(firma: FirmaDibujada): Documento
 
-    /** F4-T1: el PDF del formato con la firma estampada, solo para la vista previa (en caché, no se adjunta). */
-    suspend fun generarVistaPreviaFormato(contenido: ContenidoDocumento): Documento
+    /**
+     * F9-T2: última página del PDF del formato (sin firma, en caché) para ubicar la firma encima;
+     * la ubicación sugerida es sobre la línea de firma. null si no se pudo generar.
+     */
+    suspend fun paginaParaFirmarFormato(contenido: ContenidoDocumento, proporcionFirma: Float): PaginaParaFirmar?
 
-    /** F4-T1: imagen (PNG) de la última página de un PDF, o null si no es un PDF o no se puede leer. */
-    suspend fun renderizarUltimaPagina(documento: Documento): File?
+    /** F9-T2: última página de un PDF del cliente para ubicar la firma, o null si no es PDF o no se puede leer. */
+    suspend fun paginaParaFirmar(documento: Documento): PaginaParaFirmar?
+
+    /**
+     * F9-T2: copia del PDF [documento] con la [firma] dibujada en la última página, en [ubicacion].
+     * Se llama "<nombre> (firmado).pdf". Lanza un error con mensaje para el usuario si la copia
+     * supera el máximo por archivo.
+     */
+    suspend fun estamparFirma(documento: Documento, firma: FirmaDibujada, ubicacion: UbicacionFirma): Documento
 
     /**
      * F6-T5: PDF del [documento] con el QR de [codigo] y las [lineasPie] estampados en el pie de

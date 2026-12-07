@@ -11,8 +11,10 @@ import android.provider.OpenableColumns
 import cl.duoc.myapplication.domain.ContenidoDocumento
 import cl.duoc.myapplication.domain.FirmaDibujada
 import cl.duoc.myapplication.domain.FirmaManuscrita
+import cl.duoc.myapplication.domain.UbicacionFirma
 import cl.duoc.myapplication.domain.ValidadorArchivos
 import cl.duoc.myapplication.model.Documento
+import cl.duoc.myapplication.model.PaginaParaFirmar
 import cl.duoc.myapplication.ui.theme.ColoresDocumento
 import java.io.File
 import java.io.IOException
@@ -159,38 +161,76 @@ class ArchivosAndroid(
         )
     }
 
-    override suspend fun generarVistaPreviaFormato(contenido: ContenidoDocumento): Documento = withContext(Dispatchers.IO) {
-        val carpeta = File(appContext.cacheDir, "vista_previa").apply { mkdirs() }
-        carpeta.listFiles()?.forEach { it.delete() } // solo se guarda la última vista previa
-        val destino = File(carpeta, "${System.currentTimeMillis()}_${contenido.nombreArchivo}")
-        GeneradorDocumentoFormato.generar(contenido, destino)
-        Documento(uri = Uri.fromFile(destino).toString(), nombre = contenido.nombreArchivo, mimeType = "application/pdf", tamanoBytes = destino.length())
-    }
+    override suspend fun paginaParaFirmarFormato(contenido: ContenidoDocumento, proporcionFirma: Float): PaginaParaFirmar? =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                val carpeta = File(appContext.cacheDir, "vista_previa").apply { mkdirs() }
+                carpeta.listFiles()?.forEach { it.delete() } // solo se guarda la última vista previa
+                val destino = File(carpeta, "${System.currentTimeMillis()}_${contenido.nombreArchivo}")
+                var linea: GeneradorDocumentoFormato.RecuadroFirma? = null
+                // Sin firma: la pantalla la dibuja encima para que el usuario la mueva
+                GeneradorDocumentoFormato.generar(contenido.copy(firma = null, firmaImagen = null), destino) { linea = it }
+                val (imagen, proporcion) = renderizarUltima(destino)
+                PaginaParaFirmar(
+                    imagen = imagen.absolutePath,
+                    proporcion = proporcion,
+                    sugerida = linea?.ubicacion(proporcionFirma) ?: UbicacionFirma.SUGERIDA_DOCUMENTO
+                )
+            }.getOrNull()
+        }
 
-    override suspend fun renderizarUltimaPagina(documento: Documento): File? = withContext(Dispatchers.IO) {
+    override suspend fun paginaParaFirmar(documento: Documento): PaginaParaFirmar? = withContext(Dispatchers.IO) {
         val esPdf = documento.mimeType == "application/pdf" || documento.nombre.endsWith(".pdf", ignoreCase = true)
         if (!esPdf) return@withContext null
         runCatching {
-            val pdf = abrirLocal(documento)
-            ParcelFileDescriptor.open(pdf, ParcelFileDescriptor.MODE_READ_ONLY).use { descriptor ->
-                PdfRenderer(descriptor).use { renderer ->
-                    renderer.openPage(renderer.pageCount - 1).use { pagina ->
-                        val ancho = ANCHO_VISTA_PREVIA
-                        val alto = (ancho.toFloat() * pagina.height / pagina.width).toInt()
-                        val imagen = Bitmap.createBitmap(ancho, alto, Bitmap.Config.ARGB_8888)
-                        imagen.eraseColor(android.graphics.Color.WHITE)
-                        pagina.render(imagen, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-                        val carpeta = File(appContext.cacheDir, "vista_previa_pagina").apply { mkdirs() }
-                        carpeta.listFiles()?.forEach { it.delete() }
-                        val destino = File(carpeta, "${System.currentTimeMillis()}.png")
-                        destino.outputStream().use { imagen.compress(Bitmap.CompressFormat.PNG, 100, it) }
-                        imagen.recycle()
-                        destino
-                    }
-                }
-            }
+            val (imagen, proporcion) = renderizarUltima(abrirLocal(documento))
+            PaginaParaFirmar(imagen.absolutePath, proporcion, UbicacionFirma.SUGERIDA_DOCUMENTO)
         }.getOrNull()
     }
+
+    override suspend fun estamparFirma(documento: Documento, firma: FirmaDibujada, ubicacion: UbicacionFirma): Documento =
+        withContext(Dispatchers.IO) {
+            val origen = abrirLocal(documento)
+            val carpeta = File(appContext.filesDir, "documentos").apply { mkdirs() }
+            val nombre = FirmaManuscrita.nombreFirmado(documento.nombre)
+            val destino = File(carpeta, "${System.currentTimeMillis()}_$nombre")
+            // Se prueba con menos resolución si la copia pesa más de lo que se puede adjuntar
+            for (escala in ESCALAS_ESTAMPADO) {
+                EstampadorFirma.estampar(origen, firma, ubicacion, destino, escala)
+                if (destino.length() <= ValidadorArchivos.MAX_BYTES) {
+                    return@withContext Documento(
+                        uri = Uri.fromFile(destino).toString(),
+                        nombre = nombre,
+                        mimeType = "application/pdf",
+                        tamanoBytes = destino.length()
+                    )
+                }
+            }
+            destino.delete()
+            throw IOException(
+                "«${documento.nombre}» es muy pesado para estamparle la firma; se enviará con la firma en una hoja aparte."
+            )
+        }
+
+    // PNG de la última página y su proporción (ancho / alto)
+    private fun renderizarUltima(pdf: File): Pair<File, Float> =
+        ParcelFileDescriptor.open(pdf, ParcelFileDescriptor.MODE_READ_ONLY).use { descriptor ->
+            PdfRenderer(descriptor).use { renderer ->
+                renderer.openPage(renderer.pageCount - 1).use { pagina ->
+                    val ancho = ANCHO_VISTA_PREVIA
+                    val alto = (ancho.toFloat() * pagina.height / pagina.width).toInt()
+                    val imagen = Bitmap.createBitmap(ancho, alto, Bitmap.Config.ARGB_8888)
+                    imagen.eraseColor(android.graphics.Color.WHITE)
+                    pagina.render(imagen, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                    val carpeta = File(appContext.cacheDir, "vista_previa_pagina").apply { mkdirs() }
+                    carpeta.listFiles()?.forEach { it.delete() }
+                    val destino = File(carpeta, "${System.currentTimeMillis()}.png")
+                    destino.outputStream().use { imagen.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                    imagen.recycle()
+                    destino to pagina.width.toFloat() / pagina.height
+                }
+            }
+        }
 
     override suspend fun generarDocumentoFormato(contenido: ContenidoDocumento): Documento = withContext(Dispatchers.IO) {
         val carpeta = File(appContext.filesDir, "documentos").apply { mkdirs() }
@@ -272,5 +312,6 @@ class ArchivosAndroid(
         const val ALTO_PNG_FIRMA = 400
         const val ANCHO_VISTA_PREVIA = 1080
         const val CARPETA_DESCARGAS = "descargas"
+        val ESCALAS_ESTAMPADO = listOf(2f, 1.5f, 1f)
     }
 }

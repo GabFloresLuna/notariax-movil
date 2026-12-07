@@ -74,4 +74,11 @@ class FirmaManuscritaTest {
     fun aPixeles_sinTamano_noDevuelveTrazos() {
         assertEquals(emptyList<List<Pair<Float, Float>>>(), FirmaManuscrita.aPixeles(firma(listOf(1f to 1f)), 0f, 400f))
     }
+
+    @Test
+    fun nombreFirmado_agregaLaMarcaUnaSolaVez() {
+        assertEquals("Contrato (firmado).pdf", FirmaManuscrita.nombreFirmado("Contrato.pdf"))
+        assertEquals("Contrato (firmado).pdf", FirmaManuscrita.nombreFirmado("Contrato (firmado).pdf"))
+        assertEquals("scan (firmado).pdf", FirmaManuscrita.nombreFirmado("scan"))
+    }
 }

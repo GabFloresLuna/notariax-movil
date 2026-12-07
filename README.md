@@ -27,7 +27,7 @@ La app separa dos momentos: **tu cuenta**, que se crea una sola vez, y **tus tr�
 | --- | --- | --- | --- |
 | 1. Crear la cuenta | Cliente | «Crear mi cuenta» con nombre, RUT ficticio, correo y tipo (persona o empresa). En el perfil, «Mi firma» guarda su firma dibujada. | Identificar a quien firma. La firma se dibuja una vez y se reutiliza. |
 | 2. Armar el trámite | Cliente | Asistente de 5 pasos: origen (formato del catálogo o documentos propios), antecedentes, documentos, tipo de firma y resumen. Cada paso se valida antes de avanzar y el borrador se guarda solo. | Que el trámite llegue completo al notario, sin omisiones. |
-| 3. Firmar | Cliente | Firma simple (dibujada o la guardada), avanzada (e-token o certificado simulados) o notariada (con validación de identidad simulada). Vista previa sobre el documento. Al enviar, comprobante con código NX y QR. | Dejar constancia de la voluntad de quien firma, con el nivel de firma que exige el documento. |
+| 3. Firmar | Cliente | Firma simple (dibujada o la guardada), avanzada (e-token o certificado simulados) o notariada (con validación de identidad simulada). Vista previa sobre el documento, donde se **arrastra la firma** hasta su lugar y se ajusta su tamaño. Al enviar, comprobante con código NX y QR. | Dejar constancia de la voluntad de quien firma, con el nivel de firma que exige el documento. |
 | 4. Revisar | Notario | Bandeja con los trámites enviados; toma uno, revisa antecedentes y documentos con un checklist y decide: aprobar, observar (con comentarios) o rechazar. | Controlar la legalidad y la calidad de lo que se firma. |
 | 5. Corregir (si hay observaciones) | Cliente | Ve las observaciones en el detalle, corrige datos o reemplaza documentos y reenvía. Todo queda en el historial. | Resolver los problemas sin empezar de cero ni ir a la notaría. |
 | 6. Finalizar y verificar | Notario y cualquiera | El notario aprueba y finaliza; el cliente descarga el documento final sellado con código NX y QR. Cualquiera, sin cuenta, lo verifica escaneando el QR. | Que terceros (un banco, una empresa) confirmen que el documento es auténtico. |
@@ -204,7 +204,7 @@ Más detalle en [`docs/arquitectura.md`](docs/arquitectura.md).
 NotariaX revisó la entrega de `main` y pidió: (1) separar mejor el registro del usuario de la creación de documentos; (2) poder ubicar la firma dentro del documento y guardarla para usarla después; (3) un video que explique el objetivo de cada proceso. El avance está en la Fase 9 del [plan](docs/PLAN_MEJORA_NOTARIAX.md):
 
 - [x] Firma guardada en el perfil («Mi firma») y botón «Usar mi firma guardada» al firmar.
-- [ ] Ubicar y ajustar el tamaño de la firma sobre el documento.
+- [x] Ubicar y ajustar el tamaño de la firma sobre el documento (en el PDF del formato y en los PDF que sube el cliente).
 - [ ] Cuenta y trámites como etapas separadas (completar la cuenta al registrarse).
 - [ ] Video y presentación con la explicación de cada proceso.
 

@@ -32,7 +32,7 @@ El botón **Continuar** solo avanza cuando el paso está completo; si falta algo
 
 ### Firmar
 
-- **Firma simple:** dibuja tu firma con el dedo (o toca **Usar mi firma guardada** si la guardaste en tu perfil), revisa la vista previa sobre el documento y confirma. Marca **Guardar esta firma en mi perfil** para usarla en tus próximos trámites.
+- **Firma simple:** dibuja tu firma con el dedo (o toca **Usar mi firma guardada** si la guardaste en tu perfil), toca **Vista previa en el documento** para **ubicar tu firma**: arrástrala sobre la última página hasta donde quieras que quede, ajusta su tamaño o muévela con las flechas (**Restablecer** la deja donde estaba sugerida). Si subiste un PDF, se envía una copia «(firmado)» con tu firma en ese lugar. Marca **Guardar esta firma en mi perfil** para usarla en tus próximos trámites.
 - **Firma avanzada (simulada):** elige el mecanismo:
   - **e-token:** toca **Generar código de vinculación**; en un trámite real se confirmaría desde el computador con el e-token conectado. La demo simula la confirmación (y también el caso en que no confirmas a tiempo).
   - **Certificado digital:** ingresa un PIN de prueba con **Verificar con PIN**.

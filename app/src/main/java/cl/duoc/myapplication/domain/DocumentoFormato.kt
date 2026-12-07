@@ -32,7 +32,9 @@ data class ContenidoDocumento(
      * Firma ya guardada como imagen (uri del PNG del trámite). Se usa al rearmar el documento tras
      * una corrección, cuando ya no están los trazos; [firma] tiene prioridad.
      */
-    val firmaImagen: String? = null
+    val firmaImagen: String? = null,
+    /** F9-T2: dónde dejó el usuario la firma en la última página (null = sobre la línea de firma). */
+    val ubicacionFirma: UbicacionFirma? = null
 ) {
     val aviso: String get() = AVISO
 

@@ -71,6 +71,12 @@ object FirmaManuscrita {
         return firma.trazos.map { trazo -> trazo.map { x0 + it.x * anchoFirma to y0 + it.y * altoFirma } }
     }
 
+    /** F9-T2: nombre de la copia firmada de un PDF: "Contrato.pdf" → "Contrato (firmado).pdf". */
+    fun nombreFirmado(nombre: String): String {
+        val base = nombre.removeSuffix(".pdf").removeSuffix(".PDF").removeSuffix(" (firmado)")
+        return "$base (firmado).pdf"
+    }
+
     /** null si la firma sirve; si no, el mensaje para el usuario. */
     fun validar(firma: FirmaDibujada): String? = when {
         firma.trazos.none { it.isNotEmpty() } -> "Dibuja tu firma para continuar"

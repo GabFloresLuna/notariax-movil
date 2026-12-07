@@ -17,6 +17,7 @@ NotariaX Móvil es un **MVP académico** (DSY1105). Este documento dice con hone
 
 ## 2. Limitaciones técnicas actuales
 
+- **Firma ubicada en el documento (F9-T2):** Android no edita PDF, así que la copia «(firmado)» de un PDF del cliente se arma redibujando cada página como imagen (el texto deja de poder seleccionarse). Si la copia pasa de 2 MB se baja la resolución, y si aun así no cabe, se envía el original con la firma como imagen aparte. La firma se ubica solo en la última página del primer PDF; las fotos (JPG/PNG) usan la hoja de firma. Al corregir un trámite observado, el documento del formato se rearma con la firma sobre la línea, no donde la había dejado el usuario. En producción: estampar la firma en el servidor con una librería de PDF (por ejemplo PDFBox), sin redibujar las páginas.
 - **Backend en Xano gratuito:** límite de peticiones por minuto y **no guarda archivos**. Por eso los documentos se limitan a 3 por trámite y 2 MB cada uno, y se guardan como texto en la base. En producción: almacenamiento de objetos (por ejemplo S3 o Cloud Storage) con URL firmadas.
 - **Reglas de estado en el servidor:** la app valida todas las transiciones con `ProcedureStateMachine`, pero el servidor debe aplicar las mismas reglas por rol; hoy no es seguro asumirlo para todos los endpoints.
 - **Versión demo en memoria:** los cambios se pierden al cerrar la app (es intencional, para que cada demostración parta igual).

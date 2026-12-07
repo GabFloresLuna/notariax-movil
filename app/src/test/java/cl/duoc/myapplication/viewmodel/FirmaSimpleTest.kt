@@ -11,13 +11,13 @@ import cl.duoc.myapplication.domain.Formato
 import cl.duoc.myapplication.domain.GrosorTrazo
 import cl.duoc.myapplication.domain.OrigenTramite
 import cl.duoc.myapplication.domain.TipoCampo
+import cl.duoc.myapplication.domain.UbicacionFirma
 import cl.duoc.myapplication.model.Documento
 import cl.duoc.myapplication.model.MecanismoFirma
 import cl.duoc.myapplication.model.Procedure
 import cl.duoc.myapplication.model.ProcedureStatus
 import cl.duoc.myapplication.model.TipoFirma
 import cl.duoc.myapplication.model.TipoPersona
-import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -150,36 +150,111 @@ class FirmaSimpleTest {
     }
 
     @Test
-    fun vistaPreviaConFormato_usaElPdfConLaFirmaEstampada() {
+    fun vistaPreviaConFormato_ubicaLaFirmaSobreLaLineaDelFormato() {
         llegarAFirma()
 
         asistente.onVistaPreviaFirma(firmaLista())
 
-        val vista = asistente.uiState.value.vistaPreviaFirma!!
+        val estado = asistente.uiState.value
+        val vista = estado.vistaPreviaFirma!!
         assertFalse(vista.cargando)
-        assertTrue(vista.firmaIncluida)
         assertEquals("Poder simple.pdf", vista.nombreDocumento)
-        assertEquals(File("pagina.png").absolutePath, vista.imagenPagina)
-        assertNotNull(archivos.vistasPrevias.single().firma)
+        assertEquals("pagina-formato.png", vista.imagenPagina)
+        assertEquals(archivos.sugeridaFormato, estado.ubicacionFirma)
         assertTrue(archivos.generados.isEmpty()) // la vista previa no se adjunta al trámite
     }
 
     @Test
-    fun vistaPreviaConDocumentosPropios_usaElPrimerPdfYDibujaLaFirmaEncima() {
-        archivos.descripciones = mapOf(
-            "content://foto" to Documento(uri = "content://foto", nombre = "carnet.jpg", mimeType = "image/jpeg", tamanoBytes = 1_000),
-            "content://contrato" to Documento(uri = "content://contrato", nombre = "contrato.pdf", mimeType = "application/pdf", tamanoBytes = 1_000)
+    fun laFirmaSeMueveYCambiaDeTamano_yRestablecerVuelveALaSugerida() {
+        llegarAFirma()
+        asistente.onVistaPreviaFirma(firmaLista())
+
+        asistente.onMoverFirma(0.1f, -0.2f)
+        val movida = asistente.uiState.value.ubicacionFirma!!
+        assertEquals(0.5f, movida.x, 0.0001f)
+        assertEquals(0.5f, movida.y, 0.0001f)
+
+        asistente.onTamanoFirma(0.4f)
+        assertEquals(0.4f, asistente.uiState.value.ubicacionFirma!!.ancho, 0.0001f)
+
+        asistente.onRestablecerUbicacionFirma()
+        assertEquals(archivos.sugeridaFormato, asistente.uiState.value.ubicacionFirma)
+    }
+
+    @Test
+    fun alFirmarConFormato_laFirmaVaDondeLaDejoElUsuario() {
+        repositorio.respuestaEnviarBorrador = Result.success(
+            Procedure("50", "11.111.111-1", "Cliente Demo", TipoPersona.NATURAL, TipoFirma.SIMPLE, ProcedureStatus.ENVIADO, 0L)
         )
+        llegarAFirma()
+        val dibujo = firmaLista()
+        asistente.onVistaPreviaFirma(dibujo)
+        asistente.onMoverFirma(0f, 0.1f)
+        val elegida = asistente.uiState.value.ubicacionFirma
+
+        asistente.onFirmaCompletada(MecanismoFirma.MANUSCRITA, dibujo)
+
+        assertEquals(elegida, archivos.generados.single().ubicacionFirma)
+    }
+
+    // --- F9-T2: documentos propios ---
+
+    private val contrato = Documento(uri = "content://contrato", nombre = "contrato.pdf", mimeType = "application/pdf", tamanoBytes = 1_000)
+    private val foto = Documento(uri = "content://foto", nombre = "carnet.jpg", mimeType = "image/jpeg", tamanoBytes = 1_000)
+
+    private fun conDocumentosPropios() {
+        repositorio.respuestaEnviarBorrador = Result.success(
+            Procedure("51", "11.111.111-1", "Cliente Demo", TipoPersona.NATURAL, TipoFirma.SIMPLE, ProcedureStatus.ENVIADO, 0L)
+        )
+        repositorio.respuestaCrear = repositorio.respuestaEnviarBorrador
+        archivos.descripciones = mapOf(foto.uri to foto, contrato.uri to contrato)
         asistente.onOrigenElegido(OrigenTramite.PROPIO)
-        asistente.onArchivosElegidos(listOf("content://foto", "content://contrato"))
+        asistente.onArchivosElegidos(listOf(foto.uri, contrato.uri))
+    }
+
+    private fun documentosEnviados(): List<Documento> =
+        repositorio.borradoresEnviados.firstOrNull()?.second ?: repositorio.creados.single().documentos
+
+    @Test
+    fun vistaPreviaConDocumentosPropios_usaElPrimerPdfConLaFirmaAbajoALaDerecha() {
+        conDocumentosPropios()
 
         asistente.onVistaPreviaFirma(firmaLista())
 
-        val vista = asistente.uiState.value.vistaPreviaFirma!!
-        assertEquals("contrato.pdf", vista.nombreDocumento)
-        assertFalse(vista.firmaIncluida)
+        val estado = asistente.uiState.value
+        assertEquals("contrato.pdf", estado.vistaPreviaFirma!!.nombreDocumento)
+        assertEquals(UbicacionFirma.SUGERIDA_DOCUMENTO, estado.ubicacionFirma)
 
         asistente.onCerrarVistaPrevia()
         assertNull(asistente.uiState.value.vistaPreviaFirma)
+        assertNotNull(asistente.uiState.value.ubicacionFirma) // la ubicación elegida se conserva
+    }
+
+    @Test
+    fun alFirmarConDocumentosPropios_elPdfSeReemplazaPorSuCopiaFirmada() {
+        conDocumentosPropios()
+        val dibujo = firmaLista()
+        asistente.onVistaPreviaFirma(dibujo)
+        asistente.onMoverFirma(-0.2f, 0f)
+        val elegida = asistente.uiState.value.ubicacionFirma!!
+
+        asistente.onFirmaCompletada(MecanismoFirma.MANUSCRITA, dibujo)
+
+        assertEquals(listOf(contrato to elegida), archivos.estampados)
+        assertEquals(
+            listOf("carnet.jpg", "contrato (firmado).pdf", FirmaManuscrita.NOMBRE_ARCHIVO),
+            documentosEnviados().map { it.nombre }
+        )
+    }
+
+    @Test
+    fun siNoSePuedeEstampar_seEnviaElOriginalConLaFirmaAparte() {
+        conDocumentosPropios()
+        archivos.falloAlEstampar = true
+
+        asistente.onFirmaCompletada(MecanismoFirma.MANUSCRITA, firmaLista())
+
+        assertEquals(listOf("carnet.jpg", "contrato.pdf", FirmaManuscrita.NOMBRE_ARCHIVO), documentosEnviados().map { it.nombre })
+        assertTrue(asistente.uiState.value.isSuccess)
     }
 }

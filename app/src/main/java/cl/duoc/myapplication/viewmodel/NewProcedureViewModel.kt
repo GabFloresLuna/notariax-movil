@@ -15,6 +15,7 @@ import cl.duoc.myapplication.domain.Formato
 import cl.duoc.myapplication.domain.MultiFirma
 import cl.duoc.myapplication.domain.OrigenTramite
 import cl.duoc.myapplication.domain.PasoAsistente
+import cl.duoc.myapplication.domain.UbicacionFirma
 import cl.duoc.myapplication.domain.ValidadorArchivos
 import cl.duoc.myapplication.model.DatosTramite
 import cl.duoc.myapplication.model.Documento
@@ -462,14 +463,15 @@ class NewProcedureViewModel(
                 estado.documentos
             } else {
                 val generado = DocumentoFormato.armar(estado)?.let { contenido ->
-                    runCatching { archivos.generarDocumentoFormato(contenido.copy(firma = firma)) }.getOrNull()
+                    val conFirma = contenido.copy(firma = firma, ubicacionFirma = estado.ubicacionFirma.takeIf { firma != null })
+                    runCatching { archivos.generarDocumentoFormato(conFirma) }.getOrNull()
                 }
                 if (generado == null) {
                     _uiState.update { it.copy(isLoading = false, errorMessage = "No se pudo generar el documento del formato. Intenta de nuevo.") }
                     return@launch
                 }
                 listOf(generado) + estado.documentos
-            }
+            }.let { docs -> if (formato == null && firma != null) conFirmaEstampada(docs, firma, estado.ubicacionFirma) else docs }
 
             // La firma queda solo dentro del trámite ficticio, como un documento más
             val documentos = if (firma == null) conFormato else {
@@ -512,33 +514,76 @@ class NewProcedureViewModel(
     }
 
     /**
-     * F4-T1: muestra cómo queda la firma sobre la última página. Con formato se genera el PDF real
-     * con la firma estampada; con documentos propios se usa la última página del primer PDF.
+     * F4-T1: muestra cómo queda la firma sobre la última página. Con formato se usa el PDF que
+     * arma NotariaX; con documentos propios, la última página del primer PDF.
+     * F9-T2: la firma aparece donde el usuario la dejó la vez anterior o, si es la primera vez,
+     * sobre la línea de firma del formato o abajo a la derecha del documento.
      */
     fun onVistaPreviaFirma(firma: FirmaDibujada) {
         val estado = _uiState.value
         _uiState.update { it.copy(vistaPreviaFirma = VistaPreviaFirma()) }
         viewModelScope.launch {
             val contenido = DocumentoFormato.armar(estado).takeIf { estado.origen == OrigenTramite.FORMATO }
-            val vista = if (contenido != null) {
-                val pdf = runCatching { archivos.generarVistaPreviaFormato(contenido.copy(firma = firma)) }.getOrNull()
-                VistaPreviaFirma(
-                    cargando = false,
-                    imagenPagina = pdf?.let { archivos.renderizarUltimaPagina(it) }?.absolutePath,
-                    firmaIncluida = pdf != null,
-                    nombreDocumento = contenido.nombreArchivo
-                )
-            } else {
-                val primerPdf = estado.documentos.firstOrNull { it.mimeType == "application/pdf" || it.nombre.endsWith(".pdf", true) }
-                VistaPreviaFirma(
-                    cargando = false,
-                    imagenPagina = primerPdf?.let { archivos.renderizarUltimaPagina(it) }?.absolutePath,
-                    nombreDocumento = primerPdf?.nombre
-                )
+            val primerPdf = if (contenido == null) primerPdf(estado.documentos) else null
+            val pagina = when {
+                contenido != null -> runCatching { archivos.paginaParaFirmarFormato(contenido, firma.proporcion) }.getOrNull()
+                primerPdf != null -> runCatching { archivos.paginaParaFirmar(primerPdf) }.getOrNull()
+                else -> null
             }
+            val vista = VistaPreviaFirma(
+                cargando = false,
+                imagenPagina = pagina?.imagen,
+                nombreDocumento = contenido?.nombreArchivo ?: primerPdf?.nombre,
+                proporcionPagina = pagina?.proporcion ?: 1f,
+                proporcionFirma = firma.proporcion,
+                sugerida = pagina?.sugerida
+            )
             // Si el usuario la cerró mientras se generaba, no se vuelve a abrir
-            _uiState.update { if (it.vistaPreviaFirma == null) it else it.copy(vistaPreviaFirma = vista) }
+            _uiState.update {
+                if (it.vistaPreviaFirma == null) {
+                    it
+                } else {
+                    val ubicacion = pagina?.let { p -> (it.ubicacionFirma ?: p.sugerida).ajustada(p.proporcion, firma.proporcion) }
+                    it.copy(vistaPreviaFirma = vista, ubicacionFirma = ubicacion ?: it.ubicacionFirma)
+                }
+            }
         }
+    }
+
+    /** F9-T2: arrastre de la firma en la vista previa ([dx], [dy] en fracciones de la página). */
+    fun onMoverFirma(dx: Float, dy: Float) = actualizarUbicacion { u, vista ->
+        u.movida(dx, dy, vista.proporcionPagina, vista.proporcionFirma)
+    }
+
+    /** F9-T2: nuevo ancho de la firma (fracción del ancho de la página), sin mover su centro. */
+    fun onTamanoFirma(ancho: Float) = actualizarUbicacion { u, vista ->
+        u.conAncho(ancho, vista.proporcionPagina, vista.proporcionFirma)
+    }
+
+    /** F9-T2: vuelve a la ubicación sugerida (sobre la línea o abajo a la derecha). */
+    fun onRestablecerUbicacionFirma() = actualizarUbicacion { _, vista ->
+        vista.sugerida?.ajustada(vista.proporcionPagina, vista.proporcionFirma)
+    }
+
+    private fun actualizarUbicacion(cambio: (UbicacionFirma, VistaPreviaFirma) -> UbicacionFirma?) = _uiState.update {
+        val vista = it.vistaPreviaFirma ?: return@update it
+        val actual = it.ubicacionFirma ?: vista.sugerida ?: return@update it
+        it.copy(ubicacionFirma = cambio(actual, vista) ?: actual)
+    }
+
+    private fun primerPdf(documentos: List<Documento>): Documento? =
+        documentos.firstOrNull { it.mimeType == "application/pdf" || it.nombre.endsWith(".pdf", true) }
+
+    /**
+     * F9-T2: con documentos propios, el primer PDF se reemplaza por su copia "(firmado)" con la
+     * firma donde la dejó el usuario. Si no se puede (por ejemplo, la copia pesa más de 2 MB), se
+     * envía el original: la firma igual va como imagen en el trámite.
+     */
+    private suspend fun conFirmaEstampada(documentos: List<Documento>, firma: FirmaDibujada, ubicacion: UbicacionFirma?): List<Documento> {
+        val pdf = primerPdf(documentos) ?: return documentos
+        val firmado = runCatching { archivos.estamparFirma(pdf, firma, ubicacion ?: UbicacionFirma.SUGERIDA_DOCUMENTO) }.getOrNull()
+            ?: return documentos
+        return documentos.map { if (it == pdf) firmado else it }
     }
 
     fun onCerrarVistaPrevia() = _uiState.update { it.copy(vistaPreviaFirma = null) }
