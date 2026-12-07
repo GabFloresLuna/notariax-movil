@@ -59,6 +59,7 @@ import cl.duoc.myapplication.ui.components.NxTextButton
 import cl.duoc.myapplication.ui.components.NxTextField
 import cl.duoc.myapplication.ui.components.PantallaProtegida
 import cl.duoc.myapplication.ui.components.SimulationBanner
+import cl.duoc.myapplication.ui.components.rellenoConTeclado
 import cl.duoc.myapplication.ui.theme.Dimens
 import cl.duoc.myapplication.ui.theme.NotariaxmovilTheme
 import cl.duoc.myapplication.viewmodel.AdvancedSignatureViewModel
@@ -119,7 +120,7 @@ fun AdvancedSignatureScreen(
                     if (viewModel.validarVerificacion()) procedureViewModel.onFirmaCompletada(viewModel.mecanismoFirmado())
                 }
             ),
-            modifier = Modifier.padding(paddingValues)
+            modifier = Modifier.rellenoConTeclado(paddingValues)
         )
     }
 }

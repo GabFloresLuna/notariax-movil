@@ -69,6 +69,7 @@ import cl.duoc.myapplication.ui.components.NxSecondaryButton
 import cl.duoc.myapplication.ui.components.NxTextButton
 import cl.duoc.myapplication.ui.components.NxTopBar
 import cl.duoc.myapplication.ui.components.StepIndicator
+import cl.duoc.myapplication.ui.components.rellenoConTeclado
 import cl.duoc.myapplication.ui.theme.Dimens
 import cl.duoc.myapplication.ui.theme.NotariaxmovilTheme
 import cl.duoc.myapplication.viewmodel.NewProcedureViewModel
@@ -241,7 +242,7 @@ private fun ContenidoAsistente(
     ) { padding ->
         Column(
             modifier = Modifier
-                .padding(padding)
+                .rellenoConTeclado(padding)
                 .fillMaxSize()
         ) {
             StepIndicator(

@@ -69,6 +69,7 @@ import cl.duoc.myapplication.ui.components.NxTopBar
 import cl.duoc.myapplication.ui.components.PestanaCliente
 import cl.duoc.myapplication.ui.components.ProcedureCard
 import cl.duoc.myapplication.ui.components.elementoCompartido
+import cl.duoc.myapplication.ui.components.rellenoConTeclado
 import cl.duoc.myapplication.ui.theme.Dimens
 import cl.duoc.myapplication.ui.theme.NotariaxmovilTheme
 import cl.duoc.myapplication.viewmodel.MisTramitesUiState
@@ -151,7 +152,7 @@ private fun MisTramitesContenido(
     ) { padding ->
         Column(
             modifier = Modifier
-                .padding(padding)
+                .rellenoConTeclado(padding)
                 .fillMaxSize()
         ) {
             Buscador(texto = filtro.texto, onBuscar = onBuscar)

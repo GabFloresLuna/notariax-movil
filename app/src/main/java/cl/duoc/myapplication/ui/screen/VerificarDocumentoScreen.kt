@@ -49,6 +49,7 @@ import cl.duoc.myapplication.ui.components.NxTopBar
 import cl.duoc.myapplication.ui.components.PestanaCliente
 import cl.duoc.myapplication.ui.components.SimulationBanner
 import cl.duoc.myapplication.ui.components.StatusChip
+import cl.duoc.myapplication.ui.components.rellenoConTeclado
 import cl.duoc.myapplication.ui.format.formatearFechaHora
 import cl.duoc.myapplication.ui.theme.Dimens
 import cl.duoc.myapplication.ui.theme.NotariaxmovilTheme
@@ -96,7 +97,7 @@ fun VerificarDocumentoScreen(
             onCodigo = viewModel::onCodigoChange,
             onVerificar = viewModel::onVerificar,
             onEscanear = escanear,
-            modifier = Modifier.padding(relleno)
+            modifier = Modifier.rellenoConTeclado(relleno)
         )
     }
 }

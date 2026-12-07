@@ -28,6 +28,7 @@ import cl.duoc.myapplication.ui.components.AppHeader
 import cl.duoc.myapplication.ui.components.ButtonType
 import cl.duoc.myapplication.ui.components.CustomButton
 import cl.duoc.myapplication.ui.components.CustomTextField
+import cl.duoc.myapplication.ui.components.rellenoConTeclado
 import cl.duoc.myapplication.viewmodel.RegisterViewModel
 import cl.duoc.myapplication.viewmodel.RegistroEvento
 
@@ -76,7 +77,7 @@ public fun RegisterScreen(
     ) { paddingValues ->
         Column(
             modifier = Modifier
-                .padding(paddingValues)
+                .rellenoConTeclado(paddingValues)
                 .padding(16.dp)
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())

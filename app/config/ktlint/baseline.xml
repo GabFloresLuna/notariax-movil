@@ -79,9 +79,9 @@
         <error line="17" column="5" source="compose:compositionlocal-allowlist" />
     </file>
     <file name="src/main/java/cl/duoc/myapplication/ui/screen/AdvancedSignatureScreen.kt">
-        <error line="83" column="5" source="compose:lambda-param-in-effect" />
-        <error line="83" column="5" source="compose:parameter-naming" />
-        <error line="176" column="13" source="compose:multiple-emitters-check" />
+        <error line="84" column="5" source="compose:lambda-param-in-effect" />
+        <error line="84" column="5" source="compose:parameter-naming" />
+        <error line="177" column="13" source="compose:multiple-emitters-check" />
     </file>
     <file name="src/main/java/cl/duoc/myapplication/ui/screen/BandejaNotarioAdaptativa.kt">
         <error line="38" column="5" source="compose:modifier-missing-check" />
@@ -94,14 +94,14 @@
         <error line="243" column="141" source="standard:max-line-length" />
     </file>
     <file name="src/main/java/cl/duoc/myapplication/ui/screen/CorreccionTramiteScreen.kt">
-        <error line="91" column="5" source="compose:modifier-missing-check" />
-        <error line="94" column="5" source="compose:lambda-param-in-effect" />
-        <error line="278" column="141" source="standard:max-line-length" />
+        <error line="92" column="5" source="compose:modifier-missing-check" />
+        <error line="95" column="5" source="compose:lambda-param-in-effect" />
         <error line="279" column="141" source="standard:max-line-length" />
         <error line="280" column="141" source="standard:max-line-length" />
         <error line="281" column="141" source="standard:max-line-length" />
-        <error line="284" column="141" source="standard:max-line-length" />
-        <error line="337" column="141" source="standard:max-line-length" />
+        <error line="282" column="141" source="standard:max-line-length" />
+        <error line="285" column="141" source="standard:max-line-length" />
+        <error line="338" column="141" source="standard:max-line-length" />
     </file>
     <file name="src/main/java/cl/duoc/myapplication/ui/screen/DetalleTramiteScreen.kt">
         <error line="100" column="5" source="compose:modifier-missing-check" />
@@ -116,14 +116,14 @@
         <error line="205" column="141" source="standard:max-line-length" />
     </file>
     <file name="src/main/java/cl/duoc/myapplication/ui/screen/NewProcedureScreen.kt">
-        <error line="84" column="5" source="compose:param-order-check" />
-        <error line="87" column="5" source="compose:lambda-param-in-effect" />
+        <error line="85" column="5" source="compose:param-order-check" />
+        <error line="88" column="5" source="compose:lambda-param-in-effect" />
     </file>
     <file name="src/main/java/cl/duoc/myapplication/ui/screen/PanelAdminScreen.kt">
-        <error line="327" column="141" source="standard:max-line-length" />
-        <error line="381" column="141" source="standard:max-line-length" />
-        <error line="409" column="141" source="standard:max-line-length" />
-        <error line="411" column="141" source="standard:max-line-length" />
+        <error line="328" column="141" source="standard:max-line-length" />
+        <error line="382" column="141" source="standard:max-line-length" />
+        <error line="410" column="141" source="standard:max-line-length" />
+        <error line="412" column="141" source="standard:max-line-length" />
     </file>
     <file name="src/main/java/cl/duoc/myapplication/ui/screen/PasosNuevoTramite.kt">
         <error line="156" column="141" source="standard:max-line-length" />
@@ -143,17 +143,17 @@
     </file>
     <file name="src/main/java/cl/duoc/myapplication/ui/screen/RegisterScreen.kt">
         <error line="3" column="1" source="standard:no-wildcard-imports" />
-        <error line="35" column="12" source="compose:param-order-check" />
+        <error line="36" column="12" source="compose:param-order-check" />
     </file>
     <file name="src/main/java/cl/duoc/myapplication/ui/screen/RevisionTramiteScreen.kt">
-        <error line="84" column="5" source="compose:modifier-missing-check" />
-        <error line="180" column="13" source="compose:param-order-check" />
-        <error line="238" column="140" source="standard:max-line-length" />
-        <error line="284" column="141" source="standard:max-line-length" />
-        <error line="313" column="141" source="standard:max-line-length" />
-        <error line="358" column="13" source="compose:multiple-emitters-check" />
-        <error line="431" column="141" source="standard:max-line-length" />
-        <error line="450" column="141" source="standard:max-line-length" />
+        <error line="85" column="5" source="compose:modifier-missing-check" />
+        <error line="181" column="13" source="compose:param-order-check" />
+        <error line="239" column="140" source="standard:max-line-length" />
+        <error line="285" column="141" source="standard:max-line-length" />
+        <error line="314" column="141" source="standard:max-line-length" />
+        <error line="359" column="13" source="compose:multiple-emitters-check" />
+        <error line="432" column="141" source="standard:max-line-length" />
+        <error line="451" column="141" source="standard:max-line-length" />
     </file>
     <file name="src/main/java/cl/duoc/myapplication/ui/screen/SimpleSignatureScreen.kt">
         <error line="96" column="5" source="compose:param-order-check" />
@@ -165,12 +165,12 @@
         <error line="304" column="141" source="standard:max-line-length" />
     </file>
     <file name="src/main/java/cl/duoc/myapplication/ui/screen/VerificarDocumentoScreen.kt">
-        <error line="68" column="5" source="compose:modifier-missing-check" />
-        <error line="158" column="141" source="standard:max-line-length" />
-        <error line="189" column="141" source="standard:max-line-length" />
-        <error line="199" column="141" source="standard:max-line-length" />
+        <error line="69" column="5" source="compose:modifier-missing-check" />
+        <error line="159" column="141" source="standard:max-line-length" />
+        <error line="190" column="141" source="standard:max-line-length" />
         <error line="200" column="141" source="standard:max-line-length" />
-        <error line="211" column="141" source="standard:max-line-length" />
+        <error line="201" column="141" source="standard:max-line-length" />
+        <error line="212" column="141" source="standard:max-line-length" />
     </file>
     <file name="src/main/java/cl/duoc/myapplication/ui/screen/VisorDocumentoScreen.kt">
         <error line="90" column="5" source="compose:modifier-missing-check" />

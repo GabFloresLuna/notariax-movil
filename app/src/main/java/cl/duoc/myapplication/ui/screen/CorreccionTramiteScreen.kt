@@ -61,6 +61,7 @@ import cl.duoc.myapplication.ui.components.NxSeccionColapsable
 import cl.duoc.myapplication.ui.components.NxTextButton
 import cl.duoc.myapplication.ui.components.NxTextField
 import cl.duoc.myapplication.ui.components.NxTopBar
+import cl.duoc.myapplication.ui.components.rellenoConTeclado
 import cl.duoc.myapplication.ui.theme.Dimens
 import cl.duoc.myapplication.ui.theme.NotariaxmovilTheme
 import cl.duoc.myapplication.ui.theme.NxTheme
@@ -131,7 +132,7 @@ fun CorreccionTramiteScreen(
     )
 
     Scaffold(topBar = { NxTopBar(title = "Corregir trámite N° $procedureId", onBackClick = onNavigateBack) }) { relleno ->
-        Box(Modifier.padding(relleno).fillMaxSize()) {
+        Box(Modifier.rellenoConTeclado(relleno).fillMaxSize()) {
             when {
                 estado.cargando -> LoadingSkeleton(Modifier.padding(Dimens.EspacioM), tarjetas = 3)
                 estado.tramite == null || estado.errorCarga != null -> ErrorState(

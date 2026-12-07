@@ -70,6 +70,7 @@ import cl.duoc.myapplication.ui.components.NxTextField
 import cl.duoc.myapplication.ui.components.NxTopBar
 import cl.duoc.myapplication.ui.components.StatusChip
 import cl.duoc.myapplication.ui.components.Timeline
+import cl.duoc.myapplication.ui.components.rellenoConTeclado
 import cl.duoc.myapplication.ui.format.formatearFechaHora
 import cl.duoc.myapplication.ui.theme.Dimens
 import cl.duoc.myapplication.ui.theme.NotariaxmovilTheme
@@ -102,7 +103,7 @@ fun RevisionTramiteScreen(
         topBar = { NxTopBar(title = "Revisión del trámite", onBackClick = onNavigateBack) },
         snackbarHost = { SnackbarHost(snackbar) }
     ) { relleno ->
-        val modificador = Modifier.padding(relleno).fillMaxSize()
+        val modificador = Modifier.rellenoConTeclado(relleno).fillMaxSize()
         val tramite = estado.tramite
         when {
             estado.cargando -> LoadingSkeleton(modifier = modificador.padding(Dimens.EspacioM), tarjetas = 3)

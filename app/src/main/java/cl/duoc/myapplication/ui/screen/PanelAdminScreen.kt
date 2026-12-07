@@ -68,6 +68,7 @@ import cl.duoc.myapplication.ui.components.NxTextField
 import cl.duoc.myapplication.ui.components.NxTopBar
 import cl.duoc.myapplication.ui.components.SimulationBanner
 import cl.duoc.myapplication.ui.components.StatusChip
+import cl.duoc.myapplication.ui.components.rellenoConTeclado
 import cl.duoc.myapplication.ui.theme.Dimens
 import cl.duoc.myapplication.ui.theme.NotariaxmovilTheme
 import cl.duoc.myapplication.viewmodel.PanelAdminUiState
@@ -121,7 +122,7 @@ internal fun ContenidoPanelAdmin(estado: PanelAdminUiState, acciones: AccionesPa
             )
         }
     ) { relleno ->
-        Column(Modifier.padding(relleno).fillMaxSize()) {
+        Column(Modifier.rellenoConTeclado(relleno).fillMaxSize()) {
             PrimaryTabRow(selectedTabIndex = estado.pestana.ordinal) {
                 PestanaAdmin.entries.forEach { pestana ->
                     Tab(
