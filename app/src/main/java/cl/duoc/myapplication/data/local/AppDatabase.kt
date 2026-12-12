@@ -5,28 +5,28 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 
-@Database(entities = [UsuarioEntity::class], version = 2)
+@Database(
+    entities = [UsuarioEntity::class, ProcedureEntity::class, DocumentoEntity::class],
+    version = 8
+)
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun usuarioDao(): UsuarioDao
 
-    companion object {
-        // Se crea una sola vez en MainActivity y la usa toda la app
-        var instancia: AppDatabase? = null
-            private set
+    abstract fun procedureDao(): ProcedureDao
 
-        fun getDatabase(context: Context): AppDatabase {
-            if (instancia == null) {
-                instancia = Room.databaseBuilder(
-                    context.applicationContext,
-                    AppDatabase::class.java,
-                    "notariax_db"
-                )
-                    // La tabla solo guarda la sesión, así que al subir de versión se recrea
-                    .fallbackToDestructiveMigration()
-                    .build()
-            }
-            return instancia!!
-        }
+    companion object {
+        const val NOMBRE = "notariax_db"
+
+        // La crea una sola vez el AppContainer (ver di/AppContainer.kt); nadie más la instancia
+        fun crear(context: Context): AppDatabase =
+            Room.databaseBuilder(
+                context.applicationContext,
+                AppDatabase::class.java,
+                NOMBRE
+            )
+                // Las tablas son sesión y caché (todo se puede volver a bajar), así que al subir de versión se recrean
+                .fallbackToDestructiveMigration()
+                .build()
     }
 }

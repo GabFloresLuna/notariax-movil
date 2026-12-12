@@ -1,59 +1,70 @@
 package cl.duoc.myapplication.viewmodel
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cl.duoc.myapplication.data.repository.AuthRepository
-import cl.duoc.myapplication.data.repository.AuthRepositoryImpl
+import cl.duoc.myapplication.data.repository.mensajeParaUsuario
 import cl.duoc.myapplication.model.LoginUiState
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 
+/** Hechos que la pantalla atiende una sola vez (no se guardan como estado). */
+sealed interface LoginEvento {
+    data object Exitoso : LoginEvento
+}
+
 class LoginViewModel(
-    private val repository: AuthRepository = AuthRepositoryImpl()
+    private val repository: AuthRepository
 ) : ViewModel() {
 
-    var uiState by mutableStateOf(LoginUiState())
-        private set
+    private val _uiState = MutableStateFlow(LoginUiState())
+    val uiState: StateFlow<LoginUiState> = _uiState.asStateFlow()
+
+    private val _eventos = Channel<LoginEvento>(Channel.BUFFERED)
+    val eventos = _eventos.receiveAsFlow()
 
     fun onCorreoChange(correo: String) {
-        uiState = uiState.copy(correo = correo, correoError = null)
+        _uiState.value = _uiState.value.copy(correo = correo, correoError = null)
     }
 
     fun onPasswordChange(password: String) {
-        uiState = uiState.copy(password = password, passwordError = null)
+        _uiState.value = _uiState.value.copy(password = password, passwordError = null)
     }
 
     fun onLoginClick() {
         var hasError = false
-        var newState = uiState
+        var newState = _uiState.value
 
-        if (uiState.correo.isBlank()) {
+        if (_uiState.value.correo.isBlank()) {
             newState = newState.copy(correoError = "El correo es obligatorio")
             hasError = true
         }
-        if (uiState.password.isBlank()) {
+        if (_uiState.value.password.isBlank()) {
             newState = newState.copy(passwordError = "La contraseña es obligatoria")
             hasError = true
         }
 
         if (hasError) {
-            uiState = newState
+            _uiState.value = newState
             return
         }
 
-        uiState = uiState.copy(isLoading = true)
-        
+        _uiState.value = _uiState.value.copy(isLoading = true)
+
         viewModelScope.launch {
-            val result = repository.login(uiState.correo, uiState.password)
-            
+            val result = repository.login(_uiState.value.correo, _uiState.value.password)
+
             if (result.isSuccess) {
-                uiState = uiState.copy(isLoading = false, isSuccess = true)
+                _uiState.value = _uiState.value.copy(isLoading = false)
+                _eventos.send(LoginEvento.Exitoso)
             } else {
-                uiState = uiState.copy(
+                _uiState.value = _uiState.value.copy(
                     isLoading = false,
-                    passwordError = result.exceptionOrNull()?.message ?: "Error desconocido"
+                    passwordError = mensajeParaUsuario(result.exceptionOrNull())
                 )
             }
         }

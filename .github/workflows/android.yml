@@ -1,0 +1,63 @@
+# F8-T4: integración continua. En cada PR hacia main o rangel (y en cada push a rangel) revisa
+# estilo y Lint, corre las pruebas unitarias de los dos flavors y compila el APK demo, que queda
+# como artefacto descargable desde la pestaña "Actions" de GitHub.
+name: Android CI
+
+on:
+  pull_request:
+    branches: [main, rangel]
+  push:
+    branches: [rangel]
+
+# Si llega otro commit al mismo PR, se cancela la ejecución anterior
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    name: Lint, pruebas y APK demo
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Instalar JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Preparar Gradle (con caché)
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Estilo (ktlint) y Android Lint
+        run: ./gradlew ktlintCheck lintDemoDebug lintXanoDebug
+
+      - name: Pruebas unitarias (demo y xano)
+        run: ./gradlew testDemoDebugUnitTest testXanoDebugUnitTest
+
+      - name: Compilar el APK demo
+        run: ./gradlew assembleDemoDebug
+
+      - name: Subir el APK demo
+        uses: actions/upload-artifact@v4
+        with:
+          name: notariax-demo-debug-apk
+          path: app/build/outputs/apk/demo/debug/*.apk
+          retention-days: 14
+
+      - name: Subir informes si algo falla
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: informes
+          path: |
+            app/build/reports/
+            app/build/test-results/
+          retention-days: 7

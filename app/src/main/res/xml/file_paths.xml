@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
     <files-path name="fotos" path="fotos/" />
+    <!-- F6-T5: documento finalizado con el código y QR, para compartirlo -->
+    <cache-path name="descargas" path="descargas/" />
 </paths>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- true solo en el flavor demo (src/demo/res/values/bools.xml): muestra la etiqueta "Versión demo" -->
+    <bool name="es_version_demo">false</bool>
+</resources>

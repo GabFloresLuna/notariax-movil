@@ -1,0 +1,241 @@
+<?xml version="1.0" encoding="utf-8"?>
+<baseline version="1.0">
+    <file name="src/androidTest/java/cl/duoc/myapplication/ExampleInstrumentedTest.kt">
+        <error line="5" column="1" source="standard:no-wildcard-imports" />
+    </file>
+    <file name="src/demo/java/cl/duoc/myapplication/demo/DemoData.kt">
+        <error line="73" column="13" source="standard:property-naming" />
+        <error line="74" column="13" source="standard:property-naming" />
+        <error line="75" column="13" source="standard:property-naming" />
+        <error line="81" column="141" source="standard:max-line-length" />
+        <error line="88" column="141" source="standard:max-line-length" />
+        <error line="89" column="141" source="standard:max-line-length" />
+        <error line="90" column="141" source="standard:max-line-length" />
+        <error line="91" column="141" source="standard:max-line-length" />
+        <error line="92" column="141" source="standard:max-line-length" />
+        <error line="93" column="141" source="standard:max-line-length" />
+        <error line="94" column="141" source="standard:max-line-length" />
+        <error line="95" column="141" source="standard:max-line-length" />
+        <error line="96" column="141" source="standard:max-line-length" />
+        <error line="97" column="141" source="standard:max-line-length" />
+        <error line="98" column="141" source="standard:max-line-length" />
+    </file>
+    <file name="src/main/java/cl/duoc/myapplication/data/archivos/ArchivosAndroid.kt">
+        <error line="91" column="140" source="standard:max-line-length" />
+    </file>
+    <file name="src/main/java/cl/duoc/myapplication/data/archivos/GeneradorDocumentoDemo.kt">
+        <error line="26" column="141" source="standard:max-line-length" />
+    </file>
+    <file name="src/main/java/cl/duoc/myapplication/data/archivos/GeneradorDocumentoFormato.kt">
+        <error line="36" column="140" source="standard:max-line-length" />
+    </file>
+    <file name="src/main/java/cl/duoc/myapplication/data/archivos/SelladorDocumento.kt">
+        <error line="56" column="141" source="standard:max-line-length" />
+    </file>
+    <file name="src/main/java/cl/duoc/myapplication/data/firma/MockProveedorFirma.kt">
+        <error line="27" column="141" source="standard:max-line-length" />
+    </file>
+    <file name="src/main/java/cl/duoc/myapplication/data/repository/AuthRepositoryImpl.kt">
+        <error line="42" column="141" source="standard:max-line-length" />
+    </file>
+    <file name="src/main/java/cl/duoc/myapplication/data/repository/ProcedureRepositoryImpl.kt">
+        <error line="380" column="5" source="standard:kdoc" />
+    </file>
+    <file name="src/main/java/cl/duoc/myapplication/di/AppContainer.kt">
+        <error line="58" column="1" source="standard:kdoc" />
+    </file>
+    <file name="src/main/java/cl/duoc/myapplication/domain/RevisionTramite.kt">
+        <error line="19" column="141" source="standard:max-line-length" />
+    </file>
+    <file name="src/main/java/cl/duoc/myapplication/domain/ValidadorArchivos.kt">
+        <error line="60" column="141" source="standard:max-line-length" />
+    </file>
+    <file name="src/main/java/cl/duoc/myapplication/model/HistoryUiState.kt">
+        <error line="12" column="52" source="standard:value-parameter-comment" />
+    </file>
+    <file name="src/main/java/cl/duoc/myapplication/model/MainMenuUiState.kt">
+        <error line="20" column="32" source="standard:value-parameter-comment" />
+    </file>
+    <file name="src/main/java/cl/duoc/myapplication/model/Seguimiento.kt">
+        <error line="15" column="1" source="standard:kdoc" />
+    </file>
+    <file name="src/main/java/cl/duoc/myapplication/navigation/AppNavigation.kt">
+        <error line="73" column="5" source="compose:naming-check" />
+        <error line="76" column="5" source="compose:lambda-param-in-effect" />
+    </file>
+    <file name="src/main/java/cl/duoc/myapplication/ui/components/CustomRadioButton.kt">
+        <error line="33" column="5" source="compose:parameter-naming" />
+        <error line="35" column="34" source="standard:value-parameter-comment" />
+    </file>
+    <file name="src/main/java/cl/duoc/myapplication/ui/components/NxButtons.kt">
+        <error line="27" column="13" source="compose:multiple-emitters-check" />
+    </file>
+    <file name="src/main/java/cl/duoc/myapplication/ui/components/NxFirmantes.kt">
+        <error line="101" column="5" source="compose:modifier-missing-check" />
+    </file>
+    <file name="src/main/java/cl/duoc/myapplication/ui/components/TransicionCompartida.kt">
+        <error line="15" column="5" source="compose:compositionlocal-allowlist" />
+        <error line="17" column="5" source="compose:compositionlocal-allowlist" />
+    </file>
+    <file name="src/main/java/cl/duoc/myapplication/ui/screen/AdvancedSignatureScreen.kt">
+        <error line="84" column="5" source="compose:lambda-param-in-effect" />
+        <error line="84" column="5" source="compose:parameter-naming" />
+        <error line="177" column="13" source="compose:multiple-emitters-check" />
+    </file>
+    <file name="src/main/java/cl/duoc/myapplication/ui/screen/BandejaNotarioAdaptativa.kt">
+        <error line="38" column="5" source="compose:modifier-missing-check" />
+        <error line="40" column="5" source="compose:lambda-param-in-effect" />
+        <error line="60" column="9" source="compose:vm-injection-check" />
+    </file>
+    <file name="src/main/java/cl/duoc/myapplication/ui/screen/BandejaNotarioScreen.kt">
+        <error line="133" column="141" source="standard:max-line-length" />
+        <error line="162" column="83" source="compose:lambda-param-event-trailing" />
+        <error line="243" column="141" source="standard:max-line-length" />
+    </file>
+    <file name="src/main/java/cl/duoc/myapplication/ui/screen/CorreccionTramiteScreen.kt">
+        <error line="92" column="5" source="compose:modifier-missing-check" />
+        <error line="95" column="5" source="compose:lambda-param-in-effect" />
+        <error line="279" column="141" source="standard:max-line-length" />
+        <error line="280" column="141" source="standard:max-line-length" />
+        <error line="281" column="141" source="standard:max-line-length" />
+        <error line="282" column="141" source="standard:max-line-length" />
+        <error line="285" column="141" source="standard:max-line-length" />
+        <error line="338" column="141" source="standard:max-line-length" />
+    </file>
+    <file name="src/main/java/cl/duoc/myapplication/ui/screen/DetalleTramiteScreen.kt">
+        <error line="100" column="5" source="compose:modifier-missing-check" />
+        <error line="107" column="5" source="compose:lambda-param-in-effect" />
+        <error line="360" column="141" source="standard:max-line-length" />
+        <error line="383" column="141" source="standard:max-line-length" />
+        <error line="426" column="141" source="standard:max-line-length" />
+    </file>
+    <file name="src/main/java/cl/duoc/myapplication/ui/screen/MainMenuScreen.kt">
+        <error line="99" column="5" source="compose:naming-check" />
+        <error line="110" column="46" source="standard:value-parameter-comment" />
+        <error line="215" column="141" source="standard:max-line-length" />
+    </file>
+    <file name="src/main/java/cl/duoc/myapplication/ui/screen/NewProcedureScreen.kt">
+        <error line="85" column="5" source="compose:param-order-check" />
+        <error line="88" column="5" source="compose:lambda-param-in-effect" />
+    </file>
+    <file name="src/main/java/cl/duoc/myapplication/ui/screen/PanelAdminScreen.kt">
+        <error line="328" column="141" source="standard:max-line-length" />
+        <error line="382" column="141" source="standard:max-line-length" />
+        <error line="410" column="141" source="standard:max-line-length" />
+        <error line="412" column="141" source="standard:max-line-length" />
+    </file>
+    <file name="src/main/java/cl/duoc/myapplication/ui/screen/PasosNuevoTramite.kt">
+        <error line="156" column="141" source="standard:max-line-length" />
+        <error line="266" column="141" source="standard:max-line-length" />
+        <error line="345" column="13" source="compose:multiple-emitters-check" />
+        <error line="418" column="141" source="standard:max-line-length" />
+        <error line="417" column="141" source="standard:max-line-length" />
+        <error line="412" column="141" source="standard:max-line-length" />
+        <error line="525" column="141" source="standard:max-line-length" />
+    </file>
+    <file name="src/main/java/cl/duoc/myapplication/ui/screen/PerfilScreen.kt">
+        <error line="108" column="5" source="compose:modifier-missing-check" />
+        <error line="111" column="5" source="compose:lambda-param-in-effect" />
+        <error line="125" column="141" source="standard:max-line-length" />
+        <error line="148" column="141" source="standard:max-line-length" />
+        <error line="244" column="141" source="standard:max-line-length" />
+    </file>
+    <file name="src/main/java/cl/duoc/myapplication/ui/screen/RegisterScreen.kt">
+        <error line="3" column="1" source="standard:no-wildcard-imports" />
+        <error line="36" column="12" source="compose:param-order-check" />
+    </file>
+    <file name="src/main/java/cl/duoc/myapplication/ui/screen/RevisionTramiteScreen.kt">
+        <error line="85" column="5" source="compose:modifier-missing-check" />
+        <error line="181" column="13" source="compose:param-order-check" />
+        <error line="239" column="140" source="standard:max-line-length" />
+        <error line="285" column="141" source="standard:max-line-length" />
+        <error line="314" column="141" source="standard:max-line-length" />
+        <error line="359" column="13" source="compose:multiple-emitters-check" />
+        <error line="432" column="141" source="standard:max-line-length" />
+        <error line="451" column="141" source="standard:max-line-length" />
+    </file>
+    <file name="src/main/java/cl/duoc/myapplication/ui/screen/SimpleSignatureScreen.kt">
+        <error line="115" column="5" source="compose:param-order-check" />
+        <error line="120" column="5" source="compose:lambda-param-in-effect" />
+        <error line="120" column="5" source="compose:parameter-naming" />
+        <error line="199" column="13" source="compose:param-order-check" />
+        <error line="213" column="5" source="compose:lambda-param-event-trailing" />
+        <error line="290" column="140" source="standard:max-line-length" />
+        <error line="348" column="141" source="standard:max-line-length" />
+    </file>
+    <file name="src/main/java/cl/duoc/myapplication/ui/screen/VerificarDocumentoScreen.kt">
+        <error line="69" column="5" source="compose:modifier-missing-check" />
+        <error line="159" column="141" source="standard:max-line-length" />
+        <error line="190" column="141" source="standard:max-line-length" />
+        <error line="200" column="141" source="standard:max-line-length" />
+        <error line="201" column="141" source="standard:max-line-length" />
+        <error line="212" column="141" source="standard:max-line-length" />
+    </file>
+    <file name="src/main/java/cl/duoc/myapplication/ui/screen/VisorDocumentoScreen.kt">
+        <error line="90" column="5" source="compose:modifier-missing-check" />
+        <error line="257" column="141" source="standard:max-line-length" />
+    </file>
+    <file name="src/main/java/cl/duoc/myapplication/ui/theme/ColoresDeEstado.kt">
+        <error line="21" column="31" source="standard:value-parameter-comment" />
+        <error line="44" column="14" source="compose:compositionlocal-allowlist" />
+    </file>
+    <file name="src/main/java/cl/duoc/myapplication/validation/Validator.kt">
+        <error line="1" column="1" source="standard:filename" />
+    </file>
+    <file name="src/main/java/cl/duoc/myapplication/viewmodel/CorreccionTramiteViewModel.kt">
+        <error line="105" column="141" source="standard:max-line-length" />
+        <error line="200" column="141" source="standard:max-line-length" />
+    </file>
+    <file name="src/main/java/cl/duoc/myapplication/viewmodel/DetalleTramiteViewModel.kt">
+        <error line="39" column="46" source="standard:value-parameter-comment" />
+        <error line="184" column="141" source="standard:max-line-length" />
+        <error line="212" column="141" source="standard:max-line-length" />
+    </file>
+    <file name="src/main/java/cl/duoc/myapplication/viewmodel/NewProcedureViewModel.kt">
+        <error line="118" column="141" source="standard:max-line-length" />
+        <error line="438" column="141" source="standard:max-line-length" />
+        <error line="464" column="141" source="standard:max-line-length" />
+        <error line="479" column="141" source="standard:max-line-length" />
+    </file>
+    <file name="src/main/java/cl/duoc/myapplication/viewmodel/PerfilViewModel.kt">
+        <error line="112" column="141" source="standard:max-line-length" />
+    </file>
+    <file name="src/main/java/cl/duoc/myapplication/viewmodel/ProcedureListLoader.kt">
+        <error line="9" column="1" source="standard:kdoc" />
+    </file>
+    <file name="src/main/java/cl/duoc/myapplication/viewmodel/RevisionTramiteViewModel.kt">
+        <error line="118" column="141" source="standard:max-line-length" />
+    </file>
+    <file name="src/test/java/cl/duoc/myapplication/ExampleUnitTest.kt">
+        <error line="3" column="1" source="standard:no-wildcard-imports" />
+    </file>
+    <file name="src/test/java/cl/duoc/myapplication/data/repository/AuthRepositoryImplTest.kt">
+        <error line="128" column="141" source="standard:max-line-length" />
+    </file>
+    <file name="src/test/java/cl/duoc/myapplication/data/repository/FakeProcedureRepository.kt">
+        <error line="55" column="141" source="standard:max-line-length" />
+        <error line="83" column="140" source="standard:max-line-length" />
+        <error line="140" column="141" source="standard:max-line-length" />
+    </file>
+    <file name="src/test/java/cl/duoc/myapplication/data/repository/MensajesDeErrorTest.kt">
+        <error line="23" column="141" source="standard:max-line-length" />
+    </file>
+    <file name="src/test/java/cl/duoc/myapplication/domain/DocumentoFormatoTest.kt">
+        <error line="64" column="140" source="standard:max-line-length" />
+    </file>
+    <file name="src/test/java/cl/duoc/myapplication/domain/FirmaAvanzadaTest.kt">
+        <error line="90" column="141" source="standard:max-line-length" />
+    </file>
+    <file name="src/test/java/cl/duoc/myapplication/viewmodel/FirmaSimpleTest.kt">
+        <error line="171" column="141" source="standard:max-line-length" />
+    </file>
+    <file name="src/test/java/cl/duoc/myapplication/viewmodel/NuevoTramiteAsistenteTest.kt">
+        <error line="53" column="141" source="standard:max-line-length" />
+    </file>
+    <file name="src/test/java/cl/duoc/myapplication/viewmodel/PanelAdminViewModelTest.kt">
+        <error line="44" column="141" source="standard:max-line-length" />
+    </file>
+    <file name="src/test/java/cl/duoc/myapplication/viewmodel/VerificadorViewModelTest.kt">
+        <error line="48" column="141" source="standard:max-line-length" />
+    </file>
+</baseline>

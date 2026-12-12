@@ -16,39 +16,70 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import cl.duoc.myapplication.di.AppViewModelProvider
 import cl.duoc.myapplication.ui.components.AppHeader
 import cl.duoc.myapplication.ui.components.ButtonType
 import cl.duoc.myapplication.ui.components.CustomButton
 import cl.duoc.myapplication.ui.components.CustomTextField
+import cl.duoc.myapplication.ui.components.rellenoConTeclado
 import cl.duoc.myapplication.viewmodel.RegisterViewModel
+import cl.duoc.myapplication.viewmodel.RegistroEvento
 
 @Composable
 public fun RegisterScreen(
-    viewModel: RegisterViewModel = viewModel(),
+    viewModel: RegisterViewModel = viewModel(factory = AppViewModelProvider.Factory),
     onNavigateBack: () -> Unit,
     onRegisterSuccess: () -> Unit,
-    modifier: Modifier = Modifier
-){
-    val state = viewModel.uiState
-    var showSuccessDialog by remember { mutableStateOf(false)}
-    LaunchedEffect(state.isSuccess){
-        if (state.isSuccess){
-            showSuccessDialog = true
+    modifier: Modifier = Modifier,
+    // F9-T3: la sesión quedó abierta; true = ir a guardar la firma, false = ir al inicio
+    onCuentaLista: (Boolean) -> Unit = { onRegisterSuccess() }
+) {
+    val state = viewModel.uiState.collectAsStateWithLifecycle().value
+    var showSuccessDialog by rememberSaveable { mutableStateOf(false) }
+    var cuentaLista by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        viewModel.eventos.collect { evento ->
+            when (evento) {
+                RegistroEvento.Exitoso -> showSuccessDialog = true
+                RegistroEvento.CuentaLista -> cuentaLista = true
+            }
         }
     }
 
-    if (showSuccessDialog){
+    if (cuentaLista) {
+        AlertDialog(
+            onDismissRequest = {},
+            title = { Text(text = "¡Tu cuenta está lista!") },
+            text = {
+                Text(
+                    text = "Ya iniciaste sesión. Tu cuenta se crea una sola vez; tus trámites los creas cuando los necesites.\n\n" +
+                        "Paso recomendado: guarda tu firma para usarla con un toque en tus trámites. " +
+                        "También puedes hacerlo después desde tu perfil."
+                )
+            },
+            confirmButton = {
+                CustomButton(text = "Guardar mi firma", onClick = { cuentaLista = false; onCuentaLista(true) })
+            },
+            dismissButton = {
+                CustomButton(text = "Ir al inicio", onClick = { cuentaLista = false; onCuentaLista(false) }, type = ButtonType.SECONDARY)
+            }
+        )
+    }
+
+    if (showSuccessDialog) {
         AlertDialog(
             onDismissRequest = {
                 showSuccessDialog = false
             },
-            title = {Text(text="¡Registro Exitoso!")},
-            text = {Text(text="Tu cuenta ha sido creada correctamente. Ya puedes iniciar sesión")},
+            title = { Text(text = "¡Registro Exitoso!") },
+            text = { Text(text = "Tu cuenta ha sido creada correctamente. Ahora inicia sesión con tu correo y contraseña") },
             confirmButton = {
                 CustomButton(
                     text = "Aceptar",
@@ -63,14 +94,14 @@ public fun RegisterScreen(
     }
 
     Scaffold(
-        topBar ={
+        topBar = {
             AppHeader(title = "Creación de usuario", onBackClick = onNavigateBack)
         },
         modifier = modifier
     ) { paddingValues ->
         Column(
             modifier = Modifier
-                .padding(paddingValues)
+                .rellenoConTeclado(paddingValues)
                 .padding(16.dp)
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
@@ -140,6 +171,5 @@ public fun RegisterScreen(
                 isLoading = state.isLoading
             )
         }
-
     }
 }

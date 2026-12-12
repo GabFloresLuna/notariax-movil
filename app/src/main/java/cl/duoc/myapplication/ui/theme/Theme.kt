@@ -1,58 +1,114 @@
 package cl.duoc.myapplication.ui.theme
 
 import android.app.Activity
-import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+// Esquema oscuro "noir & gold": es la experiencia principal de la marca
+internal val EsquemaOscuro = darkColorScheme(
+    primary = NxDorado,
+    onPrimary = NxNegro,
+    primaryContainer = NxDoradoProfundo,
+    onPrimaryContainer = NxDoradoClaro,
+    secondary = NxDoradoClaro,
+    onSecondary = NxNegro,
+    secondaryContainer = Color(0xFF2A2418),
+    onSecondaryContainer = NxDoradoClaro,
+    tertiary = NxAzulSobreOscuro,
+    onTertiary = NxNegro,
+    tertiaryContainer = Color(0xFF12264D),
+    onTertiaryContainer = Color(0xFFA9C6FF),
+    background = NxNegro,
+    onBackground = NxCrema,
+    surface = NxCarbon,
+    onSurface = NxCrema,
+    surfaceVariant = NxCarbonElevado,
+    onSurfaceVariant = NxGrisTexto,
+    surfaceTint = NxDorado,
+    surfaceContainerLowest = NxNegro,
+    surfaceContainerLow = NxCarbon,
+    surfaceContainer = NxCarbonElevado,
+    surfaceContainerHigh = NxCarbonElevado,
+    surfaceContainerHighest = NxCarbonAlto,
+    outline = NxContornoOscuro,
+    outlineVariant = NxBordeOscuro,
+    error = NxErrorOscuro,
+    onError = NxSobreErrorOscuro,
+    errorContainer = NxErrorContenedorOscuro,
+    onErrorContainer = NxErrorTextoOscuro
 )
 
-private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+// Esquema claro: crema, bronce dorado y negro
+internal val EsquemaClaro = lightColorScheme(
+    primary = NxBronce,
+    onPrimary = NxMarfil,
+    primaryContainer = NxDoradoClaro,
+    onPrimaryContainer = NxBronceTexto,
+    secondary = NxBronceOscuro,
+    onSecondary = NxMarfil,
+    secondaryContainer = NxBronceSuave,
+    onSecondaryContainer = NxBronceTexto,
+    tertiary = NxAzul,
+    onTertiary = NxMarfil,
+    tertiaryContainer = NxAzulContenedor,
+    onTertiaryContainer = NxAzulTexto,
+    background = NxCrema,
+    onBackground = NxNegro,
+    surface = NxCremaSuperficie,
+    onSurface = NxNegro,
+    surfaceVariant = NxMarfil,
+    onSurfaceVariant = NxGrisTextoClaro,
+    surfaceTint = NxBronce,
+    surfaceContainerLowest = NxMarfil,
+    surfaceContainerLow = NxCremaSuperficie,
+    surfaceContainer = NxMarfil,
+    surfaceContainerHigh = NxMarfil,
+    surfaceContainerHighest = NxBronceSuave,
+    outline = NxContornoClaro,
+    outlineVariant = NxBordeClaro,
+    error = NxErrorClaro,
+    onError = NxMarfil,
+    errorContainer = NxErrorContenedorClaro,
+    onErrorContainer = NxErrorTextoClaro
 )
 
+/**
+ * Tema de la app. Usa siempre los colores de la marca (sin colores dinámicos del sistema)
+ * y parte en modo oscuro, que es la experiencia principal.
+ */
 @Composable
 fun NotariaxmovilTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
+    darkTheme: Boolean = true,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
+    val esquema = if (darkTheme) EsquemaOscuro else EsquemaClaro
+    val estados = if (darkTheme) ColoresDeEstadoOscuro else ColoresDeEstadoClaro
 
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
+    // Íconos de la barra de estado legibles sobre el fondo del tema
+    val vista = LocalView.current
+    if (!vista.isInEditMode) {
+        SideEffect {
+            val ventana = (vista.context as Activity).window
+            WindowCompat.getInsetsController(ventana, vista).apply {
+                isAppearanceLightStatusBars = !darkTheme
+                isAppearanceLightNavigationBars = !darkTheme
+            }
+        }
     }
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
-    )
+    CompositionLocalProvider(LocalColoresDeEstado provides estados) {
+        MaterialTheme(
+            colorScheme = esquema,
+            typography = Typography,
+            shapes = Formas,
+            content = content
+        )
+    }
 }

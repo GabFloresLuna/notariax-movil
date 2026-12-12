@@ -2,4 +2,6 @@
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@color/ic_notariax_background" />
     <foreground android:drawable="@drawable/ic_notariax_foreground" />
+    <!-- Android 13+: ícono temático; el sistema usa solo el canal alfa del logo -->
+    <monochrome android:drawable="@drawable/ic_notariax_foreground" />
 </adaptive-icon>
