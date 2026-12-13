@@ -260,7 +260,7 @@ private fun ContenidoRevision(tramite: Procedure, estado: RevisionUiState, modif
             estado.enRevision -> {
                 Checklist(estado, acciones.onMarcar)
                 NxPrimaryButton(
-                    text = if (estado.checklistCompleto) "Aprobar" else "Aprobar (faltan ${estado.pendientesChecklist} puntos)",
+                    text = textoBotonAprobar(estado.pendientesChecklist),
                     onClick = acciones.onPedirAprobacion,
                     enabled = estado.checklistCompleto && !estado.accionEnCurso,
                     icon = Icons.Filled.CheckCircle
@@ -466,4 +466,11 @@ private fun PreviewDevolverClaro() = NotariaxmovilTheme(darkTheme = false) {
         Modifier,
         AccionesRevision()
     )
+}
+
+/** Texto del botón de aprobar: en singular cuando queda un solo punto del checklist. */
+internal fun textoBotonAprobar(pendientes: Int): String = when {
+    pendientes <= 0 -> "Aprobar"
+    pendientes == 1 -> "Aprobar (falta 1 punto)"
+    else -> "Aprobar (faltan $pendientes puntos)"
 }
