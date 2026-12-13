@@ -6,6 +6,14 @@ Aplicación Android desarrollada como MVP académico para la asignatura **DSY110
 
 ![Android CI](https://github.com/GabFloresLuna/notariax-movil/actions/workflows/android.yml/badge.svg?branch=rangel)
 
+## Video de la app
+
+[![Video de NotariaX Móvil en YouTube](https://img.youtube.com/vi/JLtzH28NCbc/maxresdefault.jpg)](https://www.youtube.com/watch?v=JLtzH28NCbc)
+
+Recorrido completo de un trámite en 3 minutos: el cliente lo crea y firma, el notario lo observa, el cliente corrige, el notario aprueba y cualquiera verifica el documento. [Ver en YouTube](https://www.youtube.com/watch?v=JLtzH28NCbc).
+
+**Descargar la app:** los APK de la versión demo (sin internet) y de la versión conectada a Xano están en [Releases](https://github.com/GabFloresLuna/notariax-movil/releases/latest).
+
 ## Qué hace
 
 El ciclo completo de un trámite notarial digital, con tres perfiles:
@@ -206,7 +214,7 @@ NotariaX revisó la entrega de `main` y pidió: (1) separar mejor el registro de
 - [x] Firma guardada en el perfil («Mi firma») y botón «Usar mi firma guardada» al firmar.
 - [x] Ubicar y ajustar el tamaño de la firma sobre el documento (en el PDF del formato y en los PDF que sube el cliente).
 - [x] Cuenta y trámites como etapas separadas: al registrarse se entra de inmediato y se propone guardar la firma; el paso «Antecedentes» parte con los datos de la cuenta; el inicio muestra «1 Tu cuenta (una vez) → 2 Tus trámites (cada vez)».
-- [ ] Video y presentación con la explicación de cada proceso.
+- [x] Video y presentación con la explicación de cada proceso: [video en YouTube](https://www.youtube.com/watch?v=JLtzH28NCbc) y [presentación del Hito 3](docs/kit-venta/NotariaX_Movil_Hito3_DSY1105.pptx).
 
 ## Equipo
 
