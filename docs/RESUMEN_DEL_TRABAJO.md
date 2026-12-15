@@ -17,7 +17,7 @@ La app ya permitía iniciar sesión, registrarse, ingresar un trámite con docum
 1. **Le faltaba lo que pide el caso de la notaría:** un notario que revise los trámites, los devuelva con observaciones o los apruebe, y un historial de cada cambio.
 2. **Se veía como una app genérica** (colores morados por defecto) y por dentro era frágil: se caía con muchos trámites, no funcionaba sin internet y sería difícil seguir creciendo.
 
-Por eso se armó un **plan de mejora de 8 fases**. Se trabaja en orden, fase por fase.
+Por eso se armó un **plan de mejora de 8 fases**, al que después se sumó una Fase 9 con los comentarios de NotariaX. Se trabajó en orden, fase por fase.
 
 ---
 
@@ -72,20 +72,13 @@ Es el corazón del caso: que cada trámite avance por etapas claras y que quede 
 
 ## ¿Qué viene después?
 
-| Fase | De qué trata |
-|---|---|
-| 3 | Mejor experiencia para el cliente (persona o empresa): inicio útil, detalle de cada trámite, formatos predefinidos |
-| 4 | Firmas simuladas pero creíbles: simple, avanzada y notariada |
-| 5 | La experiencia del notario y del administrador: revisar, aprobar, devolver con observaciones |
-| 6 | Funciones que ayudan a vender: verificador de documentos con código o QR, notificaciones simuladas |
-| 7 | Calidad, seguridad y rendimiento |
-| 8 | Pruebas, documentación y entrega final |
+Las 9 fases del plan están terminadas y la versión 1.0.0 está entregada. Lo que queda para una etapa siguiente (conectar firmas, pagos y notificaciones reales, publicar en la tienda) está en `docs/limitaciones-y-trabajo-futuro.md`.
 
 ## ¿Cómo se trabaja?
 
 - Se avanza **tarea por tarea**, y cada tarea se da por terminada solo cuando el dueño del proyecto confirma que la app compila y las pruebas automáticas pasan.
 - Cada cambio queda registrado como un paso pequeño en el historial del proyecto, con un mensaje en español que explica qué se hizo y a nombre del dueño del repositorio.
-- El asistente que ayuda a programar **nunca sube los cambios** al repositorio compartido: eso lo hace siempre el dueño, con su propia cuenta. El asistente solo avisa cuándo es un buen momento para hacerlo.
+- El asistente que ayuda a programar sube los cambios solo a la rama `rangel`, con la cuenta del dueño, y únicamente cuando la app compila y las pruebas pasan. Llevar los cambios a `main` lo decide y lo hace el equipo.
 
 ## Cómo ver la app funcionando
 
@@ -93,7 +86,7 @@ La forma más simple es instalar la versión **demo** en un celular o emulador y
 
 ---
 
-## Estado al 06-12-2026
+## Estado al 15-12-2026 (entrega final)
 
 - ✅ Fase 0 completa.
 - ✅ Fase 1 completa (tema, piezas visuales, inicio y bienvenida, nombre e ícono, animaciones).
@@ -103,7 +96,10 @@ La forma más simple es instalar la versión **demo** en un celular o emulador y
 - ✅ Fase 5 simple: inicio del notario con bandeja y revisión (aprobar, devolver con observaciones por documento, rechazar); el administrador tiene un panel con métricas generales, el catálogo de formatos y los usuarios (F5-T4).
 - ✅ Fase 6 completa: verificador público con código NX o QR, avisos cuando cambia un trámite, desbloqueo con huella simulado, varios firmantes para empresas, descarga del documento final sellado y boleta simulada.
 - ✅ Fase 7 completa: sesión cifrada, mensajes de error claros con «Reintentar», versión de release liviana, accesibilidad, tablets (lista y detalle lado a lado), rendimiento y revisión automática del estilo del código.
-- ✅ Fase 8 casi completa: pruebas automáticas, usuarios demo, casos de prueba, revisión automática en GitHub y documentación. Falta terminar el video (F8-T6).
-- ⏳ Fase 9 (comentarios de NotariaX sobre la entrega): ya se puede **guardar la firma en el perfil** y ponerla con un toque al firmar, y **ubicar la firma dentro del documento** (arrastrarla y cambiarle el tamaño; si el cliente subió un PDF, se envía una copia firmada). También se **separó la cuenta de los trámites**: al registrarse se entra de inmediato y se propone guardar la firma, el paso «Antecedentes» parte con los datos de la cuenta y el inicio muestra las dos etapas. Falta el video con explicación de cada proceso.
+- ✅ Fase 8 completa: pruebas automáticas, usuarios demo, casos de prueba, revisión automática en GitHub, documentación y kit de venta con el video de la app.
+- ✅ Fase 9 completa (comentarios de NotariaX sobre la entrega): ya se puede **guardar la firma en el perfil** y ponerla con un toque al firmar, y **ubicar la firma dentro del documento** (arrastrarla y cambiarle el tamaño; si el cliente subió un PDF, se envía una copia firmada). También se **separó la cuenta de los trámites**: al registrarse se entra de inmediato y se propone guardar la firma, el paso «Antecedentes» parte con los datos de la cuenta y el inicio muestra las dos etapas. El [video de la app](https://www.youtube.com/watch?v=JLtzH28NCbc) explica el objetivo de cada proceso y se preparó la presentación del Hito 3.
 - ✅ Arreglo (06-12-2026): el teclado ya no tapa los campos donde se escribe (asistente de trámite, registro y demás pantallas con texto).
+- ✅ Pruebas en un teléfono real (12-12-2026): se recorrieron los casos de prueba con la versión final; las capturas están en `docs/evidencias/`. Quedan por probar a mano la lectura con TalkBack y letra al 200 % (CP-10) y el rechazo de un archivo muy grande dentro de la app (CE-03).
+- ✅ Versión 1.0.0 publicada en [Releases](https://github.com/GabFloresLuna/notariax-movil/releases/latest) con dos instaladores: la demo (sin internet) y la conectada a Xano.
+- Pendiente menor: la app usa letras equivalentes del sistema en vez de Playfair Display y Montserrat.
 - El plan completo está en `docs/PLAN_MEJORA_NOTARIAX.md`.
